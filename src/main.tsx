@@ -2,9 +2,10 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import './styles.css';
 import { useGameStore } from './store/gameStore';
-import { getActiveGame, projectTileToPage } from './game/rendering/scene';
+import { focusTile, getActiveGame, projectTileToPage } from './game/rendering/scene';
 import { BUILDINGS } from './game/config/buildings';
 import { checkPlacement } from './game/world/grid';
+import { BALANCE } from './game/config/balance';
 import type { BuildingTypeId } from './game/core/types';
 
 const container = document.getElementById('root');
@@ -24,6 +25,54 @@ if (import.meta.env.DEV) {
     advance: (seconds: number) => {
       const steps = Math.max(1, Math.min(7200, Math.floor(seconds)));
       for (let i = 0; i < steps; i += 1) useGameStore.getState().tick(1);
+    },
+    focus: (x: number, y: number, zoom = 1.4) => focusTile(x, y, zoom),
+    /** Dev helper for the visual catalogue: add a ready building of a type. */
+    ensureBuilding: (type: BuildingTypeId) => {
+      const s = useGameStore.getState();
+      if (!s.game) return null;
+      const existing = s.game.buildings.find((b) => b.type === type);
+      if (existing) return { x: existing.x, y: existing.y };
+      const def = BUILDINGS[type];
+      let spot: { x: number; y: number } | null = null;
+      for (let y = 0; y < 40 && !spot; y += 1) {
+        for (let x = 0; x < 40 && !spot; x += 1) {
+          if (checkPlacement(s.game, type, x, y).ok) spot = { x, y };
+        }
+      }
+      if (!spot) return null;
+      const next = structuredClone(s.game);
+      next.buildings.push({ id: `dev-${type}`, type, x: spot.x, y: spot.y, level: 1, status: 'ready' });
+      useGameStore.setState({ game: next });
+      return spot;
+    },
+    /** Set the in-game clock to a fraction of the day (0.5 = noon). */
+    setClock: (fraction: number) => {
+      const s = useGameStore.getState();
+      if (!s.game) return;
+      const next = structuredClone(s.game);
+      const day = BALANCE.dayLengthSec;
+      next.elapsed = Math.floor(next.elapsed / day) * day + Math.max(0, Math.min(0.999, fraction)) * day;
+      useGameStore.setState({ game: next });
+    },
+    /** Visual catalogue helper: set one building to a level and focus it. */
+    setCatalog: (type: BuildingTypeId, level: number) => {
+      const s = useGameStore.getState();
+      if (!s.game) return null;
+      const next = structuredClone(s.game);
+      const target = next.buildings.find((b) => b.type === type);
+      if (!target) return null;
+      target.level = level;
+      target.status = 'ready';
+      target.pendingEndsAt = undefined;
+      const palace = next.buildings.find((b) => b.type === 'palace');
+      if (palace) palace.level = Math.max(palace.level, level);
+      useGameStore.setState({ game: next, selectedId: null, buildMode: null, panel: null });
+      const def = BUILDINGS[type];
+      const cx = target.x + def.size.w / 2;
+      const cy = target.y + def.size.h / 2;
+      focusTile(cx, cy, 1.7);
+      return { x: target.x, y: target.y, cx, cy };
     },
     findSpot: (type: BuildingTypeId) => {
       const game = useGameStore.getState().game;

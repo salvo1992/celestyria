@@ -27,6 +27,8 @@ export function TopBar() {
   const setSpeed = useGameStore((s) => s.setSpeed);
   const setPanel = useGameStore((s) => s.setPanel);
   const setResourceDetail = useGameStore((s) => s.setResourceDetail);
+  const notices = useGameStore((s) => s.notices);
+  const toggleNoticeLog = useGameStore((s) => s.toggleNoticeLog);
 
   if (!game || !report) return null;
 
@@ -105,6 +107,10 @@ export function TopBar() {
           <Icon name="clock" />
           {activeQueues}/{BALANCE.buildQueues}
         </div>
+        <button className="icon-btn notice-btn" onClick={() => toggleNoticeLog()} aria-label={t('notices.open')}>
+          <Icon name="info" />
+          {notices.length > 0 && <span className="notice-badge">{Math.min(99, notices.length)}</span>}
+        </button>
         <div className="speed-group" role="group" aria-label={t('hud.speed')}>
           <button className="icon-btn" onClick={togglePause} aria-label={paused ? t('hud.resume') : t('hud.pause')}>
             <Icon name={paused ? 'play' : 'pause'} />

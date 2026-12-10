@@ -107,3 +107,32 @@ Screenshots: `screenshots/01-menu.png`, `02-new-city.png`, `03-city-built.png`,
   Phaser engine dominates. Code-splitting the menu from the game is a Phase 4
   optimisation and was not done.
 - No memory, battery or thermal data was collected.
+
+## Phase 1.1 verification (2026-12-10)
+
+Environment: cloud VM, Vite dev server, Playwright Chromium at 1440×900,
+390×844 and 844×390. Real game, real store actions, no mockups.
+
+| Check | Result |
+| --- | --- |
+| TypeScript (`tsc --noEmit`) | pass |
+| Vitest | 6 files / 58 tests pass |
+| Production build | pass (run after this report) |
+| New dynasty → tutorial skip | pass |
+| Build menu, categories, thumbnails | pass (real captures) |
+| Upgrade panel current vs next level | pass (screenshot) |
+| Level catalogue palace 1–5 | pass (5 captures) |
+| Level catalogue house 1–5 | pass (5 captures) |
+| Level catalogue paddy 1–5 | pass (5 captures) |
+| Day and night | pass (night veil + glows visible) |
+| Smartphone portrait / landscape | pass (layout adapts, bottom bar reachable) |
+| English / Italian strings | pass (both dictionaries extended) |
+| Console errors during captures | 0 |
+
+Not verified: FPS on real phones, long manual play sessions, screen readers on
+the new notice log, save migration from a Phase 1 file with a hand-edited
+settings object (the repair path is tested in `tests/save.test.ts`).
+
+Honest conclusion: Phase 1.1 improves the world substantially, but the artistic
+bar of a professional city builder is **not fully reached** with procedural
+Canvas art. The external asset pipeline is ready for a real art pass.

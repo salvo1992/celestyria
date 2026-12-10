@@ -3,7 +3,7 @@ import { useGameStore } from './store/gameStore';
 import { MainMenu } from './ui/Menu';
 import { GameScreen } from './ui/GameScreen';
 import { SettingsModal, EventModal, ConfirmModal, OfflineModal } from './ui/Modals';
-import { Toasts } from './ui/Toasts';
+import { NoticeLog, Toasts } from './ui/Toasts';
 
 export default function App() {
   const screen = useGameStore((s) => s.screen);
@@ -34,6 +34,7 @@ export default function App() {
       <ConfirmModal />
       <OfflineModal />
       <Toasts />
+      <NoticeLog />
     </div>
   );
 }

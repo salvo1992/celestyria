@@ -202,6 +202,7 @@ export interface GameSettings {
   reduceMotion: boolean;
   hints: boolean;
   tutorialDone: boolean;
+  graphicsQuality: 'low' | 'balanced' | 'high';
 }
 
 export interface GameState {

@@ -1,4 +1,25 @@
-# Known Issues — Phase 1
+# Known Issues — Phase 1 / 1.1
+
+## Phase 1.1 graphics limits (current)
+
+- **The art is still procedural.** Buildings are improved but not painted
+  production sprites. `ASSET_MANIFEST.json` marks every missing asset.
+- **Levels 4–5 reuse the same modular language** as 1–3: more tiers, gold
+  ridges, gardens and lanterns, but not a unique bespoke model per level.
+- **Citizens have two walk frames**, not a full cycle, and no work animation.
+- **No true ambient occlusion or dynamic shadows.** Contact shadows and face
+  shading are painted per sprite; the night is a screen veil plus glows.
+- **Water and shores are still tile-based geometry.** Foam hides most seams,
+  but the bank is not a smooth spline.
+- **Quality presets change density, not shaders.** Saver reduces props, glints,
+  ripples and vegetation; it does not switch renderer features. The new preset
+  is applied to newly generated scenery, so an open game needs a reload to see
+  the full density change.
+- **Performance was not measured on a real phone.** The cloud browser is
+  throttled in background tabs, so FPS claims are intentionally absent.
+- Screenshots in `screenshots/` are real captures, but the level catalogue uses
+  the dev harness to set levels directly; normal play still requires resources
+  and build time.
 
 This file lists what is genuinely missing or imperfect. It does not hide scope
 limits behind marketing language.

@@ -74,6 +74,9 @@ interface Store {
   paused: boolean;
   speed: 1 | 2;
   toasts: Toast[];
+  /** Consultable log of the most recent notifications. */
+  notices: Toast[];
+  noticeLogOpen: boolean;
   offline: OfflineSummary | null;
   confirm: ConfirmRequest | null;
   eventOpen: boolean;
@@ -114,6 +117,8 @@ interface Store {
   setMobileSheet: (sheet: 'quests' | 'advisor' | null) => void;
   pushToast: (toast: Omit<Toast, 'id'>) => void;
   dismissToast: (id: string) => void;
+  toggleNoticeLog: (open?: boolean) => void;
+  clearNotices: () => void;
   exportSave: () => void;
   importSave: (text: string) => boolean;
   resetGame: () => Promise<void>;
@@ -129,10 +134,15 @@ function describeErrorKey(error: string): string {
 export const useGameStore = create<Store>()((set, get) => {
   function pushToastInternal(toast: Omit<Toast, 'id'>): void {
     const id = `t${++toastSeq}`;
-    set((s) => ({ toasts: [...s.toasts.slice(-3), { ...toast, id }] }));
-    window.setTimeout(() => {
-      set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }));
-    }, 5200);
+    const entry = { ...toast, id };
+    // One temporary message at a time; the rest go to the notice log.
+    set((s) => ({ toasts: [entry], notices: [entry, ...s.notices].slice(0, 40) }));
+    window.setTimeout(
+      () => {
+        set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }));
+      },
+      toast.tone === 'bad' ? 7000 : 5200,
+    );
   }
 
   function commit(state: GameState, notes: SimNote[], extra: Partial<Store> = {}): void {
@@ -227,6 +237,8 @@ export const useGameStore = create<Store>()((set, get) => {
     paused: false,
     speed: 1,
     toasts: [],
+    notices: [],
+    noticeLogOpen: false,
     offline: null,
     confirm: null,
     eventOpen: false,
@@ -565,6 +577,8 @@ export const useGameStore = create<Store>()((set, get) => {
 
     pushToast: (toast) => pushToastInternal(toast),
     dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
+    toggleNoticeLog: (open) => set((s) => ({ noticeLogOpen: open ?? !s.noticeLogOpen })),
+    clearNotices: () => set({ notices: [] }),
 
     exportSave: () => {
       const game = get().game;

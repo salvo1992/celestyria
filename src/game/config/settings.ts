@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   reduceMotion: false,
   hints: true,
   tutorialDone: false,
+  graphicsQuality: 'balanced',
 };
 
 export const SAVE_KEY = 'jade-dynasties-save';

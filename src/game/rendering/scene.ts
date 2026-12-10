@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { Building, GameState } from '../core/types';
 import { BUILDINGS } from '../config/buildings';
-import { BUILD_ZONE, MAP_SIZE, terrainAt, tileKey, tileShade } from '../world/terrain';
+import { BUILD_ZONE, MAP_SIZE, terrainAt, tileKey } from '../world/terrain';
 import {
   TILE_H,
   TILE_W,
@@ -17,16 +17,21 @@ import {
 import { useGameStore } from '../../store/gameStore';
 import {
   ART_SCALE,
-  TERRAIN_COLORS,
   paintBoat,
   paintBuilding,
+  paintBushSprite,
   paintCitizen,
+  paintFlowerSprite,
   paintGlow,
+  paintGrassNoise,
+  paintLilySprite,
   paintPetal,
+  paintReedSprite,
   paintRockSprite,
   paintScaffold,
   paintSmoke,
   paintTreeSprite,
+  paintTuftSprite,
 } from './art';
 import { emitFx, onFx, type FxEvent } from './bridge';
 import { dayProgress, seasonOf } from '../simulation/economy';
@@ -48,6 +53,9 @@ interface AgentView {
   wait: number;
   groundY: number;
   pauseAtEnd: number;
+  role: string;
+  frame: number;
+  frameAt: number;
 }
 
 interface Petal {
@@ -57,12 +65,48 @@ interface Petal {
   phase: number;
 }
 
-const AGENT_ROLES = ['farmer', 'artisan', 'merchant', 'scholar', 'noble'] as const;
+const AGENT_ROLES = ['farmer', 'farmerWoman', 'merchant', 'artisan', 'woodcutter', 'miner', 'builder', 'monk', 'child', 'guard'] as const;
+
+type Quality = 'low' | 'balanced' | 'high';
+
+/** Visible job follows the building the citizen walks to. */
+function roleForBuilding(type: string): string {
+  switch (type) {
+    case 'lumber':
+      return 'woodcutter';
+    case 'quarry':
+      return 'miner';
+    case 'market':
+      return 'merchant';
+    case 'temple':
+      return 'monk';
+    case 'warehouse':
+      return 'artisan';
+    case 'palace':
+      return 'guard';
+    case 'house':
+      return Math.random() < 0.5 ? 'farmerWoman' : 'child';
+    default:
+      return 'farmer';
+  }
+}
+
+/** Deterministic 0..1 noise for terrain and scenery placement. */
+function hash2(x: number, y: number, salt = 0): number {
+  let h = Math.imul(x + 0x9e3779b9, 0x85ebca6b) ^ Math.imul(y + salt * 131, 0xc2b2ae35);
+  h = Math.imul(h ^ (h >>> 13), 0x27d4eb2f);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
 
 export class CityScene extends Phaser.Scene {
   private terrain!: Phaser.GameObjects.Graphics;
   private highlight!: Phaser.GameObjects.Graphics;
-  private decorations: Phaser.GameObjects.Image[] = [];
+  private decorations: { image: Phaser.GameObjects.Image; phase: number; sway: boolean }[] = [];
+  private groundProps: { image: Phaser.GameObjects.Image; phase: number }[] = [];
+  private gridOverlay!: Phaser.GameObjects.Graphics;
+  private waterRipples: Phaser.GameObjects.Ellipse[] = [];
+  private fish: { body: Phaser.GameObjects.Ellipse; phase: number; x: number; y: number }[] = [];
+  private lilies: { image: Phaser.GameObjects.Image; phase: number }[] = [];
   private buildingViews = new Map<string, BuildingView>();
   private agents: AgentView[] = [];
   private agentRouteIn = 0;
@@ -81,6 +125,7 @@ export class CityScene extends Phaser.Scene {
   private pinchDistance = 0;
   private lastRoadTile = '';
   private elapsed = 0;
+  private gridShown = false;
 
   constructor() {
     super('city');
@@ -159,14 +204,27 @@ export class CityScene extends Phaser.Scene {
     this.addCanvas('petal', paintPetal());
     this.addCanvas('smoke', paintSmoke());
     this.addCanvas('glow', paintGlow());
+    this.addCanvas('grass_noise', paintGrassNoise());
     this.addCanvas('boat', paintBoat());
-    this.addCanvas('tree_sakura', paintTreeSprite('sakura'));
-    this.addCanvas('tree_pine', paintTreeSprite('pine'));
-    this.addCanvas('tree_bamboo', paintTreeSprite('bamboo'));
-    this.addCanvas('rock_prop', paintRockSprite());
+    for (let i = 0; i < 5; i++) this.addCanvas(`tree_sakura_${i}`, paintTreeSprite('sakura', i));
+    for (let i = 0; i < 4; i++) this.addCanvas(`tree_pine_${i}`, paintTreeSprite('pine', i));
+    for (let i = 0; i < 4; i++) this.addCanvas(`tree_bamboo_${i}`, paintTreeSprite('bamboo', i));
+    for (let i = 0; i < 3; i++) this.addCanvas(`tree_common_${i}`, paintTreeSprite('common', i));
+    for (let i = 0; i < 5; i++) this.addCanvas(`bush_${i}`, paintBushSprite(i));
+    for (let i = 0; i < 6; i++) this.addCanvas(`flower_${i}`, paintFlowerSprite(i));
+    for (let i = 0; i < 5; i++) this.addCanvas(`stone_${i}`, paintRockSprite(i));
+    this.addCanvas('tuft', paintTuftSprite());
+    this.addCanvas('reed', paintReedSprite());
+    this.addCanvas('lily', paintLilySprite());
     for (const role of AGENT_ROLES) {
-      this.addCanvas(`agent_${role}`, paintCitizen(role));
+      this.addCanvas(`agent_${role}`, paintCitizen(role, 0));
+      this.addCanvas(`agent_${role}_b`, paintCitizen(role, 1));
     }
+  }
+
+  private quality(): Quality {
+    const q = useGameStore.getState().game?.settings?.graphicsQuality;
+    return q === 'low' || q === 'high' ? q : 'balanced';
   }
 
   /* -------------------------------------------------------------- */
@@ -192,98 +250,261 @@ export class CityScene extends Phaser.Scene {
   private drawTerrain(): void {
     const g = this.add.graphics().setDepth(-10000);
     this.terrain = g;
+
+    // One continuous meadow base. No per-tile fills, so no chessboard.
+    const mapPoly = [
+      gridToScreen(0, 0),
+      gridToScreen(MAP_SIZE, 0),
+      gridToScreen(MAP_SIZE, MAP_SIZE),
+      gridToScreen(0, MAP_SIZE),
+    ];
+    g.fillStyle(0x6fae50, 1);
+    g.beginPath();
+    g.moveTo(mapPoly[0].x, mapPoly[0].y);
+    for (let i = 1; i < mapPoly.length; i++) g.lineTo(mapPoly[i].x, mapPoly[i].y);
+    g.closePath();
+    g.fillPath();
+
+    // Fine meadow grain: small colour patches, then thousands of grass strokes.
+    const patchColors = [0x83c15f, 0x609d45, 0x8ecb69, 0x578f3f, 0x9aab5c, 0x6da34c];
+    for (let i = 0; i < 520; i += 1) {
+      const tx = hash2(i, 1) * MAP_SIZE;
+      const ty = hash2(i, 2) * MAP_SIZE;
+      if (terrainAt(Math.floor(tx), Math.floor(ty)) === 'water') continue;
+      const c = gridToScreen(tx, ty);
+      const rx = 8 + hash2(i, 3) * 20;
+      g.fillStyle(patchColors[i % patchColors.length], 0.012 + hash2(i, 4) * 0.016);
+      g.fillEllipse(c.x, c.y, rx, rx * 0.5);
+    }
+    const bladeColors = [0x5d9c44, 0x6cae4f, 0x7cbd5b, 0x89c96a, 0x4f8a3a, 0xa7bf62];
+    for (let i = 0; i < 3400; i += 1) {
+      const tx = hash2(i, 201) * MAP_SIZE;
+      const ty = hash2(i, 202) * MAP_SIZE;
+      if (terrainAt(Math.floor(tx), Math.floor(ty)) === 'water') continue;
+      const c = gridToScreen(tx, ty);
+      const lean = (hash2(i, 203) - 0.5) * 3;
+      const len = 1.6 + hash2(i, 204) * 2.6;
+      g.lineStyle(1, bladeColors[i % bladeColors.length], 0.16 + hash2(i, 205) * 0.22);
+      g.beginPath();
+      g.moveTo(c.x, c.y);
+      g.lineTo(c.x + lean, c.y - len);
+      g.strokePath();
+    }
+
+    // Water: one calm surface tone per region, then soft depth painting.
     for (let y = 0; y < MAP_SIZE; y++) {
       for (let x = 0; x < MAP_SIZE; x++) {
-        const kind = terrainAt(x, y);
-        const palette = TERRAIN_COLORS[kind] ?? TERRAIN_COLORS.grass;
-        const shade = tileShade(x, y);
-        const color = Phaser.Display.Color.HexStringToColor(palette[Math.floor(shade * palette.length)]).color;
-        this.drawTile(g, x, y, color, 1);
-        if (kind === 'water') {
-          // A lighter bank line on the upper edge.
-          const a = gridToScreen(x, y);
-          const b = gridToScreen(x + 1, y);
-          g.lineStyle(1.5, 0x9be8f0, 0.25);
+        if (terrainAt(x, y) !== 'water') continue;
+        this.drawTile(g, x, y, 0x2f7f95, 1);
+      }
+    }
+    for (let i = 0; i < 70; i += 1) {
+      const tx = hash2(i, 11) * 42;
+      const ty = 32 + hash2(i, 12) * 9;
+      if (terrainAt(Math.floor(tx), Math.floor(ty)) !== 'water') continue;
+      const c = gridToScreen(tx, ty);
+      g.fillStyle(i % 2 ? 0x286b80 : 0x3f9fb4, 0.07 + hash2(i, 13) * 0.09);
+      g.fillEllipse(c.x, c.y, 50 + hash2(i, 14) * 120, 18 + hash2(i, 15) * 34);
+    }
+    // Turquoise shallows just inside the bank.
+    for (let y = 0; y < MAP_SIZE; y += 1) {
+      for (let x = 0; x < MAP_SIZE; x += 1) {
+        if (terrainAt(x, y) !== 'water') continue;
+        const p = [gridToScreen(x, y), gridToScreen(x + 1, y), gridToScreen(x + 1, y + 1), gridToScreen(x, y + 1)];
+        const sides: [number, number, number][] = [[x + 1, y, 1], [x, y + 1, 2], [x - 1, y, 3], [x, y - 1, 0]];
+        for (const [nx, ny, side] of sides) {
+          if (terrainAt(nx, ny) === 'water') continue;
+          const a = p[side];
+          const b = p[(side + 1) % 4];
+          g.lineStyle(5, 0x74c4c4, 0.32);
           g.beginPath();
           g.moveTo(a.x, a.y);
           g.lineTo(b.x, b.y);
           g.strokePath();
-        } else if (kind === 'grass') {
-          g.fillStyle(0x4f8f3a, 0.18 + shade * 0.1);
-          const c = gridToScreen(x + 0.5, y + 0.5);
-          g.fillCircle(c.x + (shade - 0.5) * 26, c.y + (shade - 0.5) * 10, 1.4 + shade * 1.6);
+        }
+      }
+    }
+    // Ripples across the whole surface.
+    for (let i = 0; i < 120; i += 1) {
+      const tx = hash2(i, 21) * MAP_SIZE;
+      const ty = hash2(i, 22) * MAP_SIZE;
+      if (terrainAt(Math.floor(tx), Math.floor(ty)) !== 'water') continue;
+      const c = gridToScreen(tx, ty);
+      const len = 8 + hash2(i, 23) * 22;
+      g.lineStyle(1.2, 0xbfeff7, 0.12 + hash2(i, 24) * 0.16);
+      g.beginPath();
+      g.moveTo(c.x - len / 2, c.y + hash2(i, 25) * 3);
+      g.lineTo(c.x - len / 6, c.y - 1);
+      g.lineTo(c.x + len / 6, c.y + 1);
+      g.lineTo(c.x + len / 2, c.y - 1);
+      g.strokePath();
+    }
+
+    // Sandy banks and foam along every land-water edge.
+    for (let y = 0; y < MAP_SIZE; y++) {
+      for (let x = 0; x < MAP_SIZE; x++) {
+        if (terrainAt(x, y) === 'water') continue;
+        const p = [
+          gridToScreen(x, y),
+          gridToScreen(x + 1, y),
+          gridToScreen(x + 1, y + 1),
+          gridToScreen(x, y + 1),
+        ];
+        const sides: [number, number, number][] = [
+          [x + 1, y, 1],
+          [x, y + 1, 2],
+          [x - 1, y, 3],
+          [x, y - 1, 0],
+        ];
+        for (const [nx, ny, side] of sides) {
+          if (terrainAt(nx, ny) !== 'water') continue;
+          const a = p[side];
+          const b = p[(side + 1) % 4];
+          g.lineStyle(4, 0xcdb98c, 0.75);
+          g.beginPath();
+          g.moveTo(a.x, a.y);
+          g.lineTo(b.x, b.y);
+          g.strokePath();
+          g.lineStyle(1.4, 0xe4f7f2, 0.35);
+          g.beginPath();
+          g.moveTo(a.x, a.y + 2.5);
+          g.lineTo(b.x, b.y + 2.5);
+          g.strokePath();
         }
       }
     }
 
-    // Buildable area border: a soft gold line.
+    // A faint boundary only; the yellow chessboard border is gone.
     const corners = [
       gridToScreen(BUILD_ZONE.x0, BUILD_ZONE.y0),
       gridToScreen(BUILD_ZONE.x1 + 1, BUILD_ZONE.y0),
       gridToScreen(BUILD_ZONE.x1 + 1, BUILD_ZONE.y1 + 1),
       gridToScreen(BUILD_ZONE.x0, BUILD_ZONE.y1 + 1),
     ];
-    g.lineStyle(2, 0xffc83d, 0.35);
+    g.lineStyle(1.4, 0xffe7a8, 0.12);
     g.beginPath();
     g.moveTo(corners[0].x, corners[0].y);
     corners.slice(1).forEach((c) => g.lineTo(c.x, c.y));
     g.closePath();
     g.strokePath();
 
-    // Fog outside the valley.
+    // Soft edge haze, far from the valley, instead of dark tiles.
     const fog = this.add.graphics().setDepth(-9000);
-    for (let y = 0; y < MAP_SIZE; y++) {
-      for (let x = 0; x < MAP_SIZE; x++) {
-        if (x >= BUILD_ZONE.x0 - 2 && x <= BUILD_ZONE.x1 + 2 && y >= BUILD_ZONE.y0 - 2 && y <= BUILD_ZONE.y1 + 2) continue;
+    for (let y = 0; y < MAP_SIZE; y += 1) {
+      for (let x = 0; x < MAP_SIZE; x += 1) {
+        if (x >= BUILD_ZONE.x0 - 6 && x <= BUILD_ZONE.x1 + 6 && y >= BUILD_ZONE.y0 - 6 && y <= BUILD_ZONE.y1 + 6) continue;
         if (terrainAt(x, y) === 'water') continue;
-        this.drawTile(fog, x, y, 0x14243d, 0.16);
+        const c = gridToScreen(x + 0.5, y + 0.5);
+        fog.fillStyle(0x173b4a, 0.05);
+        fog.fillEllipse(c.x, c.y, 96, 48);
       }
     }
-    fog.setDepth(-9000);
+
+    // Tiling grass grain inside the valley polygon.
+    const grain = this.add.tileSprite(0, 0, 1900, 1400, 'grass_noise').setDepth(-9950).setAlpha(0.5);
+    const maskShape = this.make.graphics({}, false);
+    const maskPts = [
+      gridToScreen(0, 0),
+      gridToScreen(MAP_SIZE, 0),
+      gridToScreen(MAP_SIZE, MAP_SIZE),
+      gridToScreen(0, MAP_SIZE),
+    ];
+    maskShape.fillStyle(0xffffff, 1);
+    maskShape.beginPath();
+    maskShape.moveTo(maskPts[0].x, maskPts[0].y);
+    maskPts.slice(1).forEach((pt) => maskShape.lineTo(pt.x, pt.y));
+    maskShape.closePath();
+    maskShape.fillPath();
+    grain.setMask(maskShape.createGeometryMask());
+
+    this.gridOverlay = this.add.graphics().setDepth(7900);
+    this.spawnGroundDetail();
+  }
+
+  /** Grass tufts, flowers, stones and reeds drawn as sprites over the meadow. */
+  private spawnGroundDetail(): void {
+    const q = this.quality();
+    const amount = q === 'low' ? 160 : q === 'high' ? 640 : 380;
+    for (let i = 0; i < amount; i += 1) {
+      const tx = 1 + hash2(i, 31) * (MAP_SIZE - 2);
+      const ty = 1 + hash2(i, 32) * (MAP_SIZE - 2);
+      const x = Math.floor(tx);
+      const y = Math.floor(ty);
+      const inside = x >= BUILD_ZONE.x0 - 1 && x <= BUILD_ZONE.x1 + 1 && y >= BUILD_ZONE.y0 - 1 && y <= BUILD_ZONE.y1 + 1;
+      if (inside) continue;
+      const kind = terrainAt(x, y);
+      if (kind === 'water') continue;
+      const nearWater = terrainAt(x + 1, y) === 'water' || terrainAt(x - 1, y) === 'water' || terrainAt(x, y + 1) === 'water' || terrainAt(x, y - 1) === 'water';
+      let key = 'tuft';
+      let scale = 0.5 + hash2(i, 33) * 0.4;
+      if (nearWater && hash2(i, 34) > 0.45) {
+        key = 'reed';
+        scale = 0.7 + hash2(i, 35) * 0.5;
+      } else if (hash2(i, 36) > 0.82) {
+        key = `flower_${Math.floor(hash2(i, 37) * 6)}`;
+        scale = 0.55 + hash2(i, 38) * 0.5;
+      } else if (hash2(i, 39) > 0.74) {
+        key = `bush_${Math.floor(hash2(i, 40) * 5)}`;
+        scale = 0.45 + hash2(i, 41) * 0.45;
+      } else if (hash2(i, 42) > 0.9) {
+        key = `stone_${Math.floor(hash2(i, 43) * 5)}`;
+        scale = 0.4 + hash2(i, 44) * 0.4;
+      }
+      const c = gridToScreen(tx, ty);
+      const image = this.add.image(c.x, c.y, key).setOrigin(0.5, 0.94).setScale(scale).setDepth(c.y - 4);
+      if (hash2(i, 45) > 0.5) image.setFlipX(true);
+      this.groundProps.push({ image, phase: hash2(i, 46) * 6.28 });
+    }
   }
 
   private spawnScenery(): void {
-    let count = 0;
-    for (let y = 0; y < MAP_SIZE && count < 150; y++) {
-      for (let x = 0; x < MAP_SIZE && count < 150; x++) {
-        const kind = terrainAt(x, y);
-        if (kind !== 'forest' && kind !== 'rock') continue;
-        const shade = tileShade(x, y);
-        if (shade < 0.28) continue;
-        const center = gridToScreen(x + 0.5 + (shade - 0.5) * 0.4, y + 0.5);
-        const key =
-          kind === 'rock'
-            ? 'rock_prop'
-            : shade > 0.72
-              ? 'tree_sakura'
-              : shade > 0.45
-                ? 'tree_pine'
-                : 'tree_bamboo';
+    const q = this.quality();
+    const clusters = q === 'low' ? 16 : q === 'high' ? 40 : 28;
+    let placed = 0;
+    const maxItems = q === 'low' ? 90 : q === 'high' ? 230 : 160;
+    for (let c = 0; c < clusters && placed < maxItems; c += 1) {
+      const cx = 1 + hash2(c, 51) * (MAP_SIZE - 2);
+      const cy = 1 + hash2(c, 52) * (MAP_SIZE - 2);
+      const inside = cx > BUILD_ZONE.x0 - 2 && cx < BUILD_ZONE.x1 + 2 && cy > BUILD_ZONE.y0 - 2 && cy < BUILD_ZONE.y1 + 2;
+      if (inside) continue;
+      const baseKind = terrainAt(Math.floor(cx), Math.floor(cy));
+      if (baseKind === 'water') continue;
+      const nearWater = terrainAt(Math.floor(cx) + 1, Math.floor(cy)) === 'water'
+        || terrainAt(Math.floor(cx) - 1, Math.floor(cy)) === 'water'
+        || terrainAt(Math.floor(cx), Math.floor(cy) + 1) === 'water';
+      const items = 2 + Math.floor(hash2(c, 53) * 4);
+      for (let i = 0; i < items && placed < maxItems; i += 1) {
+        const tx = cx + (hash2(c, 60 + i) - 0.5) * 3.6;
+        const ty = cy + (hash2(c, 70 + i) - 0.5) * 3.6;
+        if (terrainAt(Math.floor(tx), Math.floor(ty)) === 'water') continue;
+        const roll = hash2(c, 80 + i);
+        let key: string;
+        if (baseKind === 'rock') {
+          key = `stone_${Math.floor(roll * 5)}`;
+        } else if (nearWater) {
+          key = roll > 0.62 ? `tree_sakura_${Math.floor(hash2(c, 90) * 5)}` : `tree_bamboo_${Math.floor(hash2(c, 91) * 4)}`;
+        } else if (roll > 0.72) {
+          key = `tree_sakura_${Math.floor(hash2(c, 92) * 5)}`;
+        } else if (roll > 0.4) {
+          key = `tree_pine_${Math.floor(hash2(c, 93) * 4)}`;
+        } else if (roll > 0.18) {
+          key = `tree_common_${Math.floor(hash2(c, 94) * 3)}`;
+        } else {
+          key = `bush_${Math.floor(hash2(c, 95) * 5)}`;
+        }
+        const center = gridToScreen(tx, ty);
+        const isTree = key.startsWith('tree_');
+        const scale = (isTree ? 0.95 : 0.7) + hash2(c, 96 + i) * (isTree ? 0.42 : 0.35);
         const img = this.add
           .image(center.x, center.y, key)
-          .setOrigin(0.5, 0.92)
-          .setScale(0.7 + shade * 0.5)
+          .setOrigin(0.5, 0.94)
+          .setScale(scale)
           .setDepth(center.y);
-        if (shade > 0.86) img.setFlipX(true);
-        this.decorations.push(img);
-        count += 1;
+        if (hash2(c, 97 + i) > 0.5) img.setFlipX(true);
+        this.decorations.push({ image: img, phase: hash2(c, 98 + i) * 6.28, sway: isTree });
+        placed += 1;
       }
     }
-    // Bamboo and sakura inside the valley, on the border cells only.
-    const border = [
-      { x: BUILD_ZONE.x0 - 1, y: BUILD_ZONE.y0 + 2 },
-      { x: BUILD_ZONE.x0 - 1, y: BUILD_ZONE.y1 - 2 },
-      { x: BUILD_ZONE.x1 + 1, y: BUILD_ZONE.y0 + 3 },
-      { x: BUILD_ZONE.x1 + 1, y: BUILD_ZONE.y1 - 1 },
-    ];
-    border.forEach((t, i) => {
-      const c = gridToScreen(t.x + 0.5, t.y + 0.5);
-      this.add
-        .image(c.x, c.y, i % 2 ? 'tree_sakura' : 'tree_bamboo')
-        .setOrigin(0.5, 0.92)
-        .setScale(0.9)
-        .setDepth(c.y);
-    });
   }
 
   private spawnWaterLife(): void {
@@ -293,15 +514,41 @@ export class CityScene extends Phaser.Scene {
       const boat = this.add.image(start.x, start.y, 'boat').setOrigin(0.5, 0.7).setDepth(start.y + 10);
       this.boats.push({ image: boat, phase: i * 2.1, speed: 8 + i * 2.5 });
     }
-    // Water glints.
-    for (let i = 0; i < 14; i++) {
-      const x = 2 + ((i * 7) % 36);
-      const y = 34 + (i % 4);
-      const c = gridToScreen(x + 0.5, y + 0.5);
+    const q = this.quality();
+    const glintCount = q === 'low' ? 10 : q === 'high' ? 34 : 22;
+    for (let i = 0; i < glintCount; i += 1) {
+      const x = 2 + hash2(i, 101) * 36;
+      const y = 33.6 + hash2(i, 102) * 4;
+      if (terrainAt(Math.floor(x), Math.floor(y)) !== 'water') continue;
+      const c = gridToScreen(x, y);
       const glint = this.add
-        .ellipse(c.x, c.y, 16 + (i % 3) * 8, 3, 0xd6f7ff, 0.35)
+        .ellipse(c.x, c.y, 14 + hash2(i, 103) * 26, 2.2, 0xd6f7ff, 0.3)
         .setDepth(-9500);
       this.waterGlints.push(glint);
+    }
+    for (let i = 0; i < 10; i += 1) {
+      const x = 3 + hash2(i, 111) * 34;
+      const y = 34.2 + hash2(i, 112) * 2.4;
+      if (terrainAt(Math.floor(x), Math.floor(y)) !== 'water') continue;
+      const c = gridToScreen(x, y);
+      const rip = this.add.ellipse(c.x, c.y, 26 + hash2(i, 113) * 30, 7, 0xbdeff7, 0).setStrokeStyle(1, 0xd6f7ff, 0.35).setDepth(-9500);
+      this.waterRipples.push(rip);
+    }
+    for (let i = 0; i < 8; i += 1) {
+      const x = 5 + hash2(i, 121) * 30;
+      const y = 34.4 + hash2(i, 122) * 2;
+      if (terrainAt(Math.floor(x), Math.floor(y)) !== 'water') continue;
+      const c = gridToScreen(x, y);
+      const lily = this.add.image(c.x, c.y, 'lily').setOrigin(0.5, 0.7).setScale(0.7 + hash2(i, 123) * 0.5).setDepth(-9400);
+      this.lilies.push({ image: lily, phase: hash2(i, 124) * 6.28 });
+    }
+    for (let i = 0; i < 6; i += 1) {
+      const x = 4 + hash2(i, 131) * 32;
+      const y = 34.6 + hash2(i, 132) * 1.8;
+      if (terrainAt(Math.floor(x), Math.floor(y)) !== 'water') continue;
+      const c = gridToScreen(x, y);
+      const body = this.add.ellipse(c.x, c.y, 6, 2.4, 0x1f4e5e, 0.55).setDepth(-9400);
+      this.fish.push({ body, phase: hash2(i, 133) * 6.28, x: c.x, y: c.y });
     }
   }
 
@@ -603,10 +850,10 @@ export class CityScene extends Phaser.Scene {
       const image = this.add
         .image(0, 0, `agent_${role}`)
         .setOrigin(0.5, 1)
-        .setScale(0.85)
+        .setScale(0.3)
         .setDepth(5000)
         .setAlpha(0);
-      this.agents.push({ image, path: [], index: 0, speed: 16, wait: Math.random() * 2, groundY: 0, pauseAtEnd: 0 });
+      this.agents.push({ image, path: [], index: 0, speed: 16, wait: Math.random() * 2, groundY: 0, pauseAtEnd: 0, role, frame: 0, frameAt: 0 });
     }
     if (this.elapsed >= this.agentRouteIn) {
       this.agentRouteIn = this.elapsed + 4 + Math.random() * 4;
@@ -627,6 +874,8 @@ export class CityScene extends Phaser.Scene {
     }
     const home = Phaser.Utils.Array.GetRandom(homes);
     const target = targets.length ? Phaser.Utils.Array.GetRandom(targets) : Phaser.Utils.Array.GetRandom(homes);
+    agent.role = roleForBuilding(target.type);
+    agent.image.setTexture(`agent_${agent.role}`);
     const path = this.buildAgentPath(state, home, target);
     agent.path = path;
     agent.index = 0;
@@ -741,8 +990,21 @@ export class CityScene extends Phaser.Scene {
       this.syncBuildingsIfNeeded(state);
       this.updatePreview(state);
       this.updateTimeOfDay(state);
+      this.updateGridOverlay();
     } else {
       this.highlight.clear();
+    }
+
+    // Vegetation breathes with the wind. Rotation only: no extra draw calls.
+    const motion = !useGameStore.getState().game?.settings.reduceMotion;
+    if (motion) {
+      for (const deco of this.decorations) {
+        if (!deco.sway) continue;
+        deco.image.rotation = Math.sin(this.elapsed * 0.75 + deco.phase) * 0.012;
+      }
+      for (const prop of this.groundProps) {
+        prop.image.rotation = Math.sin(this.elapsed * 1.1 + prop.phase) * 0.02;
+      }
     }
 
     // Agents.
@@ -778,6 +1040,12 @@ export class CityScene extends Phaser.Scene {
         agent.image.setFlipX(dx < 0);
         agent.image.y += Math.sin(this.elapsed * 9 + agent.image.x * 0.05) * 0.25;
         agent.image.setAlpha(Math.min(1, agent.image.alpha + dt * 3));
+        agent.frameAt += dt;
+        if (agent.frameAt > 0.2) {
+          agent.frameAt = 0;
+          agent.frame ^= 1;
+          agent.image.setTexture(`agent_${agent.role}${agent.frame ? '_b' : ''}`);
+        }
       }
     }
 
@@ -806,7 +1074,24 @@ export class CityScene extends Phaser.Scene {
     }
     for (let i = 0; i < this.waterGlints.length; i++) {
       const glint = this.waterGlints[i];
-      glint.setAlpha(0.18 + Math.abs(Math.sin(this.elapsed * 0.9 + i)) * 0.28);
+      glint.setAlpha(0.16 + Math.abs(Math.sin(this.elapsed * 0.9 + i)) * 0.3);
+      glint.x += Math.cos(this.elapsed * 0.4 + i) * 0.05;
+    }
+    for (let i = 0; i < this.waterRipples.length; i++) {
+      const rip = this.waterRipples[i];
+      const pulse = (this.elapsed * 0.35 + i * 0.31) % 1;
+      rip.setScale(0.6 + pulse * 1.1, 0.6 + pulse * 1.1);
+      rip.setAlpha((1 - pulse) * 0.3);
+    }
+    for (const lily of this.lilies) {
+      lily.image.rotation = Math.sin(this.elapsed * 0.8 + lily.phase) * 0.06;
+      lily.image.y += Math.sin(this.elapsed * 1.3 + lily.phase) * 0.03;
+    }
+    for (const fish of this.fish) {
+      const t = this.elapsed * 0.6 + fish.phase;
+      fish.body.x = fish.x + Math.sin(t) * 26;
+      fish.body.y = fish.y + Math.cos(t * 1.7) * 5;
+      fish.body.setScale(Math.cos(t) > 0 ? 1 : -1, 1);
     }
 
     // Pinch zoom.
@@ -822,6 +1107,40 @@ export class CityScene extends Phaser.Scene {
     } else {
       this.pinchDistance = 0;
     }
+  }
+
+  private updateGridOverlay(): void {
+    const store = useGameStore.getState();
+    const show = !!store.buildMode || !!store.selectedId;
+    if (show === this.gridShown) return;
+    this.gridShown = show;
+    this.gridOverlay.clear();
+    if (!show) return;
+    this.gridOverlay.lineStyle(1, 0xfff0c0, 0.10);
+    for (let y = BUILD_ZONE.y0; y <= BUILD_ZONE.y1; y += 1) {
+      for (let x = BUILD_ZONE.x0; x <= BUILD_ZONE.x1; x += 1) {
+        const pts = this.tilePoly(x, y);
+        this.gridOverlay.beginPath();
+        this.gridOverlay.moveTo(pts[0].x, pts[0].y);
+        this.gridOverlay.lineTo(pts[1].x, pts[1].y);
+        this.gridOverlay.lineTo(pts[2].x, pts[2].y);
+        this.gridOverlay.lineTo(pts[3].x, pts[3].y);
+        this.gridOverlay.closePath();
+        this.gridOverlay.strokePath();
+      }
+    }
+    this.gridOverlay.lineStyle(1.6, 0xffe7a8, 0.4);
+    const corners = [
+      gridToScreen(BUILD_ZONE.x0, BUILD_ZONE.y0),
+      gridToScreen(BUILD_ZONE.x1 + 1, BUILD_ZONE.y0),
+      gridToScreen(BUILD_ZONE.x1 + 1, BUILD_ZONE.y1 + 1),
+      gridToScreen(BUILD_ZONE.x0, BUILD_ZONE.y1 + 1),
+    ];
+    this.gridOverlay.beginPath();
+    this.gridOverlay.moveTo(corners[0].x, corners[0].y);
+    corners.slice(1).forEach((c) => this.gridOverlay.lineTo(c.x, c.y));
+    this.gridOverlay.closePath();
+    this.gridOverlay.strokePath();
   }
 
   private syncBuildingsIfNeeded(state: GameState): void {
@@ -948,14 +1267,16 @@ export class CityScene extends Phaser.Scene {
   }
 
   private updateTimeOfDay(state: GameState): void {
-    const { fraction } = dayProgress(state.elapsed);
+    // Visual day starts at ~08:00: a new dynasty opens on a bright morning.
+    const fraction = (dayProgress(state.elapsed).fraction + 0.34) % 1;
     const daylight = Phaser.Math.Clamp((Math.sin((fraction - 0.25) * Math.PI * 2) + 0.35) * 1.4, 0, 1);
+    // Moonlight stays readable: a deep blue evening, never a black screen.
     const nightAlpha = (1 - daylight) * 0.5;
     this.nightOverlay.setAlpha(nightAlpha);
     const season = seasonOf(state.elapsed);
     const seasonColor = season === 'spring' ? 0xff92ba : season === 'summer' ? 0xffc83d : season === 'autumn' ? 0xe58a3a : 0x9fc7ff;
     this.seasonOverlay.setFillStyle(seasonColor, 0.07);
-    const glowAlpha = (1 - daylight) * 0.75;
+    const glowAlpha = (1 - daylight) * 0.6;
     for (const glow of this.glows) glow.image.setAlpha(glowAlpha);
     this.boats.forEach((boat) => boat.image.setTint(daylight < 0.35 ? 0x9fb4d0 : 0xffffff));
   }
@@ -988,6 +1309,17 @@ export function projectTileToPage(tx: number, ty: number): { x: number; y: numbe
     x: rect.left + (world.x - cam.worldView.x) * cam.zoom * scaleX,
     y: rect.top + (world.y - cam.worldView.y) * cam.zoom * scaleY,
   };
+}
+
+/** Dev helper: centre the camera on a tile at a given zoom. */
+export function focusTile(tx: number, ty: number, zoom = 1.4): void {
+  const game = activeGame;
+  const scene = game?.scene.getScene('city') as CityScene | null;
+  if (!scene) return;
+  const cam = scene.cameras.main;
+  const world = gridToScreen(tx, ty);
+  cam.setZoom(zoom);
+  cam.centerOn(world.x, world.y);
 }
 
 export function createCityGame(parent: HTMLElement): Phaser.Game {

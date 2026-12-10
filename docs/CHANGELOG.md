@@ -3,6 +3,43 @@
 All notable changes to Jade Dynasties are documented here.
 Format based on Keep a Changelog; project versions follow the development phase.
 
+## [0.1.1] — 2026-12-10 — Phase 1.1: graphics & immersion pass
+
+### Changed
+
+- Terrain: removed the per-tile chessboard. One continuous meadow, fine grain
+  texture, grass strokes, deterministic patches, tufts, flowers, stones, reeds.
+- Water: layered depth, shallow turquoise rims, foam banks, ripples, glints,
+  lily pads, fish and reeds; the shore is no longer a grid.
+- Vegetation: 5 sakura, 4 bamboo, 4 pine, 3 common tree variants, 5 bushes,
+  6 flower types, 5 rocks, with leaf dabs, layered silhouettes and wind sway.
+- Buildings: tiled roofs with courses, upturned eaves, ridge ornaments, red
+  columns, lattice friezes, stone lanterns, banners, crates, barrels, carts and
+  gardens. Palace, house and paddy rebuilt for levels 1–5.
+- Citizens: 10 roles with head, hair/hat, robe, arms, legs, tools and a 2-frame
+  walk cycle; the job follows the building the citizen walks to.
+- Lighting: brighter daylight, readable blue night veil, warm window/lantern
+  glow, courtyard contact shadows.
+- UI: one temporary notification at a time plus a consultable notice log.
+  Building panel shows the next-level silhouette; build menu thumbnails crop
+  the structure instead of the empty sky.
+- Settings: graphics quality (Saver / Balanced / High) persisted in the save,
+  with repaired defaults for old saves.
+- Mobile: compact landscape rules, reachable bottom bar, collapsible panels.
+
+### Added
+
+- `ASSET_MANIFEST.json`, `docs/ART_DIRECTION.md`, `docs/ASSET_REQUIREMENTS.md`,
+  screenshot set for the level catalogue, day/night, menus and smartphones.
+- Dev-only harness helpers used for the catalogue screenshots (`setCatalog`,
+  `ensureBuilding`, `setClock`, `focus`); removed from production builds.
+
+### Not achieved
+
+- No hand-painted or pre-rendered 3D assets: buildings remain procedural.
+- No full lighting engine (no real AO, no shadows from moving citizens).
+- Water and terrain are still drawn, not textured from an atlas.
+
 ## [0.1.0] — 2026-12-10 — Phase 1: playable vertical slice
 
 ### Added

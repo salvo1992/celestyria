@@ -1,0 +1,211 @@
+{
+  "$schema": "https://example.local/jade-dynasties/asset-manifest.schema.json",
+  "project": "Jade Dynasties",
+  "phase": "1.1",
+  "artDirection": "docs/ART_DIRECTION.md",
+  "requirements": "docs/ASSET_REQUIREMENTS.md",
+  "licenses": "docs/ASSET_LICENSES.md",
+  "scale": {
+    "tileWidth": 64,
+    "tileHeight": 32,
+    "pixelsPerTile": 64,
+    "orientation": "isometric-2-1",
+    "anchor": "bottom-center-of-plot-diamond",
+    "transparentBackground": true
+  },
+  "pipeline": {
+    "source": "PNG or WebP lossless, straight alpha, no baked shadows",
+    "naming": "<category>_<id>_<state>_<variant>_<frame>.png",
+    "frameGrid": "atlas per category, frames left-to-right",
+    "animationFps": 8,
+    "colourSpace": "sRGB",
+    "lighting": "top-left key light, neutral albedo"
+  },
+  "assets": [
+    {
+      "id": "palace",
+      "category": "building",
+      "civilization": "dragon",
+      "size": { "w": 4, "h": 4 },
+      "anchor": { "x": 0.5, "y": 0.94 },
+      "levels": [1, 2, 3, 4, 5],
+      "filePattern": "buildings/palace_l{level}.png",
+      "variants": 1,
+      "frames": 1,
+      "status": "procedural",
+      "notes": "Each level must change roof tiers, materials, courtyard and ornament, not only colour."
+    },
+    {
+      "id": "house",
+      "category": "building",
+      "civilization": "dragon",
+      "size": { "w": 2, "h": 2 },
+      "anchor": { "x": 0.5, "y": 0.94 },
+      "levels": [1, 2, 3, 4, 5],
+      "filePattern": "buildings/house_l{level}.png",
+      "variants": 3,
+      "frames": 1,
+      "status": "procedural"
+    },
+    {
+      "id": "paddy",
+      "category": "building",
+      "civilization": "dragon",
+      "size": { "w": 2, "h": 2 },
+      "anchor": { "x": 0.5, "y": 0.94 },
+      "levels": [1, 2, 3, 4, 5],
+      "filePattern": "buildings/paddy_l{level}.png",
+      "variants": 1,
+      "frames": 4,
+      "frameStates": ["seedling", "growing", "ripe", "harvested"],
+      "status": "procedural",
+      "notes": "Growth frames must follow the season and harvest cycle."
+    },
+    {
+      "id": "lumber",
+      "category": "building",
+      "size": { "w": 2, "h": 2 },
+      "levels": [1, 2, 3, 4, 5],
+      "filePattern": "buildings/lumber_l{level}.png",
+      "frames": 1,
+      "status": "procedural"
+    },
+    {
+      "id": "quarry",
+      "category": "building",
+      "size": { "w": 2, "h": 2 },
+      "levels": [1, 2, 3, 4, 5],
+      "filePattern": "buildings/quarry_l{level}.png",
+      "frames": 1,
+      "status": "procedural"
+    },
+    {
+      "id": "warehouse",
+      "category": "building",
+      "size": { "w": 2, "h": 2 },
+      "levels": [1, 2, 3, 4, 5],
+      "filePattern": "buildings/warehouse_l{level}.png",
+      "frames": 1,
+      "status": "procedural"
+    },
+    {
+      "id": "market",
+      "category": "building",
+      "size": { "w": 2, "h": 2 },
+      "levels": [1, 2, 3, 4, 5],
+      "filePattern": "buildings/market_l{level}.png",
+      "frames": 1,
+      "animatedProps": ["awning", "lantern", "clients"],
+      "status": "procedural"
+    },
+    {
+      "id": "temple",
+      "category": "building",
+      "size": { "w": 3, "h": 3 },
+      "levels": [1, 2, 3, 4, 5],
+      "filePattern": "buildings/temple_l{level}.png",
+      "frames": 1,
+      "status": "procedural"
+    },
+    {
+      "id": "tree_sakura",
+      "category": "vegetation",
+      "size": { "w": 2, "h": 2 },
+      "filePattern": "vegetation/tree_sakura_v{variant}.png",
+      "variants": 5,
+      "frames": 1,
+      "windFrames": 4,
+      "status": "procedural"
+    },
+    {
+      "id": "tree_bamboo",
+      "category": "vegetation",
+      "size": { "w": 1, "h": 1 },
+      "filePattern": "vegetation/tree_bamboo_v{variant}.png",
+      "variants": 4,
+      "windFrames": 4,
+      "status": "procedural"
+    },
+    {
+      "id": "tree_pine",
+      "category": "vegetation",
+      "size": { "w": 2, "h": 2 },
+      "filePattern": "vegetation/tree_pine_v{variant}.png",
+      "variants": 4,
+      "windFrames": 4,
+      "status": "procedural"
+    },
+    {
+      "id": "tree_common",
+      "category": "vegetation",
+      "size": { "w": 2, "h": 2 },
+      "filePattern": "vegetation/tree_common_v{variant}.png",
+      "variants": 3,
+      "windFrames": 4,
+      "status": "procedural"
+    },
+    {
+      "id": "bush",
+      "category": "vegetation",
+      "size": { "w": 1, "h": 1 },
+      "filePattern": "vegetation/bush_v{variant}.png",
+      "variants": 5,
+      "status": "procedural"
+    },
+    {
+      "id": "flower",
+      "category": "vegetation",
+      "size": { "w": 1, "h": 1 },
+      "filePattern": "vegetation/flower_v{variant}.png",
+      "variants": 6,
+      "status": "procedural"
+    },
+    {
+      "id": "rock",
+      "category": "vegetation",
+      "size": { "w": 1, "h": 1 },
+      "filePattern": "vegetation/rock_v{variant}.png",
+      "variants": 5,
+      "status": "procedural"
+    },
+    {
+      "id": "water_decal",
+      "category": "water",
+      "size": { "w": 4, "h": 4 },
+      "filePattern": "water/water_decal_v{variant}.png",
+      "variants": 3,
+      "frames": 6,
+      "status": "missing-external",
+      "notes": "Animated normal/foam textures are not available yet; water is still drawn procedurally."
+    },
+    {
+      "id": "citizen",
+      "category": "character",
+      "size": { "w": 1, "h": 1 },
+      "anchor": { "x": 0.5, "y": 1 },
+      "filePattern": "characters/citizen_{role}_walk_{frame}.png",
+      "roles": [
+        "farmer",
+        "farmerWoman",
+        "merchant",
+        "artisan",
+        "woodcutter",
+        "miner",
+        "builder",
+        "monk",
+        "child",
+        "guard"
+      ],
+      "frames": 2,
+      "status": "procedural",
+      "notes": "Two-frame walk cycle only; a full 6-frame cycle is required for production quality."
+    },
+    {
+      "id": "ui_icons",
+      "category": "ui",
+      "format": "svg",
+      "filePattern": "ui/icon_{name}.svg",
+      "status": "procedural"
+    }
+  ]
+}

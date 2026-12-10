@@ -26,7 +26,12 @@ export function BuildingThumb({
     if (!canvas) return;
     const art = paintBuilding(type, level);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const ratio = art.canvas.width / art.canvas.height;
+    // Crop the empty sky above the roof so the building fills the thumbnail.
+    const cropH = art.canvas.height * 0.7;
+    const cropY = art.canvas.height - cropH;
+    const cropW = art.canvas.width * 0.88;
+    const cropX = (art.canvas.width - cropW) / 2;
+    const ratio = cropW / cropH;
     const cssHeight = height;
     const cssWidth = Math.round(cssHeight * ratio);
     canvas.style.width = `${cssWidth}px`;
@@ -37,7 +42,7 @@ export function BuildingThumb({
     if (!ctx) return;
     ctx.imageSmoothingEnabled = true;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(art.canvas, 0, 0, canvas.width, canvas.height);
+    ctx.drawImage(art.canvas, cropX, cropY, cropW, cropH, 0, 0, canvas.width, canvas.height);
   }, [type, level, height]);
 
   return (

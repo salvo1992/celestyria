@@ -248,6 +248,22 @@ export function SettingsModal() {
           </section>
 
           <section className="settings-section">
+            <h3>{t('settings.graphics')}</h3>
+            <p className="hint">{t('settings.graphicsHint')}</p>
+            <div className="quality-row" role="group" aria-label={t('settings.graphics')}>
+              {(['low', 'balanced', 'high'] as const).map((q) => (
+                <button
+                  key={q}
+                  className={`quality-btn ${(settings?.graphicsQuality ?? 'balanced') === q ? 'active' : ''}`}
+                  onClick={() => changeSettings({ graphicsQuality: q })}
+                >
+                  {t(`quality.${q}`)}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="settings-section">
             <h3>{t('settings.accessibility')}</h3>
             <div className="range-row">
               <span>{t('settings.textSize')}</span>

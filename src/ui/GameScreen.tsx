@@ -11,6 +11,16 @@ import { MarketPanel } from './MarketPanel';
 import { TutorialOverlay } from './TutorialOverlay';
 import { useT } from './useT';
 import { Icon } from './Icon';
+import { BALANCE } from '../game/config/balance';
+
+/** Screen-space night veil: guarantee a readable but clearly cooler night. */
+function NightVeil() {
+  const elapsed = useGameStore((s) => s.game?.elapsed ?? 0);
+  const fraction = (elapsed / BALANCE.dayLengthSec + 0.34) % 1;
+  const daylight = Math.min(1, Math.max(0, (Math.sin((fraction - 0.25) * Math.PI * 2) + 0.35) * 1.4));
+  const night = (1 - daylight) * 0.52;
+  return <div className="night-veil" style={{ opacity: night }} aria-hidden="true" />;
+}
 
 function CityCanvas() {
   const t = useT();
@@ -41,6 +51,7 @@ function CityCanvas() {
         aria-label={t('city.mapLabel')}
         role="application"
       />
+      <NightVeil />
       <div className="map-vignette" aria-hidden="true" />
       {error && (
         <div className="map-error" role="alert">

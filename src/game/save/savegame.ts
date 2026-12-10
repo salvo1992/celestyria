@@ -48,6 +48,9 @@ export function deserialize(raw: unknown): GameState | null {
     if (!Array.isArray(state.quests.notified)) state.quests.notified = [];
     if (!state.events) state.events = { active: null, nextAt: 120, history: [], lastIds: [] };
     if (!state.settings) return null;
+    if (!['low', 'balanced', 'high'].includes(state.settings.graphicsQuality)) {
+      state.settings.graphicsQuality = 'balanced';
+    }
     if (!state.gauges) state.gauges = { prosperity: 45, happiness: 55, harmony: 50, culture: 20 };
     if (!state.tutorial) state.tutorial = { step: 0, done: true };
     if (!state.log) state.log = [];
