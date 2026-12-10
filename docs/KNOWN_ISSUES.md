@@ -1,0 +1,87 @@
+# Known Issues — Phase 1
+
+This file lists what is genuinely missing or imperfect. It does not hide scope
+limits behind marketing language.
+
+## Scope limits (by design, marked in game and docs)
+
+- **Phoenix Clan is not playable.** The menu card is disabled and labelled
+  Phase 2. Only Dragon Dynasty exists.
+- **Building levels stop at 5** for functional buildings; level 6–10 art hooks
+  and data exist but are locked until Phase 2.
+- **City tiers stop at 3** (Trading town). Tier 4+ requires army, research and
+  diplomacy, which are Phase 2/3. The city panel says so.
+- **No army, battles, heroes, research, world map, diplomacy, secondary cities,
+  monuments or Chronicles screen.** Bottom-bar buttons for those systems are not
+  shown instead of being fake.
+- **Military power gauge is locked** and displayed as "Phase 2". The other four
+  gauges are live.
+- **Districts (quartieri) are not implemented.** Adjacency bonuses are not yet
+  in the simulation.
+- **Two civilisations share one engine in design only**; only one exists in code.
+- **Monetisation is not active.** No ads, purchases, store keys or premium
+  currency are present.
+- **No service worker / offline install yet.** Saves and the built app work
+  offline after assets are cached by the browser, but a cache-first PWA service
+  worker is Phase 4/5 work. The manifest is present.
+- **Capacitor is not installed.** Packaging is planned for Phase 5; the web build
+  is the deliverable now.
+
+## Gameplay and balance
+
+- **Citizens are visual agents, not individually simulated people.** Jobs,
+  housing and growth are aggregated. The agents follow the road graph and react
+  to day/night, but have no per-citizen needs or inventory. This is intentional
+  for performance but means no citizen mission chains yet.
+- **Decoration set is small** (lantern, cherry tree, pond) and decorations have a
+  single level.
+- **Districts, bridges and walls are not buildable yet.** The river is decorative
+  and blocks construction; no bridge placement exists.
+- **Event pool is 8.** With long sessions the same events can repeat (different
+  options may be unavailable, so outcomes vary). Phase 2 expands to 30+.
+- **Difficulty cannot be changed mid-game**; it is chosen when starting a new
+  dynasty. This will be relaxed in a later phase for non-competitive games.
+- **Pacing beyond ~45 minutes has not been playtested by real players.** The
+  Phase 1 target of 30 meaningful minutes was validated by automated runs and a
+  scripted browser session, not by a large external test group.
+- **No in-game achievement list.** Quests and city tiers are the only goals.
+
+## Technical
+
+- **Automated browser checks run on the dev server**, not against the production
+  bundle or a real mobile device. Desktop (1440×900) and portrait (390×844) were
+  driven in Chromium; touch gestures (pinch, drag) are implemented but were not
+  exercised on physical hardware.
+- **Performance was measured only in the cloud browser.** No profile on low-end
+  Android/iOS hardware; 60 FPS is a target, not a certified result on all
+  devices. See `TEST_REPORT.md` for the measured numbers.
+- **WebGL fallback:** if WebGL is unavailable, Phaser may fail; the game shows a
+  map error state with a reload hint, but there is no Canvas renderer fallback.
+- **Save import validates structure and clamps ranges** but cannot detect a
+  maliciously crafted but well-formed save. Single-player only, no server.
+- **IndexedDB can be unavailable in private windows**; the localStorage fallback
+  stores much less data, and a very large city may not fit there.
+- **Road pathfinding is BFS on a 40×40 grid** and re-runs when the road network
+  changes. Fine at this scale, not designed for 200×200 maps.
+- **The dev harness (`window.__JADE__`)** exists only in development builds; do
+  not rely on it in production or expose it to players.
+- **Fonts are system fonts.** Typography can shift slightly between Windows,
+  macOS and Android. A bundled licensed font is a Phase 4 decision.
+
+## Interface
+
+- **Mobile layout was verified by resizing a Chromium window to 390×844**, not
+  on a real phone. The bottom bar and sheets are designed for landscape;
+  portrait is usable but cramped, as intended for this genre. The canvas and
+  camera refit correctly after the resize.
+- **The main menu developer logo slot is empty by design** until the official
+  logo is supplied. A text credit is shown instead.
+- **Long building names may wrap** in the building drawer at 130% text scale on
+  narrow screens; no truncation bug was observed, but it is not polished.
+- **Reduced motion stops CSS and scene ambience animations**, but Phaser's day/
+  night tween still runs (slowly). Full motion-free mode is Phase 4.
+
+## Reporting a bug
+
+Include the save export (Settings → Data → Export), the browser, the difficulty
+and the language. The save is versioned and validated, so it reproduces issues.

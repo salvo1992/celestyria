@@ -1,0 +1,32 @@
+{
+  "name": "jade-dynasties",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Jade Dynasties — Rise of the Eastern Empires. Original isometric city builder inspired by imperial China and feudal Japan.",
+  "author": "The Viking of the Web",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:browser": "node scripts/playtest.mjs"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "playwright": "^1.66.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.12",
+    "vitest": "^3.2.4"
+  }
+}
