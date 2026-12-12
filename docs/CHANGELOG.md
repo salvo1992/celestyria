@@ -3,6 +3,55 @@
 All notable changes to Jade Dynasties are documented here.
 Format based on Keep a Changelog; project versions follow the development phase.
 
+## [0.1.11] — 2026-12-12 — PACK 06: citizens and the reserved army
+
+Ten painted citizens replace the procedural stand-ins. The army art ships with
+the game but stays out of the city. No change to the economy, the missions, the
+progression, the grid or the save format.
+
+### Added
+
+- **Ten citizen bindings**, one per role the simulation already uses: farmer,
+  farmerWoman, merchant, artisan, woodcutter, miner, builder, monk, child and
+  guard. The pack is now 65 images and 65 bindings. Each idle image is 96×96 at
+  density 2, pivot 0.5 / 1, offset y 1, so the sprite is 48 world px wide and the
+  figure is about 38 px tall.
+- **`src/game/rendering/characters.ts`**: the role list, the role-to-building
+  map, the thirteen animation states (idle, walk, work, carry, interact, attack,
+  defend, bow, crossbow, ride, trot, gallop, retreat) and the look resolver. The
+  delivered sheets are marked `articulated: false`: they are transforms of the
+  idle pose, so the city keeps the procedural bob.
+- **One shared clock.** The frame of every citizen comes from the scene time and
+  a per-citizen phase offset. There is no timer per citizen.
+- **Citizen states in the city**: a citizen walks, works at its destination or
+  rests. The state selects the art, so a future articulated sheet only has to
+  appear in `CHARACTER_STATE_ART`.
+- **`/?dev=characters`**: a sandbox that puts the procedural painter and the
+  PACK 06 art on the same ground line, with zoom 0.45–1.8, flip, night and the
+  prototype travel sheet on one shared clock.
+- **`src/game/rendering/militaryCatalog.ts`** and **`/?dev=military`**: the 14
+  reserved units in 10 groups (infantry, spearmen, swordsmen, archers,
+  crossbowmen, light and heavy cavalry, horse archers, imperial guard,
+  generals). No binding, no recruitment, no combat, and the city never requests
+  the files.
+
+### Changed
+
+- Citizens are essential assets: the ten idle images load with the city, about
+  0.35 MB decoded. The army art and the 34 prototype sheets never load outside
+  the dev pages.
+- The citizen depth follows the feet and the door floor, so a citizen passes
+  behind a building and in front of it without flicker.
+
+### Verified
+
+- Typecheck, **207 tests in 18 files** and the production build pass.
+- Memory: 43 textures, **26.25 MB decoded**, peak 34.91 MB against the 64 MB
+  budget. The whole pack decodes to 64.2 MB, but the engine never holds it: the
+  live set is 26 MB and the LRU release keeps the ledger under 52 MB.
+- CPU render time at 1600×900: 4.9–13.2 ms per frame (median 7.2). Display FPS
+  in the cloud browser: 1.8–2.0, the same GPU limit as before this pack.
+
 ## [0.1.10] — 2026-12-12 — Environmental pass: water, shores, roads, city, backdrop
 
 A visual pass over the world after PACK 05B. No change to the logical grid, the

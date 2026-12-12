@@ -41,6 +41,13 @@ const PACK_URL = 'assets/asset-pack.json';
 export const ENVIRONMENT_CATEGORIES = ['terrain', 'water', 'road', 'vegetation', 'rock'] as const;
 
 /**
+ * Categories the map needs on its first frame. Citizens walk from the start,
+ * so their ten idle images are essential too. The reserved army art has no
+ * binding and never enters this list.
+ */
+export const ESSENTIAL_CATEGORIES = [...ENVIRONMENT_CATEGORIES, 'character'] as const;
+
+/**
  * Art that belongs to a later phase. The files ship with the game, but they
  * have no binding and must never be fetched before Phase 2: the bridges are
  * waiting for their gameplay and the shore decals are still experimental.
@@ -156,7 +163,7 @@ export function essentialAssets(
     // Reserved art has no binding today; this guard keeps a future pack file
     // with a placeholder binding from entering the first-frame preload.
     if (isReservedArt(image.url)) continue;
-    if ((ENVIRONMENT_CATEGORIES as readonly string[]).includes(binding.category)) {
+    if ((ESSENTIAL_CATEGORIES as readonly string[]).includes(binding.category)) {
       // The terrain, the water, the roads and the scenery are on screen from
       // the first frame, so their textures are essential. One file per slot:
       // the water sheet carries its six frames, not six textures.

@@ -162,3 +162,22 @@ Project position:
 - No night, seasonal or separate shadow art ships with this pack.
 - Before commercial release, confirm the commercial terms of the generating
   model in writing and keep the confirmation with the delivery.
+
+PACK 06 producer note, kept in substance:
+
+> Artwork generated with ChatGPT/OpenAI for Jade Dynasties. Processing:
+> separation, reconstruction of the alpha masks for the military sheet, resizing
+> and synthetic motion frames. No sprite taken from a third-party videogame was
+> used. The spearman shares the figure of the civil guard. No guarantee of
+> exclusivity or of registrability of the generated material; check the
+> applicable terms before commercialisation.
+
+Project position for PACK 06:
+
+- The ten citizens are candidate runtime art, not final approved art.
+- The 34 prototype sheets are transforms of one pose. They are not articulated
+  cycles and are not bound in the city.
+- The 14 military units are reserved for Phase 2: no binding, no preload, no
+  gameplay. The dev catalogue is the only place that shows them.
+- The military alpha masks were rebuilt from one illustration, so edges can be
+  soft at high zoom. The spearman reuses the guard figure.

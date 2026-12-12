@@ -11,6 +11,8 @@ import { ArtKitPage } from './dev/ArtKitPage';
 import { FitPage } from './dev/FitPage';
 import { DemoCityPage } from './dev/DemoCityPage';
 import { ShorePage } from './dev/ShorePage';
+import { CharacterSandboxPage } from './dev/CharacterSandboxPage';
+import { MilitaryCatalogPage } from './dev/MilitaryCatalogPage';
 
 export default function App() {
   const screen = useGameStore((s) => s.screen);
@@ -41,6 +43,8 @@ export default function App() {
     if (dev === 'fit') return <FitPage />;
     if (dev === 'city') return <DemoCityPage />;
     if (dev === 'shores') return <ShorePage />;
+    if (dev === 'characters') return <CharacterSandboxPage />;
+    if (dev === 'military') return <MilitaryCatalogPage />;
   }
 
   // The city mounts only when the essential art is in memory, so the player

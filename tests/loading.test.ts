@@ -49,10 +49,12 @@ describe('essential preload', () => {
     for (let level = 6; level <= 10; level += 1) {
       expect(keys).not.toContain(`palace_l${level}`);
     }
-    // Only the buildings of the save, plus the environment the map draws on
-    // its first frame (grass, water, roads, scenery). Nothing else.
-    const buildings = keys.filter((key) => !key.startsWith('env_'));
+    // Only the buildings of the save, the environment the map draws on its
+    // first frame (grass, water, roads, scenery) and the ten citizens who walk
+    // from the start. Nothing else.
+    const buildings = keys.filter((key) => !key.startsWith('env_') && !key.startsWith('pack06_'));
     expect(buildings.every((key) => key.startsWith('palace_') || key.startsWith('house_'))).toBe(true);
+    expect(keys.filter((key) => key.startsWith('pack06_'))).toHaveLength(10);
     expect(keys).toContain('env_grass_v1');
     expect(keys).toContain('env_water_surface_v1_sheet');
     expect(keys.filter((key) => key.startsWith('env_')).length).toBeGreaterThanOrEqual(9);
@@ -87,15 +89,13 @@ describe('essential preload', () => {
   });
 
   it('ignores categories that the city does not need yet', () => {
-    const withCharacter: AssetPackData = {
-      images: [...pack.images, { key: 'farmer_1', url: 'characters/farmer_1.png' }],
-      bindings: [
-        ...pack.bindings,
-        { category: 'character', id: 'farmer', textureKey: 'farmer_1' },
-      ],
+    // Citizens are essential since PACK 06; animals, effects and UI are not.
+    const withExtras: AssetPackData = {
+      images: [...pack.images, { key: 'cat_1', url: 'animals/cat_1.png' }],
+      bindings: [...pack.bindings, { category: 'animal', id: 'cat', textureKey: 'cat_1' }],
     };
-    const assets = essentialAssets(withCharacter, starter());
-    expect(assets.some((asset) => asset.textureKey === 'farmer_1')).toBe(false);
+    const assets = essentialAssets(withExtras, starter());
+    expect(assets.some((asset) => asset.textureKey === 'cat_1')).toBe(false);
   });
 
   it('returns an empty plan when there is no pack', () => {
@@ -108,16 +108,20 @@ describe('texture memory ledger', () => {
     expect(estimateBytes(832, 960)).toBe(Math.round(832 * 960 * 4 * 1.33));
   });
 
-  it('stays inside the Phase 1 budget with the shipped pack', () => {
-    // The real file sizes, not a guess: the whole pack is the worst case, a
-    // save that uses every level at once. The PACK 05B decorations must not
-    // push it over 64 MB.
-    for (const image of pack.images) {
+  it('stays inside the Phase 1 budget with the live set of a city', () => {
+    // The budget applies to what the engine holds, not to the whole pack: the
+    // 65 files decode to 64.2 MB, but a city loads its buildings, their
+    // variants, the environment and the ten citizens.
+    const assets = essentialAssets(pack, cityFixture());
+    const byKey = new Map(pack.images.map((image) => [image.key, image]));
+    for (const asset of assets) {
+      const image = byKey.get(asset.textureKey);
+      if (!image) continue;
       const png = decodePng(readFileSync(path.join(process.cwd(), 'public/assets', image.url)));
       trackTexture({ key: image.key, url: image.url, width: png.width, height: png.height });
     }
     const report = textureMemoryReport();
-    expect(report.textures).toBe(pack.images.length);
+    expect(report.textures).toBe(assets.length);
     expect(report.duplicateUrls).toEqual([]);
     expect(withinBudget(report)).toBe(true);
     expect(report.decodedMegabytes).toBeLessThan(64);

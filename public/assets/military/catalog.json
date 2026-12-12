@@ -1,0 +1,349 @@
+{
+  "status": "reserved_phase_2",
+  "units": [
+    {
+      "id": "sword_infantry",
+      "name": "Fanteria con spada",
+      "file": "military/sword_infantry_idle.png",
+      "canvas": [
+        112,
+        112
+      ],
+      "density": 2,
+      "visible_bbox": [
+        27,
+        26,
+        85,
+        110
+      ],
+      "source_bbox": [
+        331,
+        372,
+        405,
+        476
+      ],
+      "source": "cropped and matted from generated illustration",
+      "status": "reserved_phase_2",
+      "mounted": false
+    },
+    {
+      "id": "swordsman",
+      "name": "Spadaccino",
+      "file": "military/swordsman_idle.png",
+      "canvas": [
+        112,
+        112
+      ],
+      "density": 2,
+      "visible_bbox": [
+        24,
+        26,
+        88,
+        110
+      ],
+      "source_bbox": [
+        415,
+        375,
+        490,
+        469
+      ],
+      "source": "cropped and matted from generated illustration",
+      "status": "reserved_phase_2",
+      "mounted": false
+    },
+    {
+      "id": "shield_infantry",
+      "name": "Fanteria con scudo",
+      "file": "military/shield_infantry_idle.png",
+      "canvas": [
+        112,
+        112
+      ],
+      "density": 2,
+      "visible_bbox": [
+        30,
+        26,
+        81,
+        110
+      ],
+      "source_bbox": [
+        512,
+        372,
+        577,
+        470
+      ],
+      "source": "cropped and matted from generated illustration",
+      "status": "reserved_phase_2",
+      "mounted": false
+    },
+    {
+      "id": "archer",
+      "name": "Arciere",
+      "file": "military/archer_idle.png",
+      "canvas": [
+        112,
+        112
+      ],
+      "density": 2,
+      "visible_bbox": [
+        26,
+        26,
+        86,
+        110
+      ],
+      "source_bbox": [
+        585,
+        369,
+        664,
+        472
+      ],
+      "source": "cropped and matted from generated illustration",
+      "status": "reserved_phase_2",
+      "mounted": false
+    },
+    {
+      "id": "crossbowman",
+      "name": "Balestriere",
+      "file": "military/crossbowman_idle.png",
+      "canvas": [
+        112,
+        112
+      ],
+      "density": 2,
+      "visible_bbox": [
+        29,
+        26,
+        83,
+        110
+      ],
+      "source_bbox": [
+        673,
+        375,
+        739,
+        471
+      ],
+      "source": "cropped and matted from generated illustration",
+      "status": "reserved_phase_2",
+      "mounted": false
+    },
+    {
+      "id": "elite_swordsman",
+      "name": "Spadaccino scelto",
+      "file": "military/elite_swordsman_idle.png",
+      "canvas": [
+        112,
+        112
+      ],
+      "density": 2,
+      "visible_bbox": [
+        25,
+        26,
+        86,
+        110
+      ],
+      "source_bbox": [
+        779,
+        368,
+        859,
+        469
+      ],
+      "source": "cropped and matted from generated illustration",
+      "status": "reserved_phase_2",
+      "mounted": false
+    },
+    {
+      "id": "elite_archer",
+      "name": "Arciere scelto",
+      "file": "military/elite_archer_idle.png",
+      "canvas": [
+        112,
+        112
+      ],
+      "density": 2,
+      "visible_bbox": [
+        24,
+        26,
+        87,
+        110
+      ],
+      "source_bbox": [
+        865,
+        373,
+        940,
+        470
+      ],
+      "source": "cropped and matted from generated illustration",
+      "status": "reserved_phase_2",
+      "mounted": false
+    },
+    {
+      "id": "imperial_guard",
+      "name": "Guardia imperiale",
+      "file": "military/imperial_guard_idle.png",
+      "canvas": [
+        112,
+        112
+      ],
+      "density": 2,
+      "visible_bbox": [
+        33,
+        26,
+        78,
+        110
+      ],
+      "source_bbox": [
+        950,
+        366,
+        1010,
+        472
+      ],
+      "source": "cropped and matted from generated illustration",
+      "status": "reserved_phase_2",
+      "mounted": false
+    },
+    {
+      "id": "general",
+      "name": "Generale a piedi",
+      "file": "military/general_idle.png",
+      "canvas": [
+        112,
+        112
+      ],
+      "density": 2,
+      "visible_bbox": [
+        33,
+        26,
+        79,
+        110
+      ],
+      "source_bbox": [
+        1013,
+        353,
+        1085,
+        474
+      ],
+      "source": "cropped and matted from generated illustration",
+      "status": "reserved_phase_2",
+      "mounted": false
+    },
+    {
+      "id": "mounted_messenger",
+      "name": "Messaggero a cavallo",
+      "file": "military/mounted_messenger_idle.png",
+      "canvas": [
+        144,
+        112
+      ],
+      "density": 2,
+      "visible_bbox": [
+        27,
+        10,
+        116,
+        110
+      ],
+      "source_bbox": [
+        1091,
+        368,
+        1187,
+        471
+      ],
+      "source": "cropped and matted from generated illustration",
+      "status": "reserved_phase_2",
+      "mounted": true
+    },
+    {
+      "id": "light_cavalry",
+      "name": "Cavalleria leggera",
+      "file": "military/light_cavalry_idle.png",
+      "canvas": [
+        144,
+        112
+      ],
+      "density": 2,
+      "visible_bbox": [
+        30,
+        10,
+        113,
+        110
+      ],
+      "source_bbox": [
+        1219,
+        368,
+        1316,
+        471
+      ],
+      "source": "cropped and matted from generated illustration",
+      "status": "reserved_phase_2",
+      "mounted": true
+    },
+    {
+      "id": "heavy_cavalry",
+      "name": "Cavalleria pesante",
+      "file": "military/heavy_cavalry_idle.png",
+      "canvas": [
+        144,
+        112
+      ],
+      "density": 2,
+      "visible_bbox": [
+        28,
+        10,
+        116,
+        110
+      ],
+      "source_bbox": [
+        1320,
+        368,
+        1420,
+        472
+      ],
+      "source": "cropped and matted from generated illustration",
+      "status": "reserved_phase_2",
+      "mounted": true
+    },
+    {
+      "id": "horse_archer",
+      "name": "Arciere a cavallo",
+      "file": "military/horse_archer_idle.png",
+      "canvas": [
+        144,
+        112
+      ],
+      "density": 2,
+      "visible_bbox": [
+        33,
+        10,
+        111,
+        110
+      ],
+      "source_bbox": [
+        1425,
+        358,
+        1520,
+        472
+      ],
+      "source": "cropped and matted from generated illustration",
+      "status": "reserved_phase_2",
+      "mounted": true
+    },
+    {
+      "id": "spearman",
+      "name": "Lanciere",
+      "file": "military/spearman_idle.png",
+      "canvas": [
+        112,
+        112
+      ],
+      "density": 2,
+      "visible_bbox": [
+        18,
+        26,
+        93,
+        110
+      ],
+      "source": "shared guard artwork, future variant",
+      "status": "reserved_phase_2",
+      "mounted": false
+    }
+  ]
+}

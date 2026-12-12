@@ -34,6 +34,14 @@ import {
   paintTuftSprite,
 } from './art';
 import { emitFx, onFx, type FxEvent } from './bridge';
+import {
+  CHARACTER_ROLES,
+  characterLook,
+  roleForBuilding,
+  sharedFrame,
+  stateForArrival,
+  type CharacterState,
+} from './characters';
 import { dayProgress, seasonOf } from '../simulation/economy';
 import {
   assetRevision,
@@ -92,10 +100,16 @@ interface AgentView {
   groundY: number;
   pauseAtEnd: number;
   role: string;
+  /** What the citizen is doing. Selects the future animation cycle. */
+  state: CharacterState;
   frame: number;
   frameCount: number;
-  frameSec: number;
-  frameAt: number;
+  /** Frames per second of the current look. 0 means a single still image. */
+  fps: number;
+  /** Clock offset, so a crowd does not breathe in lockstep. */
+  phase: number;
+  /** Building the citizen is walking to. Empty while it has no route. */
+  targetType: string;
 }
 
 interface Petal {
@@ -105,31 +119,9 @@ interface Petal {
   phase: number;
 }
 
-const AGENT_ROLES = ['farmer', 'farmerWoman', 'merchant', 'artisan', 'woodcutter', 'miner', 'builder', 'monk', 'child', 'guard'] as const;
+const AGENT_ROLES = CHARACTER_ROLES;
 
 type Quality = 'low' | 'balanced' | 'high';
-
-/** Visible job follows the building the citizen walks to. */
-function roleForBuilding(type: string): string {
-  switch (type) {
-    case 'lumber':
-      return 'woodcutter';
-    case 'quarry':
-      return 'miner';
-    case 'market':
-      return 'merchant';
-    case 'temple':
-      return 'monk';
-    case 'warehouse':
-      return 'artisan';
-    case 'palace':
-      return 'guard';
-    case 'house':
-      return Math.random() < 0.5 ? 'farmerWoman' : 'child';
-    default:
-      return 'farmer';
-  }
-}
 
 /** Deterministic 0..1 noise for terrain and scenery placement. */
 function hash2(x: number, y: number, salt = 0): number {
@@ -326,6 +318,31 @@ export class CityScene extends Phaser.Scene {
       objects: this.children.length,
       textures: textureMemoryReport().textures,
     };
+  }
+
+  /** Dev harness: what each citizen wears, does and how deep it sits. */
+  agentReport(): {
+    role: string;
+    state: string;
+    texture: string;
+    scale: number;
+    alpha: number;
+    depth: number;
+    x: number;
+    y: number;
+  }[] {
+    return this.agents.map((agent) => ({
+      role: agent.role,
+      state: agent.state,
+      texture: agent.image.texture.key,
+      scale: Number(agent.image.scaleX.toFixed(2)),
+      alpha: Number(agent.image.alpha.toFixed(2)),
+      depth: Math.round(agent.image.depth),
+      x: Math.round(agent.image.x),
+      y: Math.round(agent.image.y),
+      target: agent.targetType,
+      pathLeft: Math.max(0, agent.path.length - agent.index),
+    }));
   }
 
   /** Dev harness: run the release step now and report the result. */
@@ -1792,14 +1809,8 @@ export class CityScene extends Phaser.Scene {
     }
     while (this.agents.length < desired) {
       const role = AGENT_ROLES[this.agents.length % AGENT_ROLES.length];
-      const look = this.agentTexture(role, 0);
-      const image = this.add
-        .image(0, 0, look.key, look.frame)
-        .setOrigin(0.5, 1)
-        .setScale(0.3)
-        .setDepth(5000)
-        .setAlpha(0);
-      this.agents.push({
+      const image = this.add.image(0, 0, `agent_${role}`).setOrigin(0.5, 1).setScale(0.3).setDepth(5000).setAlpha(0);
+      const agent: AgentView = {
         image,
         path: [],
         index: 0,
@@ -1808,11 +1819,15 @@ export class CityScene extends Phaser.Scene {
         groundY: 0,
         pauseAtEnd: 0,
         role,
+        state: 'idle',
         frame: 0,
         frameCount: 2,
-        frameSec: 0.2,
-        frameAt: 0,
-      });
+        fps: 0,
+        phase: Math.random() * 6.28,
+        targetType: '',
+      };
+      this.applyAgentLook(agent);
+      this.agents.push(agent);
     }
     if (this.elapsed >= this.agentRouteIn) {
       this.agentRouteIn = this.elapsed + 4 + Math.random() * 4;
@@ -1834,12 +1849,10 @@ export class CityScene extends Phaser.Scene {
     const home = Phaser.Utils.Array.GetRandom(homes);
     const target = targets.length ? Phaser.Utils.Array.GetRandom(targets) : Phaser.Utils.Array.GetRandom(homes);
     agent.role = roleForBuilding(target.type);
-    const look = this.agentTexture(agent.role, 0);
-    const external = resolveAsset({ category: 'character', id: agent.role, time: this.visualTime });
+    agent.state = 'walk';
+    agent.targetType = target.type;
     agent.frame = 0;
-    agent.frameCount = Math.max(2, external?.frames?.length ?? 2);
-    agent.frameSec = external?.fps ? 1 / external.fps : 0.2;
-    agent.image.setTexture(look.key, look.frame);
+    this.applyAgentLook(agent);
     const path = this.buildAgentPath(state, home, target);
     agent.path = path;
     agent.index = 0;
@@ -1851,19 +1864,31 @@ export class CityScene extends Phaser.Scene {
     }
   }
 
-  private agentTexture(role: string, frame: number): { key: string; frame?: string } {
-    const external = resolveAsset({ category: 'character', id: role, time: this.visualTime });
-    if (external) {
-      return { key: external.textureKey, frame: external.frames?.[frame] ?? external.frame };
+  /**
+   * Put the right art, scale and frame rate on one citizen.
+   *
+   * The delivered idle image is 96x96 at density 2, so its world scale is 0.5;
+   * the procedural painter is a taller canvas and keeps 0.3. The state comes
+   * from what the citizen is doing, so a future articulated sheet only has to
+   * appear in `CHARACTER_STATE_ART`.
+   */
+  private applyAgentLook(agent: AgentView): void {
+    const binding = resolveAsset({ category: 'character', id: agent.role, time: this.visualTime });
+    const look = characterLook(agent.role, agent.state, binding, agent.frame);
+    agent.image.setTexture(look.key, look.frame);
+    agent.image.setScale(look.scale);
+    if (look.external) {
+      agent.frameCount = look.articulated ? Math.max(1, binding?.frames?.length ?? 1) : 1;
+      agent.fps = look.articulated ? (binding?.fps ?? 10) : 0;
+    } else {
+      agent.frameCount = 2;
+      agent.fps = 4;
     }
-    return { key: `agent_${role}${frame ? '_b' : ''}` };
+    if (agent.frame >= agent.frameCount) agent.frame = 0;
   }
 
   private updateAgentTextures(): void {
-    for (const agent of this.agents) {
-      const look = this.agentTexture(agent.role, agent.frame);
-      agent.image.setTexture(look.key, look.frame);
-    }
+    for (const agent of this.agents) this.applyAgentLook(agent);
   }
 
   /**
@@ -2021,6 +2046,10 @@ export class CityScene extends Phaser.Scene {
           agent.path = [];
           agent.index = 0;
           agent.wait = Phaser.Math.FloatBetween(0.4, 2.6);
+          // Arrived: the worker starts working, the others rest.
+          agent.state = stateForArrival(agent.role);
+          agent.frame = 0;
+          this.applyAgentLook(agent);
           if (state && Math.random() < 0.65) this.assignRoute(agent, state);
         }
       } else {
@@ -2037,12 +2066,14 @@ export class CityScene extends Phaser.Scene {
         agent.image.setFlipX(dx < 0);
         agent.image.y += Math.sin(this.elapsed * 9 + agent.image.x * 0.05) * 0.25;
         agent.image.setAlpha(Math.min(1, agent.image.alpha + dt * 3));
-        agent.frameAt += dt;
-        if (agent.frameAt > agent.frameSec) {
-          agent.frameAt = 0;
-          agent.frame = (agent.frame + 1) % agent.frameCount;
-          const look = this.agentTexture(agent.role, agent.frame);
-          agent.image.setTexture(look.key, look.frame);
+        // One clock for the whole crowd: no timer per citizen.
+        if (agent.fps > 0 && agent.frameCount > 1) {
+          const next = sharedFrame(this.elapsed + agent.phase, agent.fps, agent.frameCount);
+          if (next !== agent.frame) {
+            agent.frame = next;
+            const look = characterLook(agent.role, agent.state, resolveAsset({ category: 'character', id: agent.role, time: this.visualTime }), agent.frame);
+            agent.image.setTexture(look.key, look.frame);
+          }
         }
       }
     }

@@ -31,6 +31,17 @@ if (import.meta.env.DEV) {
       for (let i = 0; i < steps; i += 1) useGameStore.getState().tick(1);
     },
     focus: (x: number, y: number, zoom = 1.4) => focusTile(x, y, zoom),
+    /** Dev harness: centre the camera on a world point, not a tile. */
+    focusWorld: (x: number, y: number, zoom = 1.4) => {
+      const scene = getActiveGame()?.scene.getScene('city') as unknown as
+        | { cameras?: { main?: { zoomTo?: (z: number, ms?: number) => void; centerOn: (x: number, y: number) => void } } }
+        | null;
+      const cam = scene?.cameras?.main;
+      if (!cam) return null;
+      cam.zoomTo?.(zoom, 0);
+      cam.centerOn(x, y);
+      return { x, y, zoom };
+    },
     /** Dev helper for the visual catalogue: add a ready building of a type. */
     ensureBuilding: (type: BuildingTypeId) => {
       const s = useGameStore.getState();
@@ -97,6 +108,13 @@ if (import.meta.env.DEV) {
         | { perfStats?: () => { buildTimes: Record<string, number>; fps: number; objects: number; textures: number } }
         | null;
       return scene?.perfStats?.() ?? null;
+    },
+    /** Dev harness: the citizens on screen, their state and their texture. */
+    agents: () => {
+      const scene = getActiveGame()?.scene.getScene('city') as unknown as
+        | { agentReport?: () => { role: string; state: string; texture: string; scale: number; alpha: number; depth: number }[] }
+        | null;
+      return scene?.agentReport?.() ?? [];
     },
     /** Dev harness: release the least recently used art and report the peak. */
     textureTrim: () => {

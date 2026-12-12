@@ -266,6 +266,27 @@ Ten civic sprites, merged into the same pack (41 images, 41 bindings):
   on `/?dev=shores`. They fit straight spans and convex corners, not a per-tile
   river edge, so the procedural bank stays.
 
+## PACK 06 — citizens and the reserved army
+
+Ten painted citizens replace the procedural stand-ins. The pack is now 65 images
+and 65 bindings.
+
+- **Ten roles**, one per job the simulation already uses: farmer, farmerWoman,
+  merchant, artisan, woodcutter, miner, builder, monk, child, guard. Each idle
+  image is 96×96 at density 2, pivot at the feet, so the figure is about 38 world
+  px tall. The sprite flips when the citizen walks left.
+- **Role follows the destination**: a farmer walks to a paddy, a woodcutter to a
+  lumber camp, a miner to a quarry, a merchant to the market, a monk to the
+  temple, an artisan to a warehouse, a guard to the palace.
+- **Thirteen animation states** are wired (idle, walk, work, carry, interact,
+  attack, defend, bow, crossbow, ride, trot, gallop, retreat) with one shared
+  clock. The delivered sheets are transforms of the idle pose, so the city keeps
+  the procedural bob and claims no articulated cycle.
+- **`/?dev=characters`**: sandbox that compares the procedural painter with the
+  PACK 06 art, with zoom, flip, night and the prototype sheet.
+- **`/?dev=military`**: the 14 reserved units in 10 groups. No binding, no
+  preload, no recruitment, no combat: the army waits for Phase 2.
+
 ## Environmental pass: water, shores, roads, city, backdrop
 
 A visual pass over the world after PACK 05B. The logical grid, the economy, the

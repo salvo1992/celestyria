@@ -3304,3 +3304,194 @@ select {
 .look-block .btn {
   justify-content: center;
 }
+
+/* ---------------------------------------------------------------- */
+/* Dev pages: character sandbox and military catalogue (PACK 06)     */
+/* ---------------------------------------------------------------- */
+
+.dev-header {
+  padding: 22px 26px 10px;
+  max-width: 1180px;
+}
+
+.dev-header h1 {
+  margin: 0 0 6px;
+  font-family: var(--serif, Georgia, serif);
+  font-size: 1.5rem;
+  color: #ffe7a8;
+}
+
+.dev-header p,
+.dev-note {
+  margin: 0;
+  color: #b8cdd1;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  max-width: 980px;
+}
+
+.dev-note {
+  padding: 0 26px 14px;
+  color: #8fa9ae;
+}
+
+.dev-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  padding: 8px 26px 16px;
+}
+
+.dev-controls label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: #cfe0e2;
+}
+
+.dev-controls select,
+.dev-controls input[type='range'] {
+  background: #122338;
+  color: #e8f1ef;
+  border: 1px solid rgba(255, 200, 61, 0.28);
+  border-radius: 8px;
+  padding: 5px 8px;
+  font: inherit;
+}
+
+.dev-controls input[type='range'] {
+  width: 130px;
+  padding: 0;
+}
+
+.char-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+  padding: 0 26px 40px;
+  max-width: 1180px;
+}
+
+.char-cell {
+  margin: 0;
+  border-radius: 12px;
+  background: #122338;
+  border: 1px solid rgba(255, 200, 61, 0.16);
+  overflow: hidden;
+}
+
+.char-stage {
+  position: relative;
+  min-height: 130px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 14px;
+  background: linear-gradient(180deg, #2f6b4a 0%, #3f8659 100%);
+}
+
+.char-stage-night {
+  background: linear-gradient(180deg, #1b2b45 0%, #243a53 100%);
+}
+
+.char-figures {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.char-slot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 30px;
+}
+
+.char-ground {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(20, 40, 30, 0.45);
+}
+
+.char-cell figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px 10px;
+  font-size: 0.78rem;
+  color: #cfe0e2;
+}
+
+.char-cell figcaption span {
+  color: #8fa9ae;
+  font-size: 0.72rem;
+}
+
+.mil-group {
+  padding: 10px 26px 8px;
+  max-width: 1180px;
+}
+
+.mil-group h2 {
+  margin: 12px 0 8px;
+  font-family: var(--serif, Georgia, serif);
+  font-size: 1.05rem;
+  color: #ffd76a;
+}
+
+.mil-count {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 200, 61, 0.16);
+  font-size: 0.72rem;
+  color: #ffe7a8;
+}
+
+.mil-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.mil-cell {
+  margin: 0;
+  border-radius: 12px;
+  background: #122338;
+  border: 1px solid rgba(255, 200, 61, 0.16);
+  overflow: hidden;
+}
+
+.mil-stage {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 120px;
+  padding: 10px 0 4px;
+  background: linear-gradient(180deg, #26384f 0%, #33495f 100%);
+}
+
+.mil-stage img {
+  display: block;
+  height: auto;
+}
+
+.mil-cell figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px 10px;
+  font-size: 0.76rem;
+  color: #cfe0e2;
+}
+
+.mil-cell figcaption span {
+  color: #8fa9ae;
+  font-size: 0.7rem;
+}

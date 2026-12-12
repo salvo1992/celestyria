@@ -272,6 +272,35 @@ Not bound on purpose: the second variants, grass_dry, mud, forest floor, rock
 ground, stone and wood roads and the four shore decals (1×1 studies, not the 2×2
 `water_shore` set).
 
+## Delivered pack: citizens and army (PACK 06)
+
+58 PNGs: 24 static images and 34 prototype sheets. Ten citizen bindings are
+active; the 14 military units have no binding.
+
+| Slot | File | Use in the engine |
+| --- | --- | --- |
+| `character:farmer` … `character:guard` | `characters/{role}_idle.png` (96×96) | One sprite per citizen, density 2 |
+| — | `characters/{role}_{breath,travel}_sheet.png` | Prototype only, dev sandbox |
+| — | `military/{unit}_idle.png` (112×112 or 144×112) | Reserved Phase 2, dev catalogue |
+| — | `military/{unit}_travel_sheet.png` | Reserved Phase 2, never loaded |
+
+Rules the engine applies:
+
+- Density 2 means world scale 0.5: the 96×96 canvas is 48 world px and the
+  figure is about 38 px tall. The procedural painter keeps 0.3 on its 96×152
+  canvas.
+- Pivot 0.5 / 1 at the feet, offset y 1. The foot sits on the tile centre.
+- The pose faces right; the sprite flips on the horizontal axis when the citizen
+  walks left.
+- Depth is the feet position, raised to the door floor on a door tile, so a
+  citizen passes behind a building and in front of it.
+- One shared clock drives every frame: `sharedFrame(sceneTime + phase, fps,
+  frames)`. No timer per citizen.
+- The prototype sheets are transforms of the idle pose. They are not bound in
+  the city; `/?dev=characters` shows them next to the procedural motion.
+- The army art has no binding and no preload. `/?dev=military` is the only page
+  that requests it.
+
 ## Delivered pack: decorations, bridges and shores (PACK 05B)
 
 14 PNGs. Four bindings are active; the bridges and the eight shore decals stay

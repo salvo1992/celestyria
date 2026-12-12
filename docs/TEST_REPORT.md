@@ -1,5 +1,54 @@
 # Test Report — Phase 1 (10 December 2026)
 
+## PACK 06 — citizens and the reserved army (12 December 2026)
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
+| Unit / simulation tests | `npx vitest run` | **207 / 207 pass**, 18 files |
+| Production build | `npm run build` | Pass, 1,988 kB JS (495 kB gzip), 54 kB CSS |
+| Merge dry-run | `node scripts/merge-asset-pack.mjs .pack06/pack06/public/assets/asset-pack.json --dry-run` | 10 images and 10 bindings added, 0 replaced, 0 errors |
+| Sprite measurement | `node scripts/measure-sprite.mjs public/assets/characters/farmer_idle.png --compact` | 96×96, bbox 71×76, base 42, gap 2, offset −6/1 |
+| Memory ledger | `__JADE__.assetReport()` | 43 textures, 26.25 MB decoded, peak 34.91 MB, budget 64 MB |
+| Scene objects | `__JADE__.perf()` | 2026, 28 citizens |
+| CPU render time, 1600×900 | `performance.now()` around `renderer.render` | 4.9–13.2 ms per frame, median 7.2 |
+| Display FPS, 1600×900 | rAF timestamps, 3 s windows | 1.8–2.0 |
+
+New test file `tests/characterPack.test.ts` (20 tests):
+
+- one idle image and two prototype sheets per role on disk, every idle image
+  96×96 RGBA with a transparent corner;
+- ten character bindings, ids equal to the roles of the simulation, density 2,
+  pivot 0.5 / 1, offset y 1, resolved through the asset registry;
+- every role maps to a building that exists, and each worker walks to the
+  building of its trade (paddy, lumber, quarry, market, temple, warehouse,
+  palace);
+- the thirteen animation states, with the delivered sheets marked as
+  prototypes and the idle pose as the only articulated art;
+- the procedural fallback key and scale, and the density scale for delivered
+  art;
+- the shared clock: frame from time and phase, never a frame for a still image;
+- 14 military units in 10 groups, every sprite and sheet on disk at the declared
+  canvas size, the four mounted units flagged;
+- no military binding and no military image in the pack, so the city cannot load
+  the army;
+- the preload brings the ten citizens and nothing from the army, and the ten
+  images decode to 0.35 MB.
+
+Updated tests: `productionPack` and `civicPack` now expect 65 bindings and
+images; `loading` checks the live set of a city against the 64 MB budget instead
+of the whole pack, and uses an animal binding for the "not needed yet" case
+because citizens are essential since this pack.
+
+What was checked by eye, in `screenshots/`: the ten roles in the city, farmers at
+the paddies, woodcutters at the lumber camp, miners at the quarry, merchants at
+the market, guards at the palace, citizens in front of and behind buildings,
+night, 400×900, the military catalogue and the character sandbox.
+
+**Limits.** The delivered sheets are transforms of the idle pose, so the city
+keeps the procedural bob and no walk, work, attack or gallop cycle is claimed.
+The FPS figures come from the shared cloud browser and are a lower bound.
+
 ## Environmental pass — water, shores, roads, city, backdrop (12 December 2026)
 
 | Check | Command | Result |

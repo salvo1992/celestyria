@@ -222,6 +222,46 @@
     {
       "key": "pond_l1",
       "url": "buildings/pond_l1_v1.png"
+    },
+    {
+      "key": "pack06_farmer_idle",
+      "url": "characters/farmer_idle.png"
+    },
+    {
+      "key": "pack06_farmer_woman_idle",
+      "url": "characters/farmer_woman_idle.png"
+    },
+    {
+      "key": "pack06_merchant_idle",
+      "url": "characters/merchant_idle.png"
+    },
+    {
+      "key": "pack06_artisan_idle",
+      "url": "characters/artisan_idle.png"
+    },
+    {
+      "key": "pack06_woodcutter_idle",
+      "url": "characters/woodcutter_idle.png"
+    },
+    {
+      "key": "pack06_miner_idle",
+      "url": "characters/miner_idle.png"
+    },
+    {
+      "key": "pack06_builder_idle",
+      "url": "characters/builder_idle.png"
+    },
+    {
+      "key": "pack06_monk_idle",
+      "url": "characters/monk_idle.png"
+    },
+    {
+      "key": "pack06_child_idle",
+      "url": "characters/child_idle.png"
+    },
+    {
+      "key": "pack06_guard_idle",
+      "url": "characters/guard_idle.png"
     }
   ],
   "bindings": [
@@ -1108,6 +1148,146 @@
         "y": 4
       },
       "label": "Decoration: garden pond L1"
+    },
+    {
+      "category": "character",
+      "id": "farmer",
+      "textureKey": "pack06_farmer_idle",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 1
+      }
+    },
+    {
+      "category": "character",
+      "id": "farmerWoman",
+      "textureKey": "pack06_farmer_woman_idle",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 1
+      }
+    },
+    {
+      "category": "character",
+      "id": "merchant",
+      "textureKey": "pack06_merchant_idle",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 1
+      }
+    },
+    {
+      "category": "character",
+      "id": "artisan",
+      "textureKey": "pack06_artisan_idle",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 1
+      }
+    },
+    {
+      "category": "character",
+      "id": "woodcutter",
+      "textureKey": "pack06_woodcutter_idle",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 1
+      }
+    },
+    {
+      "category": "character",
+      "id": "miner",
+      "textureKey": "pack06_miner_idle",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 1
+      }
+    },
+    {
+      "category": "character",
+      "id": "builder",
+      "textureKey": "pack06_builder_idle",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 1
+      }
+    },
+    {
+      "category": "character",
+      "id": "monk",
+      "textureKey": "pack06_monk_idle",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 1
+      }
+    },
+    {
+      "category": "character",
+      "id": "child",
+      "textureKey": "pack06_child_idle",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 1
+      }
+    },
+    {
+      "category": "character",
+      "id": "guard",
+      "textureKey": "pack06_guard_idle",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 1
+      }
     }
   ]
 }

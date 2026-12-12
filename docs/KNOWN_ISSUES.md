@@ -6,7 +6,16 @@
   production sprites. `ASSET_MANIFEST.json` marks every missing asset.
 - **Levels 4–5 reuse the same modular language** as 1–3: more tiers, gold
   ridges, gardens and lanterns, but not a unique bespoke model per level.
-- **Citizens have two walk frames**, not a full cycle, and no work animation.
+- **Citizens are painted but still.** PACK 06 delivers one idle image per role
+  and prototype sheets that are transforms of the same pose. The city keeps the
+  procedural bob: there is no articulated walk, work, attack or horse gait, and
+  the thirteen states are wired but only `idle` has real art.
+- **The army is art only.** 14 units and 14 prototype sheets ship with the game,
+  with no binding, no stats, no recruitment and no combat. They are visible only
+  on `/?dev=military`.
+- **The military sprites are cut from one illustration.** Their alpha masks were
+  rebuilt, so edges can be soft at high zoom, and the spearman reuses the guard
+  figure.
 - **No true ambient occlusion or dynamic shadows.** Contact shadows and face
   shading are painted per sprite; the night is a screen veil plus glows.
 - **The water is one masked surface, but the mask is still tile-shaped.** The
