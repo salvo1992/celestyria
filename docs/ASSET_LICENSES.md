@@ -181,3 +181,36 @@ Project position for PACK 06:
   gameplay. The dev catalogue is the only place that shows them.
 - The military alpha masks were rebuilt from one illustration, so edges can be
   soft at high zoom. The spearman reuses the guard figure.
+
+## PACK 07A — Reserved palaces L6–L10 (delivered, not bound)
+
+Five imperial palaces delivered for Phase 2, on the same 832×960 canvas as the
+L1–L5 palaces. They are **not** in the runtime pack: their file is
+`public/assets/asset-pack.reserved.json`, which the city never fetches.
+
+| File | Content | Origin | Licence |
+| --- | --- | --- | --- |
+| `public/assets/buildings/palace_l6_v1.png` | Palace level 6, 832×960 RGBA | OpenAI ImageGen for Jade Dynasties, cut from a 1536×1024 sheet and enlarged without deformation | © The Viking of the Web; see the note below |
+| `public/assets/buildings/palace_l7_v1.png` | Palace level 7 | Same | Same |
+| `public/assets/buildings/palace_l8_v1.png` | Palace level 8 | Same | Same |
+| `public/assets/buildings/palace_l9_v1.png` | Palace level 9 | Same | Same |
+| `public/assets/buildings/palace_l10_v1.png` | Palace level 10 | Same | Same |
+| `docs/references/concept_citta_futura.jpg` | Future-city concept, reference only | OpenAI ImageGen | Reference, not shipped as game art |
+| `docs/references/riferimento_gioco_attuale.jpg` | Current-game screenshot | Supplied by the user, not independently verified | Reference only |
+
+PACK 07A producer note, kept in substance:
+
+> Palaces generated with OpenAI ImageGen for the project, cut and adapted.
+> Future concept generated with OpenAI ImageGen. Reference screenshot supplied by
+> the user. No asset from a third-party videogame was imported on purpose. Check
+> the applicable terms before commercial distribution; no guarantee of
+> exclusivity.
+
+Project position:
+
+- Reserved pilot art, not final approved art. It appears only in `/?dev=palaces`.
+- No night, seasonal or separate shadow variant ships with it, and no animation.
+- The concept image is a goal for future work (`docs/ART_DIRECTION.md`), never a
+  background plate of the city.
+- The five files decode to 15.23 MB if they are all loaded at once; the current
+  city loads none of them.

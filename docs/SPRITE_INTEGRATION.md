@@ -390,3 +390,43 @@ Rules the engine applies:
   megabytes, duplicate files and the largest textures. `__JADE__.textureTrim()`
   runs the release step now and reports the result.
 - The import script and its rules are described in `docs/ASSET_PIPELINE.md`.
+
+## Reserved packs (PACK 07A)
+
+A pack can ship with the game and stay out of the running city. PACK 07A uses a
+second file, `public/assets/asset-pack.reserved.json`, in the same runtime
+format. It is **not** merged into `asset-pack.json`:
+
+- no binding means `resolveAsset()` returns null, so the procedural palace stays
+  the fallback for levels 6–10;
+- `essentialAssets()` only walks the runtime pack, so no reserved file is ever
+  requested by the city;
+- `BUILDINGS.palace.maxLevel` is still 5, so no save can reach the reserved art
+  through an upgrade;
+- only `/?dev=palaces` loads the files, and the page reads the offsets from
+  `src/game/rendering/palaceReserved.ts`.
+
+When Phase 2 unlocks the levels, merge the reserved file into the runtime pack
+with `node scripts/merge-asset-pack.mjs public/assets/asset-pack.reserved.json
+--dry-run`, check the report, then run it without `--dry-run`, raise
+`BUILDINGS.palace.maxLevel` to 10 and adjust the unlock rules. Keep the save
+format untouched: the building already stores its level.
+
+### Anchoring a palace on a 4×4 plot
+
+`scripts/measure-sprite.mjs` puts the bottom tip of the sprite on the front
+corner of the plot. For the five reserved palaces that is **wrong**: a garden or
+a stair breaks the silhouette, so the tip sits 48–103 source px to one side of
+the base and the building would stand off its plot.
+
+The verified rule for these files:
+
+- the **widest row of the base** is the west-east diagonal of the 4×4 plot:
+  764–768 source px, that is the 768 px of a 4×4 plot at density 2;
+- that row is centred on the 832 px canvas (416–417 px), so the horizontal
+  offset is 0 (the file uses −0.5 to split the odd pixel);
+- the vertical offset is the transparent gap under the base, 8–9 source px, so
+  4–4.5 world px.
+
+`tests/palaceReserved.test.ts` measures the widest row again, so a replacement
+file with a different base fails before a build.

@@ -3495,3 +3495,106 @@ select {
   color: #8fa9ae;
   font-size: 0.7rem;
 }
+
+/* Dev page: reserved imperial palaces L6-L10 (PACK 07A). */
+.pal-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 0 26px 40px;
+  max-width: 1480px;
+  align-items: flex-start;
+}
+
+.pal-cell {
+  margin: 0;
+  border-radius: 12px;
+  background: #122338;
+  border: 1px solid rgba(255, 200, 61, 0.16);
+  overflow: hidden;
+}
+
+.pal-stage {
+  position: relative;
+  margin: 0 auto;
+  background: linear-gradient(180deg, #3f7f52 0%, #4d8f5d 55%, #3c7249 100%);
+  overflow: hidden;
+}
+
+.pal-svg {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.pal-sprite {
+  position: absolute;
+  image-rendering: auto;
+  pointer-events: none;
+}
+
+.pal-citizen {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+
+.pal-cell figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 11px 11px;
+  font-size: 0.78rem;
+  color: #cfe0e2;
+}
+
+.pal-cell figcaption span {
+  color: #8fa9ae;
+  font-size: 0.71rem;
+  line-height: 1.4;
+}
+
+.pal-badge {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 200, 61, 0.16);
+  color: #ffe7a8;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.pal-compare {
+  display: flex;
+  gap: 10px;
+  padding: 10px 26px 40px;
+  overflow-x: auto;
+  align-items: flex-end;
+  max-width: 1480px;
+}
+
+.pal-compare-cell {
+  margin: 0;
+  background: linear-gradient(180deg, #3f7f52 0%, #4d8f5d 55%, #3c7249 100%);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 200, 61, 0.16);
+  overflow: hidden;
+}
+
+.pal-compare-stage {
+  position: relative;
+  min-width: 150px;
+}
+
+.pal-compare-stage img {
+  position: absolute;
+}
+
+.pal-compare-cell figcaption {
+  padding: 6px 8px 8px;
+  font-size: 0.72rem;
+  color: #cfe0e2;
+  text-align: center;
+}

@@ -287,6 +287,33 @@ and 65 bindings.
 - **`/?dev=military`**: the 14 reserved units in 10 groups. No binding, no
   preload, no recruitment, no combat: the army waits for Phase 2.
 
+## PACK 07A — reserved palaces L6–L10
+
+Five imperial palaces delivered for Phase 2. They are **not** in the runtime
+pack: no binding, no preload, no upgrade path, and the save format is unchanged.
+
+- **Files**: `public/assets/buildings/palace_l6_v1.png` … `palace_l10_v1.png`,
+  832×960 RGBA at density 2, the same canvas as the L1–L5 palaces, footprint 4×4.
+- **Separate pack**: `public/assets/asset-pack.reserved.json` (5 images, 5
+  bindings) is never fetched by the city. `BUILDINGS.palace.maxLevel` is still 5.
+- **Verified offsets**: the widest row of the stone terrace is the 4×4 diagonal
+  (764–768 source px) and is centred on the canvas, so the horizontal offset is
+  0; the vertical offset is the 8–9 px gap under the base. The delivered
+  candidates used the bottom tip, which a garden breaks, and were replaced.
+- **`/?dev=palaces`**: the five palaces on the real plot diamond, with zoom
+  0.45–1.8, citizens in front of and behind the art, a height ruler and the
+  memory figure. 15.23 MB for all five files; the city loads none of them.
+- **Heights exceed the kit budget** by 10–158 source px. The art is not squeezed,
+  because that would deform it; the excess is reported. See
+  `docs/KNOWN_ISSUES.md`.
+- **Art direction**: the future-city concept is analysed in
+  `docs/ART_DIRECTION.md`, with the gaps and the rules for the next packs. It is
+  a goal, not a background plate.
+
+![The five reserved palaces in the sandbox](screenshots/170-palaces-sandbox-zoom1.png)
+![Palace L10 at zoom 1.8 over its 4x4 plot](screenshots/171-palace-l10-zoom18.png)
+![A citizen behind and a citizen in front of the palace](screenshots/172-palaces-occlusion-zoom18.png)
+
 ## Environmental pass: water, shores, roads, city, backdrop
 
 A visual pass over the world after PACK 05B. The logical grid, the economy, the

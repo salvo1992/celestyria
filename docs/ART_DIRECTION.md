@@ -100,3 +100,72 @@ shift alone is not a level.
 
 The engine is ready for commercial art. The current art is not commercial art.
 Do not describe the procedural placeholders as final.
+
+## The future city concept (PACK 07A)
+
+`references/concept_citta_futura.jpg` is the art goal for the next packs. It is a
+**generated mockup**: not a screenshot of the game, with no gameplay behind it,
+and **never used as a static background**. Every element of that scene must be
+its own interactive object with a grid footprint, depth and simulation.
+`references/riferimento_gioco_attuale.jpg` shows the current city, the "before".
+
+### What the concept shows
+
+- A wide **stone-paved promenade** with slabs, kerbs, worn edges and warm
+  reflections, not a dirt path.
+- **Natural river banks**: sand, pebbles, reeds, lily pads and mossy rocks; the
+  waterline does not follow the tile grid.
+- A **waterfall** from a rock shelf in the north-west into a pool with foam and
+  mist.
+- A red **arched bridge** crossing the river, part of the walk network.
+- **Gardens** between the buildings: raked gravel, clipped pines, cherry trees,
+  stone lanterns and a lotus pond.
+- A **commercial plaza** with stalls, paper umbrellas, hanging lanterns, banners
+  and goods on display.
+- **Specialised quarters**: production in the west, civic and palace in the
+  centre, trade in the south-east, a training ground in the east.
+- **People at work**: farmers in the paddies, a woodcutter with a log cart, a
+  miner with an ore cart, merchants behind the stalls, guards on patrol, children
+  on the promenade, a rider on horseback.
+- **Army and cavalry** in the city: spearmen, archers at targets, a mounted
+  officer, banners.
+- **Environmental richness**: layered canopies, falling petals, birds, mist,
+  flowers along the paths and decorative rocks.
+- **Monumental imperial architecture**: multi-tiered roofs with gilt ridges, red
+  lacquer columns, grand staircases, stone lions and wide terraces.
+
+### Gaps and next step
+
+| Goal | Now | Next step |
+| --- | --- | --- |
+| Paved roads | One dirt material, six variants | Stone paving set with kerbs and corners |
+| Natural banks | Half-resolution sand blobs on a tile-shaped mask | Spline shore with pebbles, reeds and lilies |
+| Waterfalls | Painted backdrop with animated foam | Placeable waterfall with a water mask |
+| Crossable bridges | Art reserved in `bridges/`, no binding | Bridge object with a walk rule and road link |
+| Gardens | Procedural tufts, flowers and stones | Garden plots as decorations with harmony |
+| Commercial plaza | Market building and its stalls | Plaza tiles, awnings and market props |
+| Specialised quarters | Urban layout in the demo scene | District data with adjacency effects |
+| People at work | Ten roles walk and stop at their building | Work cycles and props per trade |
+| Army and cavalry | 14 reserved units, dev catalogue only | Phase 2 recruitment and combat |
+| Environmental richness | Trees, petals, mist, boats, lanterns | Denser layers and more species |
+| Imperial architecture | Palaces L1–L5 in the city, L6–L10 reserved | Unlock L6–L10 in Phase 2 |
+
+### Rules for the next packs
+
+1. **One object, one sprite, one footprint.** No element of the concept is a
+   background plate: a bridge, a waterfall, a stall and a garden are separate
+   grid objects, so they can be built, moved, upgraded and clicked.
+2. **The art kit budget stays 64 MB of decoded textures.** Each pack lists its
+   decoded size and preloads only what the save uses.
+3. **Prefer collisions and paths over paint.** A bridge is crossable because the
+   grid says so, not because the art shows a bridge.
+4. **Depth order from the feet and the front corner.** A tall palace needs a
+   clean base on the plot, or citizens appear to walk on the roof.
+5. **No fake systems.** If a feature is not simulated (army, cavalry, the HUD of
+   the concept), its art stays in a development page and the game says Phase 2.
+
+### Status
+
+PACK 07A adds the five reserved palaces L6–L10, verified in `/?dev=palaces`.
+Nothing else in this section is implemented yet, and no advanced level is
+unlocked in play.

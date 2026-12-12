@@ -1,5 +1,47 @@
 # Test Report — Phase 1 (10 December 2026)
 
+## PACK 07A — reserved imperial palaces L6–L10 (12 December 2026)
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
+| Unit / simulation tests | `npx vitest run` | **221 / 221 pass**, 19 files |
+| Production build | `npm run build` | Pass, 1,988 kB JS (495 kB gzip), 56 kB CSS |
+| Base measurement | widest row of each sprite | 764–768 px, centre 416–417 of 832, i.e. the 768 px 4×4 diagonal at density 2 |
+| Bottom gap | `scripts/measure-sprite.mjs` | 8 px (9 px for L9), so offset Y 4 / 4.5 |
+| Reserved memory | `reservedPalaceMemory()` | 5 × 832 × 960 × 4 = 15.23 MB, inside 64 MB |
+| City memory | `__JADE__.assetReport()` | 43 textures, 26.25 MB decoded, 34.91 MB peak, unchanged |
+| Reserved requests in the city | `performance.getEntriesByType('resource')` on `/?dev=city` | none; `palace_l5_v1.png` is the only palace fetched |
+| Runtime pack | `asset-pack.json` | still 65 images / 65 bindings, palace levels 1–5 only |
+
+New test file `tests/palaceReserved.test.ts` (14 tests):
+
+- the runtime pack keeps 65 images and 65 bindings, the palace stays L1–L5 and
+  no reserved file appears in it;
+- the reserved pack is a separate file with 5 images and 5 bindings for levels
+  6–10 on the engine pivot, with no `visualScale`;
+- each file is 832×960 RGBA, transparent in the corner, with the delivered
+  SHA-256, and its opaque extent matches the declared height and width;
+- the widest row of the base is one 4×4 plot wide and centred, so the horizontal
+  offset stays within ±0.5 world px, and the vertical offset equals the measured
+  base gap;
+- no reserved file is preloaded by `essentialAssets()` for a city, and level 6
+  cannot be resolved until a binding is registered;
+- the concept and the current-game screenshot are in `docs/references` and are
+  not asset-pack images.
+
+Updated tests: `naturePack` and `decorPack` now count 50 PNGs in the buildings
+folder, because the five reserved palaces ship there without a binding.
+
+What was checked by eye, in `screenshots/`: the five palaces on the plot diamond
+at zoom 1 and 1.8, the terrace against the outline, a citizen behind the palace
+and a citizen in front of it, the height comparison and a 400×900 layout.
+
+**Limits.** The base is AI art: the 4×4 diagonal is measured, not modelled, and
+the front stairs overhang the plot corner by about 10–17 world px. The heights
+exceed the 576 px kit budget by 10–158 px. Sharpness at zoom 1.8 was judged on
+real screenshots, not measured with a metric.
+
 ## PACK 06 — citizens and the reserved army (12 December 2026)
 
 | Check | Command | Result |

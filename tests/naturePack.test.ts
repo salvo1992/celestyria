@@ -64,9 +64,10 @@ describe('nature pack files', () => {
   });
 
   it('does not touch the art of the earlier packs', () => {
-    // 41 building sprites from PACK 01-04 plus the 05B lantern, cherry and pond.
-    // The environment pack adds folders, never files here.
-    expect(readdirSync(path.join(ASSETS, 'buildings')).filter((file) => file.endsWith('.png')).length).toBe(45);
+    // 45 building sprites from PACK 01-05B plus the five reserved palaces
+    // L6-L10 of PACK 07A. The environment pack adds folders, never files here.
+    // The reserved files have no binding and are not in asset-pack.json.
+    expect(readdirSync(path.join(ASSETS, 'buildings')).filter((file) => file.endsWith('.png')).length).toBe(50);
     expect(binding('building', 'palace').textureKey).toBe('palace_l1');
     expect(binding('building', 'temple').textureKey).toBe('temple_l1');
   });

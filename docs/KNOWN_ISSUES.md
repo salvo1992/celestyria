@@ -16,6 +16,18 @@
 - **The military sprites are cut from one illustration.** Their alpha masks were
   rebuilt, so edges can be soft at high zoom, and the spearman reuses the guard
   figure.
+- **The reserved palaces L6–L10 are taller than the kit budget.** Their opaque
+  height is 586–734 source px against the 576 px budget (+10 to +158 px). The
+  art is not squeezed, because that would deform it; the excess is reported in
+  `/?dev=palaces` and on the binding list.
+- **The reserved palaces have an approximate footprint.** The 4×4 plot is
+  verified on the widest row of the stone terrace (764–768 px against the 768 px
+  plot diagonal), but the base is AI art, not a measured model: the front stairs
+  overhang the front corner by about 10–17 world px, and the gardens make the
+  silhouette asymmetric. The plot outline is drawn on the sandbox screenshots.
+- **The reserved palaces ship with no shadows, night or seasonal variants**, no
+  animation and no annex art. The engine keeps its procedural shading and its
+  day/night veil.
 - **No true ambient occlusion or dynamic shadows.** Contact shadows and face
   shading are painted per sprite; the night is a screen veil plus glows.
 - **The water is one masked surface, but the mask is still tile-shaped.** The
@@ -45,8 +57,9 @@ limits behind marketing language.
 
 - **Phoenix Clan is not playable.** The menu card is disabled and labelled
   Phase 2. Only Dragon Dynasty exists.
-- **Building levels stop at 5** for functional buildings; level 6–10 art hooks
-  and data exist but are locked until Phase 2.
+- **Building levels stop at 5** for functional buildings; the level 6–10 art
+  for the palace now exists in `asset-pack.reserved.json`, but it is not bound,
+  not preloaded and not reachable from a save until Phase 2.
 - **City tiers stop at 3** (Trading town). Tier 4+ requires army, research and
   diplomacy, which are Phase 2/3. The city panel says so.
 - **No army, battles, heroes, research, world map, diplomacy, secondary cities,

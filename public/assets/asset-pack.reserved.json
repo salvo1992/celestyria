@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "images": [
+    {
+      "key": "palace_l6",
+      "url": "buildings/palace_l6_v1.png"
+    },
+    {
+      "key": "palace_l7",
+      "url": "buildings/palace_l7_v1.png"
+    },
+    {
+      "key": "palace_l8",
+      "url": "buildings/palace_l8_v1.png"
+    },
+    {
+      "key": "palace_l9",
+      "url": "buildings/palace_l9_v1.png"
+    },
+    {
+      "key": "palace_l10",
+      "url": "buildings/palace_l10_v1.png"
+    }
+  ],
+  "bindings": [
+    {
+      "category": "building",
+      "id": "palace",
+      "level": 6,
+      "textureKey": "palace_l6",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -0.5,
+        "y": 4
+      }
+    },
+    {
+      "category": "building",
+      "id": "palace",
+      "level": 7,
+      "textureKey": "palace_l7",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -0.5,
+        "y": 4
+      }
+    },
+    {
+      "category": "building",
+      "id": "palace",
+      "level": 8,
+      "textureKey": "palace_l8",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -0.5,
+        "y": 4
+      }
+    },
+    {
+      "category": "building",
+      "id": "palace",
+      "level": 9,
+      "textureKey": "palace_l9",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -0.5,
+        "y": 4.5
+      }
+    },
+    {
+      "category": "building",
+      "id": "palace",
+      "level": 10,
+      "textureKey": "palace_l10",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -0.5,
+        "y": 4
+      }
+    }
+  ]
+}

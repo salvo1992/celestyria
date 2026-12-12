@@ -3,6 +3,67 @@
 All notable changes to Jade Dynasties are documented here.
 Format based on Keep a Changelog; project versions follow the development phase.
 
+## [0.1.12] — 2026-12-12 — PACK 07A: reserved imperial palaces L6–L10
+
+Five imperial palaces ship with the game for Phase 2 and stay out of the running
+city. No change to the economy, the missions, the progression, the grid, the
+save format or the existing art.
+
+### Added
+
+- **Five palace sprites L6–L10** (`palace_l6_v1.png` … `palace_l10_v1.png`),
+  832×960 RGBA, density 2, pivot 0.5 / 1, footprint 4×4. The canvas matches the
+  L1–L5 palaces, so the engine path is unchanged.
+- **`public/assets/asset-pack.reserved.json`**: 5 images and 5 bindings in the
+  runtime format, kept separate from `asset-pack.json`. It is never fetched by
+  the city and is not merged into the active pack (65 images, 65 bindings).
+- **`src/game/rendering/palaceReserved.ts`**: the five reserved levels with
+  their measured offsets, heights, hashes and the decoded-memory report,
+  `isReservedPalaceLevel()` and `reservedPalace()`.
+- **`/?dev=palaces`**: sandbox with the five palaces on the real 4×4 plot at
+  zoom 0.45–1.8, grid over the art, a height ruler, a citizen behind and a
+  citizen in front for the occlusion order, a height comparison and the memory
+  figure. This page is the only place that loads the files.
+- **`docs/ART_DIRECTION.md`**: analysis of the future-city concept (stone roads,
+  natural banks, waterfalls, crossable bridges, gardens, commercial plazas,
+  specialised quarters, people at work, army and cavalry, environmental
+  richness, monumental architecture) and the rules for the next packs.
+- **`docs/references/`**: the concept and the current-game screenshot, for
+  reference only.
+
+### Changed
+
+- **Verified offsets replace the delivered candidates.** The candidate values
+  came from the bottom tip of each sprite, but a garden or a stair breaks that
+  tip: it sits 48–103 source px off centre, so the palace stood off its plot.
+  The verified offset uses the widest row of the stone terrace (764–768 source
+  px, the 768 px 4×4 diagonal at density 2), which is centred on the canvas:
+  x = −0.5, y = 4 (4.5 for L9). No sprite is resized or deformed.
+- The reserved palace files raise the `buildings/` folder from 45 to 50 PNGs;
+  `naturePack` and `decorPack` now assert 50, with the reason.
+
+### Verified
+
+- Typecheck, **221 tests in 19 files** and the production build pass. The new
+  `tests/palaceReserved.test.ts` adds 14 tests.
+- The city never requests a reserved file or the reserved pack: in the browser,
+  `palace_l5_v1.png` is the only palace requested, and the runtime pack is
+  unchanged at 65 images / 65 bindings.
+- Memory: the five reserved files decode to **15.23 MB** if all are loaded, under
+  the 64 MB budget. The city ledger is unchanged: 43 textures, 26.25 MB decoded,
+  34.91 MB peak.
+- Screenshots: the five palaces at zoom 1 and 1.8, the occlusion order, the
+  height comparison and a 400×900 layout.
+
+### Limits
+
+- The art exceeds the 576 px kit height by 10–158 source px. It is reported, not
+  squeezed.
+- The base is AI art, not a measured model: the front stairs overhang the plot
+  corner by about 10–17 world px and the gardens make the silhouette asymmetric.
+- No shadow, night or seasonal variant, no animation. Levels 6–10 are still
+  locked in play.
+
 ## [0.1.11] — 2026-12-12 — PACK 06: citizens and the reserved army
 
 Ten painted citizens replace the procedural stand-ins. The army art ships with
