@@ -124,6 +124,7 @@ entries are untouched.
 | `public/assets/buildings/house_l4_v1.png` | House level 4 | Same | Same |
 | `public/assets/buildings/house_l5_v1.png` | House level 5 | Same | Same |
 | `public/assets/buildings/house_l1_v2.png` | Second art of house level 1, bound as variant 2 | Same | Same |
+| `public/assets/buildings/{paddy,lumber,quarry,warehouse}_l1..l5_v1.png` | 20 production sprites, PACK 03, bound L1–L5 | Same | Same |
 
 Producer note, kept in substance:
 

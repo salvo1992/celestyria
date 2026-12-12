@@ -170,6 +170,27 @@ final art. What is measured and what is still imperfect:
 - **The dev fit page is a measurement tool**, not a game screen. It loads the
   pack directly and is excluded from production builds.
 
+## PACK 03 status — production buildings L1–L5
+
+- **The paddies are the tallest sprites.** 345 source px at level 5 (172 world
+  px), above the 192 source px height budget of the art kit. They hide the row
+  behind them when two rows are two tiles apart. Checked next to the houses and
+  the palace: the proportions read correctly, but a free tile between rows is
+  better.
+- **Lumber, quarry and warehouse come from upscaled thumbnails.** At zoom 1.8
+  they are readable but softer than the palace and the houses. No sharpening was
+  applied: that would invent detail.
+- **Some bases carry grass and vegetation** inside the plinth, against the art
+  kit. The base row is still narrower than the plot, so the fit is correct.
+- **The sprites are static.** Wheels, cranes and water do not move, and there is
+  no growth variant: the level change swaps the whole image. The rice growth
+  cycle is still simulated; the sprite does not show it.
+- **No night, seasonal or shadow art.** The engine tint, the window glow and the
+  painted contact shading are the only lighting.
+- **The market and the temple are still procedural.** The delivered ZIP is PACK
+  03, not PACK 04: it has no market and no temple art. Their 3×2 and 3×3 plots
+  are unchanged and the procedural painter covers them.
+
 ## Art Pack 02 status — houses L1–L5
 
 - **Footprint fits well.** The painted plinth is exactly 384 source pixels wide,

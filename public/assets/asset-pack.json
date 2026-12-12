@@ -44,6 +44,86 @@
     {
       "key": "house_l5",
       "url": "buildings/house_l5_v1.png"
+    },
+    {
+      "key": "paddy_l1",
+      "url": "buildings/paddy_l1_v1.png"
+    },
+    {
+      "key": "paddy_l2",
+      "url": "buildings/paddy_l2_v1.png"
+    },
+    {
+      "key": "paddy_l3",
+      "url": "buildings/paddy_l3_v1.png"
+    },
+    {
+      "key": "paddy_l4",
+      "url": "buildings/paddy_l4_v1.png"
+    },
+    {
+      "key": "paddy_l5",
+      "url": "buildings/paddy_l5_v1.png"
+    },
+    {
+      "key": "lumber_l1",
+      "url": "buildings/lumber_l1_v1.png"
+    },
+    {
+      "key": "lumber_l2",
+      "url": "buildings/lumber_l2_v1.png"
+    },
+    {
+      "key": "lumber_l3",
+      "url": "buildings/lumber_l3_v1.png"
+    },
+    {
+      "key": "lumber_l4",
+      "url": "buildings/lumber_l4_v1.png"
+    },
+    {
+      "key": "lumber_l5",
+      "url": "buildings/lumber_l5_v1.png"
+    },
+    {
+      "key": "quarry_l1",
+      "url": "buildings/quarry_l1_v1.png"
+    },
+    {
+      "key": "quarry_l2",
+      "url": "buildings/quarry_l2_v1.png"
+    },
+    {
+      "key": "quarry_l3",
+      "url": "buildings/quarry_l3_v1.png"
+    },
+    {
+      "key": "quarry_l4",
+      "url": "buildings/quarry_l4_v1.png"
+    },
+    {
+      "key": "quarry_l5",
+      "url": "buildings/quarry_l5_v1.png"
+    },
+    {
+      "key": "warehouse_l1",
+      "url": "buildings/warehouse_l1_v1.png"
+    },
+    {
+      "key": "warehouse_l2",
+      "url": "buildings/warehouse_l2_v1.png"
+    },
+    {
+      "key": "warehouse_l3",
+      "url": "buildings/warehouse_l3_v1.png"
+    },
+    {
+      "key": "warehouse_l4",
+      "url": "buildings/warehouse_l4_v1.png"
+    },
+    {
+      "key": "warehouse_l5",
+      "url": "buildings/warehouse_l5_v1.png"
     }
   ],
   "bindings": [
@@ -229,6 +309,326 @@
       },
       "visualScale": 0.92,
       "label": "house L5"
+    },
+    {
+      "category": "building",
+      "id": "paddy",
+      "level": 1,
+      "textureKey": "paddy_l1",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -0.5,
+        "y": 4
+      },
+      "label": "paddy L1"
+    },
+    {
+      "category": "building",
+      "id": "paddy",
+      "level": 2,
+      "textureKey": "paddy_l2",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 4
+      },
+      "label": "paddy L2"
+    },
+    {
+      "category": "building",
+      "id": "paddy",
+      "level": 3,
+      "textureKey": "paddy_l3",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -0.5,
+        "y": 4
+      },
+      "label": "paddy L3"
+    },
+    {
+      "category": "building",
+      "id": "paddy",
+      "level": 4,
+      "textureKey": "paddy_l4",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -0.5,
+        "y": 4
+      },
+      "label": "paddy L4"
+    },
+    {
+      "category": "building",
+      "id": "paddy",
+      "level": 5,
+      "textureKey": "paddy_l5",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 4
+      },
+      "label": "paddy L5"
+    },
+    {
+      "category": "building",
+      "id": "lumber",
+      "level": 1,
+      "textureKey": "lumber_l1",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -0.5,
+        "y": 4
+      },
+      "label": "lumber L1"
+    },
+    {
+      "category": "building",
+      "id": "lumber",
+      "level": 2,
+      "textureKey": "lumber_l2",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -1,
+        "y": 4
+      },
+      "label": "lumber L2"
+    },
+    {
+      "category": "building",
+      "id": "lumber",
+      "level": 3,
+      "textureKey": "lumber_l3",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -0.5,
+        "y": 4
+      },
+      "label": "lumber L3"
+    },
+    {
+      "category": "building",
+      "id": "lumber",
+      "level": 4,
+      "textureKey": "lumber_l4",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 4
+      },
+      "label": "lumber L4"
+    },
+    {
+      "category": "building",
+      "id": "lumber",
+      "level": 5,
+      "textureKey": "lumber_l5",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -0.5,
+        "y": 4
+      },
+      "label": "lumber L5"
+    },
+    {
+      "category": "building",
+      "id": "quarry",
+      "level": 1,
+      "textureKey": "quarry_l1",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 4
+      },
+      "label": "quarry L1"
+    },
+    {
+      "category": "building",
+      "id": "quarry",
+      "level": 2,
+      "textureKey": "quarry_l2",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -1,
+        "y": 4
+      },
+      "label": "quarry L2"
+    },
+    {
+      "category": "building",
+      "id": "quarry",
+      "level": 3,
+      "textureKey": "quarry_l3",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -1.5,
+        "y": 4
+      },
+      "label": "quarry L3"
+    },
+    {
+      "category": "building",
+      "id": "quarry",
+      "level": 4,
+      "textureKey": "quarry_l4",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 4
+      },
+      "label": "quarry L4"
+    },
+    {
+      "category": "building",
+      "id": "quarry",
+      "level": 5,
+      "textureKey": "quarry_l5",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 4
+      },
+      "label": "quarry L5"
+    },
+    {
+      "category": "building",
+      "id": "warehouse",
+      "level": 1,
+      "textureKey": "warehouse_l1",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -1,
+        "y": 4
+      },
+      "label": "warehouse L1"
+    },
+    {
+      "category": "building",
+      "id": "warehouse",
+      "level": 2,
+      "textureKey": "warehouse_l2",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -1.5,
+        "y": 4
+      },
+      "label": "warehouse L2"
+    },
+    {
+      "category": "building",
+      "id": "warehouse",
+      "level": 3,
+      "textureKey": "warehouse_l3",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 1,
+        "y": 4
+      },
+      "label": "warehouse L3"
+    },
+    {
+      "category": "building",
+      "id": "warehouse",
+      "level": 4,
+      "textureKey": "warehouse_l4",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 4
+      },
+      "label": "warehouse L4"
+    },
+    {
+      "category": "building",
+      "id": "warehouse",
+      "level": 5,
+      "textureKey": "warehouse_l5",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 1.5,
+        "y": 4
+      },
+      "label": "warehouse L5"
     }
   ]
 }

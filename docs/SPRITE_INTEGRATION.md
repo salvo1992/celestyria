@@ -184,6 +184,33 @@ Binding: `id: "house"`, `level: 1…5`, `sourceDensity: 2`, `origin: 0.5 / 1`,
 
 `house_l1_v2.png` is bound as **variant 2** of level 1 (see below).
 
+## Delivered pack: production L1–L5
+
+Twenty sprites in the same folder and the same pack file:
+
+```
+public/assets/buildings/paddy_l1_v1.png … paddy_l5_v1.png      480×384
+public/assets/buildings/lumber_l1_v1.png … lumber_l5_v1.png    512×640
+public/assets/buildings/quarry_l1_v1.png … quarry_l5_v1.png    512×640
+public/assets/buildings/warehouse_l1_v1.png … warehouse_l5_v1.png 512×640
+```
+
+Binding: `id: "paddy" | "lumber" | "quarry" | "warehouse"`, `level: 1…5`,
+`sourceDensity: 2`, `origin: 0.5 / 1`, `offset: x / 4`. Footprint 2×2 for all
+four, so the plot diamond is 384×192 source px.
+
+Measured offsets (world px, from `measure-sprite.mjs`):
+
+| Family | L1 | L2 | L3 | L4 | L5 |
+| --- | --- | --- | --- | --- | --- |
+| paddy | −0.5 | 0 | −0.5 | −0.5 | 0 |
+| lumber | −0.5 | −1 | −0.5 | 0 | −0.5 |
+| quarry | 0 | −1 | −1.5 | 0 | 0 |
+| warehouse | −1 | −1.5 | 1 | 0 | 1.5 |
+
+All values are small because the artist centred the bottom tip. The Y offset is
+4 for every binding: the canvas keeps an 8 px margin below the sprite.
+
 ## Variants (Phase 1.3.3)
 
 A level can have several art files. Add `"variant": 2` (or 3, 4 …) to the

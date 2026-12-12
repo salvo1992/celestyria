@@ -196,3 +196,19 @@ bindings are unchanged.
 
 PACK 03–08 are not generated here. `FUTURE_PACKS` reserves their slots and file
 names; the engine accepts them today.
+
+## PACK 03 — production buildings L1–L5
+
+Twenty sprites for the four production families, merged into the same pack:
+
+- `paddy_l1_v1.png` … `paddy_l5_v1.png` (480×384), `lumber_*`, `quarry_*`,
+  `warehouse_*` (512×640), density 2, pivot 0.5 / 1, footprint 2×2.
+- Per-level anchors measured with `scripts/measure-sprite.mjs`; offset Y is 4 for
+  every binding, offset X stays within ±1.5 world px.
+- The demo city at `/?dev=city` shows every family at every level, next to the
+  palace, the houses, the market, the temple and the warehouses.
+- The paddies are the tallest sprites (172 world px at level 5) and hide the row
+  behind them. The lumber, quarry and warehouse art comes from upscaled
+  thumbnails: readable at zoom 1.8, softer than the palace.
+- The delivered ZIP is PACK 03, not PACK 04: the market and the temple still use
+  the procedural painter. See `docs/KNOWN_ISSUES.md`.

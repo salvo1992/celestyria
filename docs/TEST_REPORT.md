@@ -1,11 +1,54 @@
 # Test Report — Phase 1 (10 December 2026)
 
+## PACK 03 — production buildings L1–L5 (12 December 2026)
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
+| Unit / simulation tests | `npm test` (Vitest 3.2) | **146 / 146 pass**, 14 files |
+| Production build | `npm run build` | Pass, 1,971 kB JS (489 kB gzip), 52 kB CSS |
+| Dev tools in the bundle | `grep -c "dev=city\|DemoCityPage\|FitPage" dist/assets/*.js` | 0 matches |
+| Merge dry-run | `node scripts/merge-asset-pack.mjs <pack> --dry-run` | 20 images and 20 bindings added, 0 replaced, 0 errors |
+| Sprite measurement | `node scripts/measure-sprite.mjs public/assets/buildings/{paddy,lumber,quarry,warehouse}_l*_v1.png --compact` | 20 sprites, tip offset within ±3 source px, bottom gap 8 px |
+
+New test file `tests/productionPack.test.ts` (8 tests):
+
+- four families at levels 1–5, nothing else;
+- every binding points to its own RGBA file with density 2 and pivot 0.5 / 1;
+- the silhouette of every sprite fits the 384 source px plot span, the base row
+  is narrower than the silhouette, the height stays under 400 source px;
+- every offset matches the measured bottom tip within 3 world px;
+- each level resolves to its own texture at scale 0.5;
+- the four footprints stay 2×2;
+- the palace (5) and house (6) bindings survive the merge, 31 in total;
+- the 31 textures decode to 41.8 MB, under the 64 MB budget.
+
+Browser checks on the signed preview host:
+
+| Area | Check | Result |
+| --- | --- | --- |
+| Fit page | paddy, lumber, quarry, warehouse L1–L5 on the 2×2 diamond | Base on the front corner, no sideways drift |
+| Demo city | 33 buildings, 11 types, day | All four families visible |
+| Night | Clock 0.88 | Lanterns and windows lit, art readable |
+| Zoom | 0.45 and 1.8 | Whole valley at 0.45, sprites sharp at 1.8 |
+| Mobile | 400×900 and 900×400 | City framed, HUD usable |
+| Citizens | Road in front of the temple and the pond | Figures walk in front of and behind the buildings |
+| Memory | `__JADE__.assetReport()` | 24 textures, 34.35 MB, no duplicate, within budget |
+| Save | New game → paddy → save → reload → Continue | Palace L1 and paddy L1 restored, 2 textures preloaded (4.99 MB) |
+
+Not verified:
+
+- **PACK 04 (market 3×2, temple 3×3).** The delivered ZIP is PACK 03: it has no
+  market and no temple art. Those checks could not be run.
+- Frame rate: no profiler measurement, so no FPS number is claimed.
+- Sharpness on a real phone screen: the browser was a desktop Chrome.
+
 ## Phase 1.3.3 — graphics consolidation (12 December 2026)
 
 | Check | Command | Result |
 | --- | --- | --- |
 | TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
-| Unit / simulation tests | `npm test` (Vitest 3.2) | **137 / 137 pass**, 13 files |
+| Unit / simulation tests | `npm test` (Vitest 3.2) | **146 / 146 pass**, 14 files |
 | Production build | `npm run build` | Pass, 1,971 kB JS (489 kB gzip), 52 kB CSS |
 | Dev tools in the bundle | `grep -c "dev=city\|DemoCityPage\|FitPage\|ArtKitPage\|CatalogPage" dist/assets/*.js` | 0 matches |
 
@@ -55,7 +98,7 @@ Not verified:
 | Check | Command | Result |
 | --- | --- | --- |
 | TypeScript (strict) | `npm run typecheck` | Pass, 0 errors |
-| Unit / simulation tests | `npm test` (Vitest 3.2) | **137 / 137 pass**, 13 files |
+| Unit / simulation tests | `npm test` (Vitest 3.2) | **146 / 146 pass**, 14 files |
 | Production build | `npm run build` | Pass, `dist/` 1.97 MB JS (489 kB gzip), 52 kB CSS |
 | Dev server | `npm run dev` on `0.0.0.0:3003` | HTTP 200 with the preview host header |
 

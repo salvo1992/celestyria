@@ -3,6 +3,51 @@
 All notable changes to Jade Dynasties are documented here.
 Format based on Keep a Changelog; project versions follow the development phase.
 
+## [0.1.6] — 2026-12-12 — PACK 03: production buildings L1–L5
+
+### Added
+
+- **20 production sprites**: paddy, lumber camp, quarry and warehouse, levels
+  1–5, merged into `public/assets/asset-pack.json` with the import script. The
+  pack now holds 31 images and 31 bindings; the palace, the houses and the
+  second house art are unchanged.
+- **Per-level anchors** measured with `scripts/measure-sprite.mjs`: offset X
+  between −1.5 and +1.5 world px, offset Y 4, so every base sits on the front
+  corner of its 2×2 plot.
+- **Demo city** now shows every production family at every level, next to the
+  palace L5, ten houses, the market, the temple, two warehouses, roads,
+  decorations and walking citizens.
+- `tests/productionPack.test.ts` (8 tests) reads the shipped PNG files: alpha
+  channel, silhouette inside the plot, base row narrower than the silhouette,
+  height budget, measured anchors, per-level resolution, 2×2 footprints,
+  preserved palace and house bindings, texture memory.
+- `scripts/lib/png.d.mts`, so the typecheck covers the sprite measurement.
+
+### Changed
+
+- Demo layout re-spaced and the road network extended to serve the new rows.
+- Generated merge backups and reports are gitignored.
+- Version 0.1.6.
+
+### Verified
+
+- Typecheck, **146 tests in 14 files** and the production build pass.
+- Real browser: fit page for the four families, demo city by day and night,
+  zoom 0.45 and 1.8, desktop, portrait and landscape, citizens in front of and
+  behind the buildings, save → reload → Continue with the new art.
+- Texture memory: 34.35 MB for 24 textures in the demo city, no duplicate,
+  inside the 64 MB budget. A new game with a palace and a paddy preloads two
+  textures (4.99 MB).
+
+### Not achieved
+
+- **The delivered ZIP is PACK 03, not PACK 04.** It contains the production
+  buildings; it has no market and no temple. The market and the temple still use
+  the procedural painter, so the 3×2 and 3×3 checks of PACK 04 could not be run.
+- No growth animation, no night or seasonal art and no separate shadow for the
+  production buildings. Wheels and cranes are static.
+- No FPS measurement.
+
 ## [0.1.5] — 2026-12-12 — Phase 1.3.3: graphics consolidation
 
 ### Added

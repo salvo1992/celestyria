@@ -18,6 +18,11 @@ declare module 'node:child_process' {
   ): string;
 }
 
+declare module 'node:fs' {
+  export function readFileSync(file: string): Uint8Array;
+  export function readFileSync(file: string, encoding: 'utf8'): string;
+}
+
 declare module 'node:fs/promises' {
   export function copyFile(from: string, to: string): Promise<void>;
   export function mkdir(dir: string, options?: { recursive?: boolean }): Promise<void>;

@@ -25,6 +25,17 @@ describe('demo city layout', () => {
     }
   });
 
+  it('shows every production family at every level of the delivered pack', () => {
+    for (const family of ['paddy', 'lumber', 'quarry'] as const) {
+      const levels = DEMO_LAYOUT.filter((item) => item.type === family)
+        .map((item) => item.level)
+        .sort((a, b) => (a ?? 0) - (b ?? 0));
+      expect(levels, family).toEqual([1, 2, 3, 4, 5]);
+    }
+    const warehouses = DEMO_LAYOUT.filter((item) => item.type === 'warehouse').map((item) => item.level);
+    expect(warehouses.sort()).toEqual([4, 5]);
+  });
+
   it('has a road network inside the valley', () => {
     expect(DEMO_ROADS.length).toBeGreaterThan(20);
     for (const road of DEMO_ROADS) expect(isBuildZone(road.x, road.y)).toBe(true);
