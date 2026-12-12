@@ -137,3 +137,54 @@ and the language. The save is versioned and validated, so it reproduces issues.
   static host.
 - **FPS was not measured on real hardware.** The cloud browser is throttled in
   background tabs, so no 60 FPS claim is made.
+
+## Phase 1.3 status — palace pack L1–L5
+
+The five palace sprites are real in-game art, but they are a **pilot pack**, not
+final art. What is measured and what is still imperfect:
+
+- **Footprint is close, not pixel-exact.** The painted plinth is 753–766 source
+  pixels wide against 768 pixels for the 4×4 plot at density 2: 0.3 % to 2 %
+  narrower. The plinth corners sit between 21 source pixels above and 16 below
+  the expected row, which is −10 to +8 world pixels. At zoom 1.8 this is
+  visible only with the `/?dev=fit` overlay.
+- **The bottom silhouette is not symmetric.** The lowest opaque pixel of a
+  sprite drifts 11–54 source pixels from the canvas centre, because the stone
+  stairs of levels 4–5 stick out toward the viewer. The engine keeps the pivot
+  at the plot's front corner, so the stairs slightly overhang the tile in front.
+  No engine change was made for this.
+- **Height exceeds the budget on level 5.** Subject height is 572–673 source
+  pixels (286–336 world pixels); the manifest suggests 576 source pixels. Tall
+  roofs hide more of the buildings behind them, which is correct isometric
+  behaviour but reduces readability.
+- **No night and no seasonal art.** The night tint and the lantern glow come from
+  the engine. The pack has day sprites only, so the palace is tinted, not
+  repainted, at night.
+- **No separate cast shadow.** The sprites contain painted contact shading. The
+  binding has no `shadowTextureKey`, so the engine does not draw a shadow layer
+  under the palace.
+- **File weight.** 3.6 MB for five PNGs (549–800 kB each). Acceptable for the
+  pilot; a production pack should use lossless WebP or a trimmed atlas.
+- **Cache.** A replaced PNG keeps the old image until the page reloads; the pack
+  is read when the city scene starts.
+- **The dev fit page is a measurement tool**, not a game screen. It loads the
+  pack directly and is excluded from production builds.
+
+## Art Pack 02 status — houses L1–L5
+
+- **Footprint fits well.** The painted plinth is exactly 384 source pixels wide,
+  which is the 2×2 plot at density 2. The plinth centre is within ±3 world
+  pixels of the plot centre, and the corner row is within ±4 world pixels of the
+  expected row. Better than the palace pack, still not pixel-exact.
+- **The rural variant is not usable in game.** `house_l1_v2.png` ships as a file
+  only. The runtime format has no variant selector, so no binding was invented.
+- **No night, seasonal or separate shadow art.** The engine tint, window glow and
+  painted contact shading are the only lighting.
+- **Houses touch when placed side by side.** Their plinths meet exactly at the
+  plot edge, which is correct but leaves no visual gap. A road or a free tile
+  between them reads better.
+- **File weight.** 1.9 MB for six PNGs. Fine for the pilot; a production pack
+  should use lossless WebP or an atlas.
+- **First seconds after a new game.** The pack loads over HTTP, so a brand new
+  city can show the procedural fallback for a moment. A reload or a level change
+  applies the external art.

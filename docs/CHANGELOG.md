@@ -3,6 +3,77 @@
 All notable changes to Jade Dynasties are documented here.
 Format based on Keep a Changelog; project versions follow the development phase.
 
+## [0.1.4] — 2026-12-12 — Art Pack 02: houses L1–L5
+
+### Added
+
+- House pack L1–L5: five original 416×448 RGBA sprites in
+  `public/assets/buildings/`, merged into `public/assets/asset-pack.json` with
+  source density 2, origin 0.5 / 1 and offset 0 / 4. The palace bindings are
+  unchanged.
+- Optional rural variant `house_l1_v2.png` shipped as a file only. It has no
+  binding, because the runtime format has no documented variant selector.
+- 4 new tests: house levels 1–5, pivot and density, unbound variant, 2×2
+  footprint and palace bindings preserved after the merge.
+
+### Changed
+
+- `/?dev=fit` now works for every building in the pack and uses the real
+  footprint of the selected building (palace 4×4, house 2×2).
+- `ASSET_LICENSES.md`, `KNOWN_ISSUES.md`, `TEST_REPORT.md`, `README.md` and
+  `SPRITE_INTEGRATION.md` document the second pack.
+
+### Verified
+
+- Typecheck, 84 tests in 8 files and the production build pass.
+- Houses L1–L5 render on the real map, next to the palace, by day and night.
+- Save → reload → Continue restores all buildings and levels with the new art.
+
+### Not achieved
+
+- No night, seasonal or separate shadow art for the houses.
+- The rural variant is not selectable in game.
+- Levels 6–10 and every other building still use procedural art.
+
+## [0.1.3] — 2026-12-12 — Phase 1.3: Palace pack L1–L5
+
+### Added
+
+- Palace pilot pack L1–L5: five original 832×960 RGBA sprites in
+  `public/assets/buildings/`, loaded through `public/assets/asset-pack.json`
+  with source density 2, origin 0.5 / 1 and offset 0 / 4.
+- `scripts/merge-asset-pack.mjs`: merges a delivered pack into the project pack,
+  keeps every other image and binding, replaces only the same palace level.
+- `scripts/measure-sprite.mjs`: measures canvas, alpha bounds, base width and
+  bottom rows of a PNG, so a delivered sprite can be checked without opening a
+  paint program.
+- `/?dev=fit` (DEV only): draws each palace sprite exactly as the city scene does
+  over the 4×4 plot diamond, with a zoom control and a sprite opacity control.
+- `tests/palacePack.test.ts`: 5 tests on the shipped pack (levels 1–5, density,
+  pivot, offsets, texture mapping, footprint and anchor).
+
+### Changed
+
+- The city scene now draws the delivered palace art for levels 1–5 through the
+  Phase 1.2 binding system. No gameplay, economy, save or progression code
+  changed. Levels 6–10 keep the procedural fallback.
+- `ASSET_LICENSES.md` records the provenance of the five images and the
+  producer's distribution note.
+
+### Verified
+
+- Typecheck, 79 tests in 8 files and the production build pass.
+- The palace art is visible in the real game at levels 1–5, by day and night, at
+  zoom 0.45, 1.0 and 1.8, with citizens and neighbouring buildings.
+
+### Not achieved
+
+- The pack has no separate shadows and no night or seasonal variants.
+- The base diamond matches the 4×4 plot within 2 % in width, but not to the
+  pixel: see `KNOWN_ISSUES.md` and `TEST_REPORT.md` for the measurements.
+- Levels 6–10, other buildings, citizens, terrain and water still use
+  procedural art.
+
 ## [0.1.2] — 2026-12-10 — Phase 1.2: asset integration & rendering readiness
 
 ### Added

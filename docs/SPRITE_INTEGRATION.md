@@ -132,3 +132,56 @@ production bundle still builds with no external assets present.
 - Unknown binding category: ignored.
 
 The player never sees a blank city because of a missing asset.
+
+## Delivered pack: palace L1–L5
+
+The pilot pack ships inside `public/assets/` and needs no code change:
+
+```
+public/assets/asset-pack.json          five images + five bindings
+public/assets/buildings/palace_l1_v1.png … palace_l5_v1.png
+```
+
+Binding used for every level:
+
+```json
+{
+  "category": "building",
+  "id": "palace",
+  "level": 1,
+  "textureKey": "palace_l1",
+  "sourceDensity": 2,
+  "origin": { "x": 0.5, "y": 1 },
+  "offset": { "x": 0, "y": 4 }
+}
+```
+
+Workflow for the next delivery:
+
+1. Unzip the pack. Copy `public/assets/buildings/*` into the project.
+2. Merge its JSON without losing other assets:
+   `node scripts/merge-asset-pack.mjs <pack>/public/assets/asset-pack.json`
+3. Measure the sprites: `node scripts/measure-sprite.mjs public/assets/buildings/*.png`
+4. Check the fit in the browser at `/?dev=fit`: zoom 0.45, 1.0 and 1.8, sprite
+   opacity 45 %, 4×4 diamond visible.
+5. Check the real map: level 1–5, day and night, with citizens and neighbours.
+6. Run `npx tsc --noEmit`, `npm test`, `npm run build`.
+
+Do not edit the engine to hide a geometry error. Fix the binding (offset,
+density or pivot) or ask the artist for a corrected export.
+
+## Delivered pack: houses L1–L5
+
+Same folder and same pack file as the palace. The merge script keeps both:
+
+```
+public/assets/buildings/house_l1_v1.png … house_l5_v1.png
+public/assets/buildings/house_l1_v2.png   (variant, not bound)
+```
+
+Binding: `id: "house"`, `level: 1…5`, `sourceDensity: 2`, `origin: 0.5 / 1`,
+`offset: 0 / 4`. Footprint 2×2, so the plot diamond is 384×192 source pixels.
+
+The optional variant `house_l1_v2.png` stays unbound. Do not add a competing
+binding for the same level: the runtime format has no variant selector, and a
+second binding would silently replace the first.

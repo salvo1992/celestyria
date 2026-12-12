@@ -136,3 +136,35 @@ The game can now receive external art without code changes. See
 
 The art is still procedural. This phase prepares the engine for the final art
 pass; it does not claim that the art is finished.
+
+## Phase 1.3 — palace pack L1–L5
+
+Five original palace sprites are integrated and visible in the game at levels
+1–5. They load through `public/assets/asset-pack.json`; no gameplay, economy or
+save code changed.
+
+- Sprites: `public/assets/buildings/palace_l1_v1.png` … `palace_l5_v1.png`
+  (832×960 RGBA, density 2, pivot 0.5 / 1 at the front corner of the 4×4 plot).
+- Merge a new pack: `node scripts/merge-asset-pack.mjs <pack>/assets/asset-pack.json`.
+- Measure a sprite: `node scripts/measure-sprite.mjs public/assets/buildings/*.png`.
+- Footprint check on the plot diamond: `/?dev=fit` (development only).
+- Levels 6–10 still use the procedural painter. The pack has no night, seasonal
+  or separate shadow art; the engine tint and glow still apply.
+- Measured fit and remaining limits: `docs/TEST_REPORT.md`,
+  `docs/KNOWN_ISSUES.md`. Provenance: `docs/ASSET_LICENSES.md`.
+
+This is a pilot pack, not final art. The plinth matches the 4×4 plot within 2 %
+in width but is not pixel-exact.
+
+## Art Pack 02 — houses L1–L5
+
+Five house sprites are integrated in the same pack as the palace. The palace
+bindings are unchanged.
+
+- Sprites: `public/assets/buildings/house_l1_v1.png` … `house_l5_v1.png`
+  (416×448 RGBA, density 2, pivot 0.5 / 1, footprint 2×2).
+- `house_l1_v2.png` is a rural variant shipped as a file only: the runtime has no
+  variant selector, so it has no binding.
+- Merge a new pack with `node scripts/merge-asset-pack.mjs <pack>/assets/asset-pack.json`.
+- Footprint check: `/?dev=fit`, then choose `house`.
+- Measured fit and limits: `docs/TEST_REPORT.md`, `docs/KNOWN_ISSUES.md`.

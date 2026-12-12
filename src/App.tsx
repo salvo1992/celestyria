@@ -7,6 +7,7 @@ import { NoticeLog, Toasts } from './ui/Toasts';
 import { AssetStudio } from './ui/AssetStudio';
 import { CatalogPage } from './dev/CatalogPage';
 import { ArtKitPage } from './dev/ArtKitPage';
+import { FitPage } from './dev/FitPage';
 
 export default function App() {
   const screen = useGameStore((s) => s.screen);
@@ -33,6 +34,7 @@ export default function App() {
     const dev = new URLSearchParams(window.location.search).get('dev');
     if (dev === 'catalog') return <CatalogPage />;
     if (dev === 'artkit') return <ArtKitPage />;
+    if (dev === 'fit') return <FitPage />;
   }
 
   return (

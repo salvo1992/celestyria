@@ -171,3 +171,125 @@ readers on the new map controls, and final external art (none delivered yet).
 Honest conclusion: the engine can now receive professional assets without code
 changes, and the depth bug is fixed. The art itself is still procedural and is
 not presented as final.
+
+# Test Report — Phase 1.3 (12 December 2026)
+
+## Automated checks
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
+| Unit tests | `npm test` | **79 / 79 pass**, 8 files |
+| Production build | `npm run build` | Pass, 1,958.87 kB JS (485.48 kB gzip), 49.33 kB CSS |
+| Dev server | `npm run dev` on `0.0.0.0:3003` | HTTP 200 with the preview host header, pack and 5 PNGs served 200 |
+
+New tests: `tests/palacePack.test.ts` (5) — palace levels 1–5 only, density 2,
+pivot 0.5 / 1, numeric offsets, texture-to-file mapping, resolution per level at
+scale 0.5, footprint 4×4 and front-corner anchor. No test was skipped or
+weakened. `tests/assets.test.ts` still covers the manifest, depth and pathfinding.
+
+## Asset measurements (`node scripts/measure-sprite.mjs`)
+
+| Sprite | Canvas | Alpha | Subject (px) | Plinth width (px) | Bottom gap |
+| --- | --- | --- | --- | --- | --- |
+| palace_l1_v1.png | 832×960 | RGBA | 767×572 | 764 | 8 |
+| palace_l2_v1.png | 832×960 | RGBA | 768×628 | 761 | 9 |
+| palace_l3_v1.png | 832×960 | RGBA | 768×656 | 766 | 8 |
+| palace_l4_v1.png | 832×960 | RGBA | 768×624 | 764 | 8 |
+| palace_l5_v1.png | 832×960 | RGBA | 768×673 | 753 | 9 |
+
+4×4 plot at density 2 = 768×384 source pixels. Plinth width error: 0.3 % to 2 %.
+Plinth corner row: 755–792 against 776 expected, i.e. −10 to +8 world pixels.
+Transparency is clean on all four sides; the background is empty alpha, not white.
+
+## Browser checks (cloud browser, real game)
+
+| Area | Check | Result |
+| --- | --- | --- |
+| Pack load | `assets/asset-pack.json` and five PNGs | 200, 6 requests, no asset errors |
+| Levels | Palace L1–L5 on the real map | Five distinct structures, correct art per level |
+| Anchor | Base on the plot corner, front corner pivot | Base sits on the ground, no visible gap |
+| Fit | `/?dev=fit`, diamond 4×4, zoom 0.45/1/1.8 | Plinth inside the diamond within the measured error |
+| Zoom | 0.45, 0.7, 1.0, 1.1, 1.8 | No clipping, no texture blur beyond source resolution |
+| Depth | Citizens in front of the plinth | Drawn over the ground and in front of the base |
+| Neighbours | Paddy, house beside the palace | No overlap of footprints, correct occlusion |
+| Night | Clock 0.86 | Palace tinted by the engine, lanterns glowing, still readable |
+| Fallback | Levels 6–10 | Procedural art unchanged |
+| Console | Application errors during the session | 0; only the known proxy 403 on `manifest.json` |
+
+Screenshots (real captures):
+
+- Levels on the map: `screenshots/34-palace-l1.png` … `34-palace-l5.png`.
+- Zoom checks: `35-l1-zoom18.png`, `37-l1-zoom045.png`, `40c-zoom07-full.png`,
+  `36-l3-zoom18.png`.
+- Night: `38-l2-night.png`, `39-l5-night.png`.
+- Footprint overlay: `screenshots/fit5-base-l1.png` … `fit5-base-l5.png`,
+  `fit2-l1.png` … `fit2-l5.png`.
+- Portrait phone frame: `33b-l1-desktop.png` (canvas 400×1000 in the cloud browser).
+
+## Not verified
+
+- No physical phone or tablet; touch pinch and drag were not exercised on hardware.
+- FPS was not measured on low-end hardware.
+- Levels 6–10 have no external art, so they were not part of this check.
+
+# Test Report — Art Pack 02 (12 December 2026)
+
+## Automated checks
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
+| Unit tests | `npm test` | **84 / 84 pass**, 8 files |
+| Production build | `npm run build` | Pass, 1,958.87 kB JS (485.48 kB gzip), 49.33 kB CSS |
+| Dev pages in build | `grep "Footprint fit check" dist/assets/*.js` | 0 matches, dev pages excluded |
+
+New tests in `tests/palacePack.test.ts` (4): house levels 1–5 with density 2,
+pivot 0.5 / 1 and offset 0 / 4; the rural variant stays unbound; each house level
+resolves to its own texture at scale 0.5; 2×2 footprint inside the 416 px canvas.
+One test also checks that the palace bindings survive the merge. A first run
+failed because that test looped over every binding; the filter was fixed, not the
+assertion.
+
+## Asset measurements (`scripts/measure-sprite.mjs`)
+
+| Sprite | Canvas | Subject (px) | Plinth width (px) | Plinth centre | Bottom gap |
+| --- | --- | --- | --- | --- | --- |
+| house_l1_v1.png | 416×448 | 384×318 | 384 | 207.5 | 9 |
+| house_l2_v1.png | 416×448 | 384×324 | 384 | 207.5 | 9 |
+| house_l3_v1.png | 416×448 | 384×327 | 372 | 204.5 | 9 |
+| house_l4_v1.png | 416×448 | 384×332 | 372 | 213.5 | 9 |
+| house_l5_v1.png | 416×448 | 384×348 | 379 | 209 | 9 |
+| house_l1_v2.png | 416×448 | 384×316 | 381 | 209 | 9 |
+
+2×2 plot at density 2 = 384×192 source pixels. Plinth width matches the plot
+exactly on L1–L2 and is 1–3 % narrower on L3–L5. Plinth centre is within ±3 world
+pixels of the canvas centre. Transparency is clean: the four corners have alpha 0
+and only the anti-aliased edge has alpha 1–3.
+
+## Browser checks (cloud browser, real game)
+
+| Area | Check | Result |
+| --- | --- | --- |
+| Merge | Palace + house in one pack | 10 images, 10 bindings, palace untouched |
+| Pack load | `assets/asset-pack.json` and 10 PNGs | 200, no asset errors |
+| Levels | Houses L1–L5 on the real map | Five distinct houses, correct art per level |
+| Fit | `/?dev=fit`, house selected, 2×2 diamond, zoom 1.8 | Plinth inside the diamond, corners within a few pixels |
+| Neighbours | Five houses in a row beside the palace | No footprint overlap, correct occlusion |
+| Depth | Citizens in front of the plinths | Drawn in front of the base |
+| Night | Clock 0.68 | Night veil, warm windows, houses still readable |
+| Save | Save → reload → Continue | 7 buildings and all levels restored, art reloaded |
+| Console | Application errors | 0; only the known proxy 403 on `manifest.json` |
+
+Screenshots (real captures):
+
+- Houses on the map: `screenshots/43-house-l1.png` … `43-house-l5.png`.
+- City with palace and houses: `44-city-day.png`, `46b-city-night.png`,
+  `47-after-reload.png`.
+- Fit overlay: `screenshots/fit-house-l1.png` … `fit-house-l5.png`.
+
+## Not verified
+
+- No physical phone or tablet; touch was not exercised on hardware.
+- FPS was not measured on low-end hardware.
+- The rural variant `house_l1_v2.png` is not shown in game, by design.
