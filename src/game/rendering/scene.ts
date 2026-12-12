@@ -37,12 +37,16 @@ import { emitFx, onFx, type FxEvent } from './bridge';
 import { dayProgress, seasonOf } from '../simulation/economy';
 import {
   assetRevision,
+  availableVariants,
   resolveAsset,
   subscribeAssets,
   type AssetBinding,
   type AssetTime,
 } from './assets';
-import { loadAssetPack } from './assetLoader';
+import { applyPackFromCache, ensureBindingTexture } from './assetLoader';
+import { doorDepth, footprintFrontY } from './depth';
+import { normaliseVariant, pickVariant } from './variants';
+import { cachedPack, fetchAssetPack, preloadAssets } from './preload';
 
 const HW = TILE_W / 2;
 const HH = TILE_H / 2;
@@ -51,6 +55,8 @@ interface BuildingView {
   image: Phaser.GameObjects.Image;
   scaffold?: Phaser.GameObjects.Image;
   shadow?: Phaser.GameObjects.Image;
+  /** Small grass and flower props that soften the gap between houses. */
+  garden?: Phaser.GameObjects.Image[];
   signature: string;
 }
 
@@ -129,6 +135,8 @@ export class CityScene extends Phaser.Scene {
   private decorations: { image: Phaser.GameObjects.Image; phase: number; sway: boolean }[] = [];
   private groundProps: { image: Phaser.GameObjects.Image; phase: number }[] = [];
   private gridOverlay!: Phaser.GameObjects.Graphics;
+  private roadsGfx!: Phaser.GameObjects.Graphics;
+  private roadSignature = '';
   private waterRipples: Phaser.GameObjects.Ellipse[] = [];
   private fish: { body: Phaser.GameObjects.Ellipse; phase: number; x: number; y: number }[] = [];
   private lilies: { image: Phaser.GameObjects.Image; phase: number }[] = [];
@@ -155,6 +163,9 @@ export class CityScene extends Phaser.Scene {
   private visualTime: AssetTime = 'day';
   private visualSeason: string = 'spring';
   private zoomLimits = { min: 0.45, max: 1.8 };
+  private pendingTextures = new Set<string>();
+  /** Depth floor for a citizen standing on a door tile, by tile key. */
+  private doorDepths = new Map<string, number>();
 
   constructor() {
     super('city');
@@ -168,6 +179,10 @@ export class CityScene extends Phaser.Scene {
     this.spawnScenery();
     this.spawnWaterLife();
     this.spawnPetals();
+
+    // Roads sit on the ground, under every building and citizen. They use the
+    // procedural dirt look until PACK 05 delivers road art.
+    this.roadsGfx = this.add.graphics().setDepth(-8900);
 
     this.highlight = this.add.graphics().setDepth(9000);
     this.nightOverlay = this.add
@@ -191,12 +206,40 @@ export class CityScene extends Phaser.Scene {
     this.setupInput();
     this.setupSync();
     this.unsubscribeAssets = subscribeAssets(() => this.refreshExternalArt());
-    void loadAssetPack(this).then((result) => {
-      if (result && result.images > 0) this.refreshExternalArt();
-    });
+    // Bindings and the essential textures are already in memory: the first
+    // frame of the city uses the real art, never the procedural stand-in.
+    const pack = cachedPack();
+    if (pack) applyPackFromCache(this, pack);
+    else {
+      void fetchAssetPack().then((loaded) => {
+        if (!loaded) return;
+        applyPackFromCache(this, loaded);
+        this.refreshExternalArt();
+      });
+    }
+    this.loadPendingTextures();
     this.scale.on('resize', this.handleResize, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.shutdownScene, this);
     if (state) this.syncState(state);
+  }
+
+  /**
+   * Load the files the preload did not need (other levels, variants, future
+   * categories) in the background. The city stays interactive and keeps the
+   * procedural fallback for anything that is still missing.
+   */
+  private loadPendingTextures(): void {
+    const pack = cachedPack();
+    if (!pack) return;
+    const assets = pack.images.map((image) => ({
+      textureKey: image.key,
+      url: image.url,
+      label: image.key,
+    }));
+    void preloadAssets(assets, { concurrency: 3, totalTimeoutMs: 20000 }).then((report) => {
+      if (report.loaded === 0) return;
+      this.lastSynced = null;
+    });
   }
 
   /**
@@ -227,7 +270,10 @@ export class CityScene extends Phaser.Scene {
     const palace = state?.buildings.find((b) => b.type === 'palace');
     const focus = center ?? (palace ? footprintCenter(palace.x, palace.y, 4, 4) : { x: 0, y: 900 });
     cam.setZoom(this.initialZoom());
-    cam.centerOn(focus.x, focus.y);
+    // The palace is the tallest sprite: lift the view a little so its roof is
+    // not hidden under the top bar on short screens.
+    const lift = (cam.height / cam.zoom) * 0.06;
+    cam.centerOn(focus.x, focus.y - lift);
   }
 
   private handleResize(gameSize: Phaser.Structs.Size): void {
@@ -859,6 +905,8 @@ export class CityScene extends Phaser.Scene {
     this.buildingViews.forEach((view) => {
       view.image.destroy();
       view.scaffold?.destroy();
+      view.shadow?.destroy();
+      view.garden?.forEach((prop) => prop.destroy());
     });
     this.buildingViews.clear();
     this.agents.forEach((a) => a.image.destroy());
@@ -868,9 +916,27 @@ export class CityScene extends Phaser.Scene {
   }
 
   private syncState(state: GameState): void {
+    this.refreshDoorDepths(state);
     this.syncBuildings(state);
     this.syncAgents(state);
     this.syncGlows(state);
+  }
+
+  /**
+   * Door tiles are the one place where the ground rule needs help: on a wide
+   * footprint the door centre sits behind the front corner. A citizen on that
+   * tile is drawn from the front of the building, so it never vanishes into a
+   * wall while it enters or leaves.
+   */
+  private refreshDoorDepths(state: GameState): void {
+    this.doorDepths.clear();
+    for (const building of state.buildings) {
+      const door = doorTile(building);
+      const key = `${door.x},${door.y}`;
+      const depth = doorDepth(building);
+      const previous = this.doorDepths.get(key);
+      if (previous === undefined || depth > previous) this.doorDepths.set(key, depth);
+    }
   }
 
   /**
@@ -883,14 +949,39 @@ export class CityScene extends Phaser.Scene {
     const def = BUILDINGS[b.type];
     const front = gridToScreen(b.x + def.size.w, b.y + def.size.h);
     const center = footprintCenter(b.x, b.y, def.size.w, def.size.h);
-    const external = resolveAsset({
+    const variants = availableVariants({
       category: 'building',
       id: b.type,
       level: b.level,
       season: this.visualSeason as Season,
       time: this.visualTime,
     });
-    if (external) {
+    // A stored look wins; otherwise the id decides, so the same house keeps
+    // the same facade after a save and a reload.
+    const variant = b.variant
+      ? normaliseVariant(b.variant, variants.length)
+      : pickVariant(b.id, variants.length);
+    const external = resolveAsset({
+      category: 'building',
+      id: b.type,
+      level: b.level,
+      season: this.visualSeason as Season,
+      time: this.visualTime,
+      variant,
+    });
+    if (external && !this.textures.exists(external.textureKey)) {
+      // Load this one file once, then redraw. Until it arrives the painter is
+      // used, so a missing file never leaves an empty plot.
+      if (!this.pendingTextures.has(external.textureKey)) {
+        this.pendingTextures.add(external.textureKey);
+        void ensureBindingTexture(this, external).then((ok) => {
+          this.pendingTextures.delete(external.textureKey);
+          if (ok) this.lastSynced = null;
+        });
+      }
+    }
+    if (external && this.textures.exists(external.textureKey)) {
+      const scale = external.scale * external.visualScale;
       return {
         x: front.x + external.offset.x,
         y: front.y + external.offset.y,
@@ -898,9 +989,9 @@ export class CityScene extends Phaser.Scene {
         frame: external.frame,
         originX: external.origin.x,
         originY: external.origin.y,
-        scaleX: external.scale,
-        scaleY: external.scale,
-        frontY: front.y,
+        scaleX: scale,
+        scaleY: scale,
+        frontY: footprintFrontY(b.x, b.y, def.size.w, def.size.h),
         external: true,
         binding: external,
       };
@@ -958,7 +1049,7 @@ export class CityScene extends Phaser.Scene {
     for (const b of state.buildings) {
       seen.add(b.id);
       const def = BUILDINGS[b.type];
-      const signature = `${b.type}:${b.level}:${b.status}:${b.pendingEndsAt ?? 0}:${revision}:${this.visualTime}:${season}`;
+      const signature = `${b.type}:${b.level}:${b.status}:${b.variant ?? 0}:${b.pendingEndsAt ?? 0}:${revision}:${this.visualTime}:${season}`;
       const visual = this.buildingVisual(b);
       let view = this.buildingViews.get(b.id);
 
@@ -971,6 +1062,7 @@ export class CityScene extends Phaser.Scene {
         view = { image, signature };
         this.buildingViews.set(b.id, view);
         this.applyVisual(view, visual);
+        this.applyGarden(view, b);
         image.setScale(image.scaleX * 1.06, image.scaleY * 1.06);
         this.tweens.add({
           targets: image,
@@ -981,6 +1073,7 @@ export class CityScene extends Phaser.Scene {
         });
       } else if (view.signature !== signature) {
         this.applyVisual(view, visual);
+        this.applyGarden(view, b);
         view.signature = signature;
       } else {
         view.image.setDepth(visual.frontY);
@@ -1011,6 +1104,7 @@ export class CityScene extends Phaser.Scene {
       view.image.destroy();
       view.scaffold?.destroy();
       view.shadow?.destroy();
+      view.garden?.forEach((prop) => prop.destroy());
       this.buildingViews.delete(id);
     }
 
@@ -1033,6 +1127,42 @@ export class CityScene extends Phaser.Scene {
         }
       }
     }
+  }
+
+  /**
+   * Houses sit close together on a 2x2 grid. Two small garden props on the
+   * open corners of the plot give the eye a natural gap between neighbours.
+   * They are decorative only: no collision, no cost, no simulation state.
+   */
+  private applyGarden(view: BuildingView, b: Building): void {
+    const def = BUILDINGS[b.type];
+    const wanted = def.category === 'housing' ? [`flower_${Math.floor(hash2(b.x, b.y, 4) * 6)}`, 'tuft'] : [];
+    if (!wanted.length) {
+      view.garden?.forEach((prop) => prop.destroy());
+      view.garden = undefined;
+      return;
+    }
+    const corners = [
+      { x: b.x + 0.28, y: b.y + def.size.h - 0.16 },
+      { x: b.x + def.size.w - 0.3, y: b.y + def.size.h + 0.12 },
+    ];
+    if (!view.garden) {
+      view.garden = corners.map((corner, index) => {
+        const screen = gridToScreen(corner.x, corner.y);
+        return this.add
+          .image(screen.x, screen.y, wanted[index % wanted.length])
+          .setOrigin(0.5, 0.94)
+          .setScale(0.42)
+          .setDepth(screen.y - 1);
+      });
+    } else {
+      view.garden.forEach((prop, index) => {
+        const corner = corners[index % corners.length];
+        const screen = gridToScreen(corner.x, corner.y);
+        prop.setPosition(screen.x, screen.y).setDepth(screen.y - 1);
+      });
+    }
+    view.garden.forEach((prop) => prop.setAlpha(1));
   }
 
   private syncGlows(state: GameState): void {
@@ -1230,6 +1360,7 @@ export class CityScene extends Phaser.Scene {
 
     if (state) {
       this.syncBuildingsIfNeeded(state);
+      this.updateRoads(state);
       this.updatePreview(state);
       this.updateTimeOfDay(state);
       this.updateGridOverlay();
@@ -1278,7 +1409,12 @@ export class CityScene extends Phaser.Scene {
         agent.image.x += (dx / dist) * step;
         agent.image.y += (dy / dist) * step;
         agent.groundY = agent.image.y;
-        agent.image.setDepth(agent.image.y);
+        // Depth uses the feet on the ground, not the walking bob, so a citizen
+        // never flickers in front of and behind a wall. On a door tile the
+        // building wins, so entry and exit stay visible.
+        const tile = screenToTile(agent.image.x, agent.image.y);
+        const doorFloor = this.doorDepths.get(`${tile.x},${tile.y}`);
+        agent.image.setDepth(doorFloor === undefined ? agent.groundY : Math.max(agent.groundY, doorFloor));
         agent.image.setFlipX(dx < 0);
         agent.image.y += Math.sin(this.elapsed * 9 + agent.image.x * 0.05) * 0.25;
         agent.image.setAlpha(Math.min(1, agent.image.alpha + dt * 3));
@@ -1349,6 +1485,61 @@ export class CityScene extends Phaser.Scene {
       this.pinchDistance = distance;
     } else {
       this.pinchDistance = 0;
+    }
+  }
+
+  /**
+   * Draw the road network as a dirt path. Roads are part of the simulation but
+   * had no visual before Phase 1.3.3: the demo city showed empty ground where
+   * the citizens were already walking. Redrawn only when the network changes.
+   */
+  private updateRoads(state: GameState): void {
+    const signature = state.roads.join('|');
+    if (signature === this.roadSignature) return;
+    this.roadSignature = signature;
+    const g = this.roadsGfx;
+    g.clear();
+    if (!state.roads.length) return;
+    const roads = new Set(state.roads);
+    for (const key of state.roads) {
+      const [x, y] = key.split(',').map(Number);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      const pts = this.tilePoly(x, y);
+      const center = gridToScreen(x + 0.5, y + 0.5);
+      g.fillStyle(0xbfa179, 0.95);
+      g.beginPath();
+      g.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i += 1) g.lineTo(pts[i].x, pts[i].y);
+      g.closePath();
+      g.fillPath();
+      // Lighter centre: a worn path, not a flat tile.
+      g.fillStyle(0xd6bd95, 0.55);
+      g.beginPath();
+      pts.forEach((point, index) => {
+        const px = point.x + (center.x - point.x) * 0.22;
+        const py = point.y + (center.y - point.y) * 0.22;
+        if (index === 0) g.moveTo(px, py);
+        else g.lineTo(px, py);
+      });
+      g.closePath();
+      g.fillPath();
+      // Only the border between road and grass is drawn.
+      const sides: [number, number, number][] = [
+        [x + 1, y, 1],
+        [x, y + 1, 2],
+        [x - 1, y, 3],
+        [x, y - 1, 0],
+      ];
+      g.lineStyle(1.6, 0x8d7048, 0.55);
+      for (const [nx, ny, side] of sides) {
+        if (roads.has(`${nx},${ny}`)) continue;
+        const a = pts[side];
+        const b = pts[(side + 1) % 4];
+        g.beginPath();
+        g.moveTo(a.x, a.y);
+        g.lineTo(b.x, b.y);
+        g.strokePath();
+      }
     }
   }
 

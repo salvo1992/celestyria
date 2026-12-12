@@ -128,7 +128,8 @@ The game can now receive external art without code changes. See
 - Drop a pack at `public/assets/asset-pack.json` (example in the art kit).
 - Missing assets fall back to the procedural painter.
 - Development tools: Asset Studio (`Ctrl+Shift+A`), graphics test scene
-  (`/?dev=catalog`), art kit reference sheet (`/?dev=artkit`).
+  (`/?dev=catalog`), art kit reference sheet (`/?dev=artkit`), footprint check
+  (`/?dev=fit`), demo city (`/?dev=city`). All are excluded from the build.
 - Download the production kit: `jade-dynasties-art-kit.zip` (also served at
   `/jade-dynasties-art-kit.zip`).
 - Regenerate the manifest with `npm run manifest`; rebuild the kit with
@@ -163,8 +164,35 @@ bindings are unchanged.
 
 - Sprites: `public/assets/buildings/house_l1_v1.png` … `house_l5_v1.png`
   (416×448 RGBA, density 2, pivot 0.5 / 1, footprint 2×2).
-- `house_l1_v2.png` is a rural variant shipped as a file only: the runtime has no
-  variant selector, so it has no binding.
+- `house_l1_v2.png` is bound as variant 2 of level 1 and can be chosen in game.
 - Merge a new pack with `node scripts/merge-asset-pack.mjs <pack>/assets/asset-pack.json`.
 - Footprint check: `/?dev=fit`, then choose `house`.
 - Measured fit and limits: `docs/TEST_REPORT.md`, `docs/KNOWN_ISSUES.md`.
+
+## Phase 1.3.3 — graphics consolidation
+
+- **Per-level anchors.** Each palace level has its own measured offset, so the
+  building no longer jumps sideways when it levels up. The 4×4 footprint and the
+  image quality are unchanged.
+- **House spacing.** Houses are drawn at 92 % of their plot and get small garden
+  props, so neighbours keep a visible gap. Footprint, collisions and economy are
+  untouched.
+- **Cosmetic variants.** A level can have several art files. The look comes from
+  the stable building id, survives a save and a load, and can be changed for free
+  from the building panel. `house_l1_v2.png` is the first one.
+- **Loading screen.** Title, real progress bar, file names, tips and credit. The
+  city mounts only when the essential art is in memory, so the procedural
+  buildings no longer appear at the start of a game. A broken file falls back to
+  the procedural painter with a notice.
+- **Progressive loading and memory ledger.** Only the buildings of the saved city
+  are preloaded; `__JADE__.assetReport()` reports textures and megabytes.
+- **Demo city** at `/?dev=city`: palace, ten houses of five levels, both house
+  arts, production and civic buildings, roads, decorations and walking citizens,
+  in a sandbox that never writes over the player's save.
+- **Import pipeline v2.** Dry-run, validation, backup, rollback and a written
+  report: see `docs/ASSET_PIPELINE.md`.
+- **Roads are visible.** They are drawn as a dirt path until PACK 05 delivers
+  road art.
+
+PACK 03–08 are not generated here. `FUTURE_PACKS` reserves their slots and file
+names; the engine accepts them today.

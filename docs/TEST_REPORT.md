@@ -1,12 +1,62 @@
 # Test Report — Phase 1 (10 December 2026)
 
+## Phase 1.3.3 — graphics consolidation (12 December 2026)
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
+| Unit / simulation tests | `npm test` (Vitest 3.2) | **137 / 137 pass**, 13 files |
+| Production build | `npm run build` | Pass, 1,971 kB JS (489 kB gzip), 52 kB CSS |
+| Dev tools in the bundle | `grep -c "dev=city\|DemoCityPage\|FitPage\|ArtKitPage\|CatalogPage" dist/assets/*.js` | 0 matches |
+
+New test files:
+
+- `tests/variants.test.ts` (12) — stable hash, variant choice, wrap-around,
+  clamping, registry lookup, fallback to the main art, save/load of the chosen
+  look, old saves without the field, economy unchanged.
+- `tests/assetImport.test.ts` (12) — validation of files, size and alpha,
+  unknown id and category, missing reference, conflict without permission,
+  merge without loss, CLI dry-run, merge + backup, rollback, corrupt backup.
+- `tests/depth.test.ts` (9) — citizen in front of and behind the palace and a
+  house, between two houses, door tiles, mixed heights, selection of a
+  partially hidden building, contact shadow.
+- `tests/loading.test.ts` (11) — pack URL resolution, essential-only preload,
+  no L6–L10, every variant of a level, no duplicate texture, texture memory
+  budget and duplicate detection.
+- `tests/demoCity.test.ts` (6) — demo layout without overlaps, ten houses of
+  five levels, second house art, road network, pack slot plan.
+- `tests/palacePack.test.ts` (13, extended) — per-level house anchors, the
+  second house art as variant 2, the 8% gap, palace bindings preserved.
+
+Browser checks on the signed preview host (Chrome automation, real store
+actions, real canvas):
+
+| Area | Check | Result |
+| --- | --- | --- |
+| Loading screen | New game shows the screen, real count 0/1 → 1/1, then the city | OK, no procedural frame |
+| Preload | 7/7 essential textures for the demo city, 9.73 MB, no duplicate | OK |
+| Palace anchors | L1–L5 on the 4×4 plot in `/?dev=fit` | Base on the front corner, no sideways jump |
+| House gap | Close-up of the row at 1.45× | Visible gap and garden props |
+| Variants | `house_l1_v2` on the demo house, "Change look" 2 → 1 → 2 | OK, level unchanged |
+| Persistence | Save → reload → Continue | Variant 2 restored, 2 buildings |
+| Depth | Citizens on the road in front of the houses, figures behind the row | Correct order, no roof walking |
+| Demo city | Day, night (fraction 0.68), 1440×900, 400×900, 900×400 | Renders, HUD usable |
+
+Not verified:
+
+- Frame rate. No profiler measurement was taken, so no FPS number is claimed.
+- Memory on a low-end phone. The ledger reports 9.73 MB of textures for the
+  demo city, but the browser was not profiled.
+- PACK 03–08 art: it does not exist yet. Only the slots and the import path are
+  tested.
+
 ## Automated checks
 
 | Check | Command | Result |
 | --- | --- | --- |
 | TypeScript (strict) | `npm run typecheck` | Pass, 0 errors |
-| Unit / simulation tests | `npm test` (Vitest 3.2) | **58 / 58 pass**, 6 files |
-| Production build | `npm run build` | Pass, `dist/` 1.92 MB JS (472 kB gzip), 42 kB CSS |
+| Unit / simulation tests | `npm test` (Vitest 3.2) | **137 / 137 pass**, 13 files |
+| Production build | `npm run build` | Pass, `dist/` 1.97 MB JS (489 kB gzip), 52 kB CSS |
 | Dev server | `npm run dev` on `0.0.0.0:3003` | HTTP 200 with the preview host header |
 
 Test files:

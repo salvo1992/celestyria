@@ -3,6 +3,72 @@
 All notable changes to Jade Dynasties are documented here.
 Format based on Keep a Changelog; project versions follow the development phase.
 
+## [0.1.5] — 2026-12-12 — Phase 1.3.3: graphics consolidation
+
+### Added
+
+- **Cosmetic variants.** A building can have several art files for one level.
+  The look is derived from the stable building id, so it never changes by
+  accident, and it survives a save and a load. `house_l1_v2.png` is now bound
+  as variant 2 of house level 1. A free "Change look" button in the building
+  panel cycles the variants; level, production, capacity and stats do not move.
+- **Loading screen** with the game title, a real progress bar, the name of the
+  file being loaded, rotating tips and the developer credit. The city mounts
+  only when the essential textures are in memory, so the procedural buildings
+  no longer appear for the first seconds of a new game. A missing or slow file
+  ends the screen with a notice and the procedural fallback.
+- **Progressive loading.** Only the buildings that exist in the saved city are
+  preloaded. Later levels, other seasons and the future packs stay on the
+  network until they are needed.
+- **Graphics memory ledger** (`?dev=city` + `__JADE__.assetReport()`): texture
+  count, megabytes, duplicate files and the largest textures, checked against a
+  64 MB budget.
+- **Demo city** at `/?dev=city`: palace, ten houses of levels 1–5, the second
+  house art, market, temple, warehouse, lumber camp, quarry, paddy, roads,
+  decorations and walking citizens. It runs in a sandbox and never writes over
+  the player's save.
+- **Depth module** (`src/game/rendering/depth.ts`) with one rule for buildings
+  and citizens, plus a door rule so a citizen on a door tile is never hidden by
+  the wall. Nine tests cover front, behind, between two houses, doors, mixed
+  heights and selection of a partially hidden building.
+- **Roads are drawn** as a dirt path. They were simulated but invisible before.
+- **Import pipeline v2** (`scripts/merge-asset-pack.mjs`): dry-run, validation
+  of files, size and alpha, duplicate and conflict detection, unknown id and
+  missing reference reports, automatic backup, restore, and a written report.
+- `scripts/lib/png.mjs`, `scripts/lib/asset-pack-tools.mjs` and
+  `scripts/lib/asset-ids.json` keep the pipeline free of external services.
+- `FUTURE_PACKS` in `src/game/rendering/assets.ts` reserves the slots and file
+  names of PACK 03–08. No art is generated for them.
+
+### Changed
+
+- **Per-level palace anchors.** Each of the five palace levels now has its own
+  offset, measured from the base of the sprite, so the palace no longer jumps
+  sideways when it levels up. The 4×4 footprint is unchanged and the images are
+  not deformed.
+- **Houses are 8% smaller than their plot** (`visualScale` 0.92) and get two
+  small garden props, so neighbouring houses no longer look glued together.
+  The 2×2 footprint, the collisions and the economy are untouched.
+- The camera lifts its framing by 6% of the view height, so the palace roof is
+  not cut on short landscape screens.
+- `/?dev=fit` shows the variant, the offset and the visual scale of every
+  binding and applies the same maths as the city scene.
+- Version 0.1.5.
+
+### Verified
+
+- Typecheck, **137 tests in 13 files** and the production build pass.
+- The dev pages are absent from the production bundle.
+- Real browser: loading screen, demo city by day and night, desktop, portrait
+  and landscape, house gap close-up, both house variants, citizens in front of
+  and behind buildings, save → reload → Continue with the chosen variant.
+
+### Not achieved
+
+- No art for PACK 03–08; only the slots and the import path are ready.
+- No night, seasonal or shadow art for the palace and the houses.
+- No FPS claim: the frame rate was not measured with a profiler.
+
 ## [0.1.4] — 2026-12-12 — Art Pack 02: houses L1–L5
 
 ### Added

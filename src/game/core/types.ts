@@ -80,6 +80,11 @@ export interface Building {
   pendingEndsAt?: number;
   /** Level reached when the action completes. */
   targetLevel?: number;
+  /**
+   * Chosen cosmetic variant (1 = main art). Missing on old saves: the look is
+   * then derived from the stable id, so nothing has to be migrated.
+   */
+  variant?: number;
 }
 
 export interface LogEntry {

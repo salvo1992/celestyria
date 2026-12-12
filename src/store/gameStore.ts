@@ -39,6 +39,14 @@ import { clearSaves, hasSave as hasSaveDb, loadSlot, saveSlot } from '../game/sa
 import type { SaveFile } from '../game/core/types';
 import { audio } from '../game/audio/audio';
 import { emitFx } from '../game/rendering/bridge';
+import { availableVariants } from '../game/rendering/assets';
+import { nextVariant, pickVariant } from '../game/rendering/variants';
+import {
+  cachedPackError,
+  essentialAssets,
+  fetchAssetPack,
+  preloadAssets,
+} from '../game/rendering/preload';
 
 type Lang = 'it' | 'en';
 export type PanelId = 'build' | 'market' | 'city' | 'settings' | 'quests' | 'advisor';
@@ -49,6 +57,16 @@ export interface Toast {
   key: string;
   params?: Record<string, string | number>;
   tone: 'info' | 'good' | 'bad';
+}
+
+export interface AssetLoadState {
+  active: boolean;
+  loaded: number;
+  total: number;
+  failed: number;
+  /** Label of the file that just arrived, for the loading screen. */
+  label: string;
+  error: string | null;
 }
 
 export interface ConfirmRequest {
@@ -83,8 +101,14 @@ interface Store {
   questsOpen: boolean;
   mobileSheet: 'quests' | 'advisor' | null;
   saveAt: number | null;
+  /** False until the essential city art is in memory. */
+  assetsReady: boolean;
+  assetLoad: AssetLoadState;
+  /** Demo city: never writes over the player's save. */
+  sandbox: boolean;
 
   init: () => Promise<void>;
+  prepareAssets: () => Promise<void>;
   newGame: (difficulty: DifficultyId) => void;
   loadGame: () => Promise<void>;
   saveNow: () => Promise<void>;
@@ -108,6 +132,8 @@ interface Store {
   askAid: () => void;
   changeSettings: (patch: Partial<GameSettings>) => void;
   setDifficulty: (difficulty: DifficultyId) => void;
+  cycleVariant: (id: string) => void;
+  enterSandbox: (state: GameState | null) => void;
   nextTutorialStep: () => void;
   skipTutorialStep: () => void;
   replayTutorial: () => void;
@@ -210,6 +236,7 @@ export const useGameStore = create<Store>()((set, get) => {
   }
 
   function scheduleSave(): void {
+    if (get().sandbox) return;
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       void get().saveNow();
@@ -245,6 +272,9 @@ export const useGameStore = create<Store>()((set, get) => {
     questsOpen: true,
     mobileSheet: null,
     saveAt: null,
+    assetsReady: false,
+    assetLoad: { active: false, loaded: 0, total: 0, failed: 0, label: '', error: null },
+    sandbox: false,
 
     init: async () => {
       const settings = loadSettings();
@@ -274,8 +304,72 @@ export const useGameStore = create<Store>()((set, get) => {
         eventOpen: false,
         offline: null,
         lang: settings.lang,
+        assetsReady: false,
+        sandbox: false,
       });
       void get().saveNow();
+      void get().prepareAssets();
+    },
+
+    /**
+     * Fetch the art the first frame needs, then open the city. The fallback
+     * timer guarantees that a broken file cannot block the player for long.
+     */
+    prepareAssets: async () => {
+      const game = get().game;
+      set({ assetsReady: false, assetLoad: { active: true, loaded: 0, total: 0, failed: 0, label: '', error: null } });
+      const finish = (patch: Partial<AssetLoadState>) =>
+        set((s) => ({ assetsReady: true, assetLoad: { ...s.assetLoad, active: false, ...patch } }));
+      const guard = window.setTimeout(() => {
+        if (!get().assetsReady) finish({ error: 'timeout' });
+      }, 15000);
+      try {
+        const pack = await fetchAssetPack();
+        if (!pack) {
+          finish({ error: cachedPackError() ?? 'asset-pack.json' });
+          return;
+        }
+        const assets = game ? essentialAssets(pack, game) : [];
+        set((s) => ({ assetLoad: { ...s.assetLoad, total: assets.length } }));
+        const report = await preloadAssets(assets, {
+          onProgress: (progress) =>
+            set((s) => ({ assetLoad: { ...s.assetLoad, loaded: progress.loaded, label: progress.label } })),
+        });
+        finish({
+          loaded: report.loaded,
+          total: report.total,
+          failed: report.failed.length,
+          label: '',
+          error: report.failed.length ? report.failed[0] : null,
+        });
+      } catch (error) {
+        finish({ error: error instanceof Error ? error.message : String(error) });
+      } finally {
+        window.clearTimeout(guard);
+      }
+    },
+
+    enterSandbox: (state) => {
+      if (!state) {
+        set({ sandbox: true, assetsReady: true });
+        return;
+      }
+      const report = computeEconomy(state);
+      set({
+        game: state,
+        report,
+        tips: advisorTips(state, report),
+        screen: 'game',
+        sandbox: true,
+        assetsReady: false,
+        selectedId: null,
+        buildMode: null,
+        panel: null,
+        paused: true,
+        eventOpen: false,
+        offline: null,
+      });
+      void get().prepareAssets();
     },
 
     loadGame: async () => {
@@ -312,13 +406,16 @@ export const useGameStore = create<Store>()((set, get) => {
         panel: null,
         paused: false,
         eventOpen: !!advanced.events.active,
+        assetsReady: false,
+        sandbox: false,
       });
       void get().saveNow();
+      void get().prepareAssets();
     },
 
     saveNow: async () => {
       const game = get().game;
-      if (!game) return;
+      if (!game || get().sandbox) return;
       const stamped: GameState = { ...game, lastSavedAt: Date.now() };
       await saveSlot('main', serialize(stamped));
       set((s) => ({
@@ -330,7 +427,7 @@ export const useGameStore = create<Store>()((set, get) => {
 
     quitToMenu: () => {
       void get().saveNow();
-      set({ screen: 'menu', panel: null, buildMode: null, selectedId: null, eventOpen: false, hasSave: true });
+      set({ screen: 'menu', panel: null, buildMode: null, selectedId: null, eventOpen: false, hasSave: true, sandbox: false });
     },
 
     tick: (seconds) => {
@@ -536,6 +633,27 @@ export const useGameStore = create<Store>()((set, get) => {
       commit(next, []);
     },
 
+    /**
+     * Free cosmetic change. It writes one optional field on one building; the
+     * level, the production, the capacity and the stats stay untouched.
+     */
+    cycleVariant: (id) => {
+      const game = get().game;
+      if (!game) return;
+      const building = game.buildings.find((b) => b.id === id);
+      if (!building) return;
+      const variants = availableVariants({ category: 'building', id: building.type, level: building.level });
+      if (variants.length <= 1) return;
+      const current = building.variant ?? pickVariant(building.id, variants.length);
+      const next = nextVariant(current, variants.length);
+      const state: GameState = {
+        ...game,
+        buildings: game.buildings.map((b) => (b.id === id ? { ...b, variant: next } : b)),
+      };
+      audio.play('click');
+      commit(state, []);
+    },
+
     nextTutorialStep: () => {
       const game = get().game;
       if (!game) return;
@@ -612,8 +730,11 @@ export const useGameStore = create<Store>()((set, get) => {
         buildMode: null,
         panel: null,
         lang: state.settings.lang,
+        assetsReady: false,
+        sandbox: false,
       });
       void get().saveNow();
+      void get().prepareAssets();
       pushToastInternal({ key: 'settings.imported', tone: 'good' });
       return true;
     },

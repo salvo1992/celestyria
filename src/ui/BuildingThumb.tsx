@@ -11,12 +11,14 @@ import { assetRevision, getAssetImage, resolveAsset, subscribeAssets } from '../
 export function BuildingThumb({
   type,
   level,
+  variant,
   height = 108,
   className,
   eager = false,
 }: {
   type: BuildingTypeId;
   level: number;
+  variant?: number;
   height?: number;
   className?: string;
   eager?: boolean;
@@ -27,7 +29,7 @@ export function BuildingThumb({
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    const external = resolveAsset({ category: 'building', id: type, level });
+    const external = resolveAsset({ category: 'building', id: type, level, variant });
     const image = getAssetImage(external?.textureKey);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.style.height = `${height}px`;
@@ -64,7 +66,7 @@ export function BuildingThumb({
     ctx.imageSmoothingEnabled = true;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(art.canvas, cropX, cropY, cropW, cropH, 0, 0, canvas.width, canvas.height);
-  }, [type, level, height]);
+  }, [type, level, variant, height]);
 
   return (
     <canvas

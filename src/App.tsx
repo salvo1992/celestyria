@@ -5,15 +5,18 @@ import { GameScreen } from './ui/GameScreen';
 import { SettingsModal, EventModal, ConfirmModal, OfflineModal } from './ui/Modals';
 import { NoticeLog, Toasts } from './ui/Toasts';
 import { AssetStudio } from './ui/AssetStudio';
+import { LoadingScreen } from './ui/LoadingScreen';
 import { CatalogPage } from './dev/CatalogPage';
 import { ArtKitPage } from './dev/ArtKitPage';
 import { FitPage } from './dev/FitPage';
+import { DemoCityPage } from './dev/DemoCityPage';
 
 export default function App() {
   const screen = useGameStore((s) => s.screen);
   const init = useGameStore((s) => s.init);
   const settings = useGameStore((s) => s.game?.settings);
   const lang = useGameStore((s) => s.lang);
+  const assetsReady = useGameStore((s) => s.assetsReady);
 
   useEffect(() => {
     void init();
@@ -35,20 +38,29 @@ export default function App() {
     if (dev === 'catalog') return <CatalogPage />;
     if (dev === 'artkit') return <ArtKitPage />;
     if (dev === 'fit') return <FitPage />;
+    if (dev === 'city') return <DemoCityPage />;
   }
+
+  // The city mounts only when the essential art is in memory, so the player
+  // never sees procedural buildings replaced a second later.
+  const loading = screen === 'game' && !assetsReady;
 
   return (
     <div className="app">
-      {screen === 'menu' ? <MainMenu /> : <GameScreen />}
-      {screen === 'game' && import.meta.env.DEV && (
+      {screen === 'menu' ? <MainMenu /> : loading ? <LoadingScreen /> : <GameScreen />}
+      {screen === 'game' && !loading && import.meta.env.DEV && (
         <AssetStudio autoOpen={new URLSearchParams(window.location.search).get('dev') === 'studio'} />
       )}
-      <SettingsModal />
-      <EventModal />
-      <ConfirmModal />
-      <OfflineModal />
-      <Toasts />
-      <NoticeLog />
+      {!loading && (
+        <>
+          <SettingsModal />
+          <EventModal />
+          <ConfirmModal />
+          <OfflineModal />
+          <Toasts />
+          <NoticeLog />
+        </>
+      )}
     </div>
   );
 }

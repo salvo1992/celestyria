@@ -7,6 +7,8 @@ import { BUILDINGS } from './game/config/buildings';
 import { checkPlacement } from './game/world/grid';
 import { BALANCE } from './game/config/balance';
 import { ART_SCALE, paintBuilding } from './game/rendering/art';
+import { textureMemoryReport, trackedTextures, withinBudget } from './game/rendering/assetMemory';
+import { cachedPack } from './game/rendering/preload';
 import { TILE_H } from './game/world/grid';
 import type { BuildingTypeId } from './game/core/types';
 
@@ -76,6 +78,15 @@ if (import.meta.env.DEV) {
       focusTile(cx, cy, 1.7);
       return { x: target.x, y: target.y, cx, cy };
     },
+    /** Debug: the asset pack as the engine sees it. */
+    packPreview: () => cachedPack()?.images.slice(0, 3) ?? null,
+
+    /** Graphics memory: textures currently uploaded to the GPU. */
+    assetReport: () => {
+      const report = textureMemoryReport();
+      return { ...report, withinBudget: withinBudget(report), entries: trackedTextures() };
+    },
+
     /** Art kit: export a building render as a PNG data URL. */
     exportArt: (type: BuildingTypeId, level = 1) => paintBuilding(type, level).canvas.toDataURL('image/png'),
     /**

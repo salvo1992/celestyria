@@ -176,15 +176,21 @@ final art. What is measured and what is still imperfect:
   which is the 2×2 plot at density 2. The plinth centre is within ±3 world
   pixels of the plot centre, and the corner row is within ±4 world pixels of the
   expected row. Better than the palace pack, still not pixel-exact.
-- **The rural variant is not usable in game.** `house_l1_v2.png` ships as a file
-  only. The runtime format has no variant selector, so no binding was invented.
+- **Two variants exist for house level 1 only.** `house_l1_v2.png` is bound as
+  variant 2 and can be chosen in game. Levels 2–5 and the palace have one art
+  each, so the cosmetic button stays hidden there until a pack delivers more.
 - **No night, seasonal or separate shadow art.** The engine tint, window glow and
   painted contact shading are the only lighting.
-- **Houses touch when placed side by side.** Their plinths meet exactly at the
-  plot edge, which is correct but leaves no visual gap. A road or a free tile
-  between them reads better.
+- **The gap between houses is 8% of the plot span, not 3–5%.** At 4% the roof
+  eaves of the delivered art still touched, so the shrink was raised to 0.92
+  after the close-up screenshots. The gap is about 15 world pixels. The
+  footprint, the collisions and the economy are unchanged.
 - **File weight.** 1.9 MB for six PNGs. Fine for the pilot; a production pack
   should use lossless WebP or an atlas.
-- **First seconds after a new game.** The pack loads over HTTP, so a brand new
-  city can show the procedural fallback for a moment. A reload or a level change
-  applies the external art.
+- **The loading screen waits for the art of the saved city only.** A building
+  upgraded to a level that was not in the save loads its texture on demand and
+  shows the procedural painter for a moment. This is deliberate: preloading
+  every level of every pack would break the memory budget.
+- **Roads are still procedural.** They are drawn as a dirt path because PACK 05
+  has not been delivered. The `road` bindings are ready and replace the path as
+  soon as the art arrives.

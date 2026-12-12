@@ -19,10 +19,12 @@ interface PackBinding {
   category: string;
   id: string;
   level?: number;
+  variant?: number;
   textureKey: string;
   sourceDensity?: number;
   origin?: { x: number; y: number };
   offset?: { x: number; y: number };
+  visualScale?: number;
 }
 
 interface Pack {
@@ -58,11 +60,12 @@ export function FitPage() {
     const images = new Map(pack.images.map((image) => [image.key, image.url]));
     return pack.bindings
       .filter((binding) => binding.category === 'building' && binding.id === typeId)
-      .sort((a, b) => (a.level ?? 0) - (b.level ?? 0))
+      .sort((a, b) => (a.level ?? 0) - (b.level ?? 0) || (a.variant ?? 1) - (b.variant ?? 1))
       .map((binding) => ({
         binding,
         url: images.get(binding.textureKey) ? `assets/${images.get(binding.textureKey)}` : '',
-        scale: 1 / (binding.sourceDensity ?? 2),
+        // Same maths as the city scene: density, then the cosmetic shrink.
+        scale: (1 / (binding.sourceDensity ?? 2)) * (binding.visualScale ?? 1),
       }));
   }, [pack, typeId]);
 
@@ -195,7 +198,8 @@ export function FitPage() {
                     fontSize: 13,
                   }}
                 >
-                  {typeId} L{binding.level} · density {binding.sourceDensity ?? 2} · offset {offset.x}/{offset.y}
+                  {typeId} L{binding.level ?? 1} v{binding.variant ?? 1} · density {binding.sourceDensity ?? 2} · offset{' '}
+                  {offset.x}/{offset.y} · scale {binding.visualScale ?? 1}
                 </span>
               </div>
               <figcaption className="studio-note">

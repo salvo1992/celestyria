@@ -182,6 +182,51 @@ public/assets/buildings/house_l1_v2.png   (variant, not bound)
 Binding: `id: "house"`, `level: 1…5`, `sourceDensity: 2`, `origin: 0.5 / 1`,
 `offset: 0 / 4`. Footprint 2×2, so the plot diamond is 384×192 source pixels.
 
-The optional variant `house_l1_v2.png` stays unbound. Do not add a competing
-binding for the same level: the runtime format has no variant selector, and a
-second binding would silently replace the first.
+`house_l1_v2.png` is bound as **variant 2** of level 1 (see below).
+
+## Variants (Phase 1.3.3)
+
+A level can have several art files. Add `"variant": 2` (or 3, 4 …) to the
+binding. Variant 1 is the main art and does not need the field.
+
+```json
+{ "category": "building", "id": "house", "level": 1, "variant": 2,
+  "textureKey": "house_l1_v2", "sourceDensity": 2,
+  "origin": { "x": 0.5, "y": 1 }, "offset": { "x": 2.5, "y": 4 },
+  "visualScale": 0.92 }
+```
+
+Rules the engine applies:
+
+- The look is chosen from the stable building id (`pickVariant`), so it never
+  changes between sessions. A stored `variant` on the building wins.
+- A missing variant falls back to the main art of the same level. A level with
+  one file always shows that file.
+- The chosen look is saved with the building. Old saves have no field and get
+  the deterministic look; nothing is migrated.
+- The cosmetic button in the building panel cycles the variants. It writes one
+  optional field and touches no other value: level, production, capacity and
+  statistics stay identical.
+- Variants are per level, so the visual evolution of a building is preserved.
+
+## Anchors and visual scale
+
+- `offset` is measured per level with `node scripts/measure-sprite.mjs <file>`.
+  The tool prints the bottom tip and the suggested offset: the base of the
+  sprite lands on the front corner of the footprint.
+- `visualScale` shrinks the sprite around its pivot without touching the
+  footprint, the collisions or the economy. Houses use 0.92 so neighbouring
+  buildings keep a visible gap; the palace uses 1.
+- Never fix a geometry error by editing the engine. Change the binding.
+
+## Loading and memory
+
+- `src/game/rendering/preload.ts` fetches the pack and only the textures of the
+  buildings that exist in the saved city. The city mounts after that, so the
+  procedural stand-in is not shown for the first seconds of a game.
+- A texture that is missing later (a new level, a new variant) is loaded on
+  demand and the procedural painter covers the gap meanwhile.
+- `__JADE__.assetReport()` in a development build returns the texture count,
+  the megabytes, duplicate files and the largest textures. The budget is 64 MB
+  for Phase 1.
+- The import script and its rules are described in `docs/ASSET_PIPELINE.md`.

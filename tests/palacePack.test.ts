@@ -14,10 +14,12 @@ interface PackBinding {
   category: string;
   id: string;
   level?: number;
+  variant?: number;
   textureKey: string;
   sourceDensity?: number;
   origin?: { x: number; y: number };
   offset?: { x: number; y: number };
+  visualScale?: number;
 }
 
 const pack = rawPack as { version: number; images: { key: string; url: string }[]; bindings: PackBinding[] };
@@ -82,21 +84,57 @@ describe('palace pilot pack', () => {
 });
 
 describe('house pack L1-L5', () => {
+  it('anchors every level on its own measured base', () => {
+    const expectedX: Record<number, number> = { 1: 2.5, 2: 3, 3: 5, 4: -4.5, 5: -3.5 };
+    for (const level of [1, 2, 3, 4, 5]) {
+      const binding = pack.bindings.find((entry) => entry.id === 'house' && entry.level === level && !entry.variant);
+      expect(binding?.offset?.x).toBe(expectedX[level]);
+      expect(binding?.offset?.y).toBe(4);
+    }
+  });
+
+  it('binds the rural variant as variant 2 of house level 1', () => {
+    const rural = pack.bindings.find((binding) => binding.id === 'house' && binding.variant === 2);
+    expect(rural).toBeDefined();
+    expect(rural?.level).toBe(1);
+    expect(pack.images.find((image) => image.key === rural?.textureKey)?.url).toBe('buildings/house_l1_v2.png');
+  });
+
+  it('leaves a natural gap between neighbouring houses without moving the plot', () => {
+    for (const binding of pack.bindings.filter((entry) => entry.id === 'house')) {
+      expect(binding.visualScale).toBe(0.92);
+    }
+    // Two 2x2 plots side by side: each sprite gives up 8% of its 192 px plot
+    // span, so the gap between two houses is 192 x 0.08 = 15.4 world px, about
+    // 7% of the 208 px sprite. A 4% shrink was invisible under the roof eaves,
+    // so the value was raised after the close-up screenshots.
+    const span = 2 * 96;
+    const gap = span * (1 - 0.92);
+    expect(gap).toBeGreaterThanOrEqual(span * 0.05);
+    expect(gap).toBeLessThan(span * 0.1);
+    expect(gap / (416 / 2)).toBeGreaterThan(0.05);
+    expect(gap / (416 / 2)).toBeLessThan(0.1);
+  });
+
   it('binds house levels 1 to 5 with the engine pivot and density', () => {
-    const houses = pack.bindings.filter((binding) => binding.category === 'building' && binding.id === 'house');
+    const houses = pack.bindings.filter(
+      (binding) => binding.category === 'building' && binding.id === 'house' && !binding.variant,
+    );
     expect(houses.map((binding) => binding.level).sort((a, b) => (a ?? 0) - (b ?? 0))).toEqual([1, 2, 3, 4, 5]);
     for (const binding of houses) {
+      if (binding.variant) continue;
       expect(binding.sourceDensity).toBe(2);
       expect(binding.origin).toEqual({ x: 0.5, y: 1 });
-      expect(binding.offset).toEqual({ x: 0, y: 4 });
       const image = pack.images.find((entry) => entry.key === binding.textureKey);
       expect(image?.url).toBe(`buildings/house_l${binding.level}_v1.png`);
     }
   });
 
-  it('leaves the optional rural variant unbound', () => {
-    expect(pack.images.some((image) => image.url.includes('house_l1_v2'))).toBe(false);
-    expect(pack.bindings.some((binding) => binding.textureKey.includes('v2'))).toBe(false);
+  it('keeps the main art as variant 1 for every level', () => {
+    for (const level of [1, 2, 3, 4, 5]) {
+      const main = pack.bindings.find((binding) => binding.id === 'house' && binding.level === level && !binding.variant);
+      expect(main, `house level ${level}`).toBeDefined();
+    }
   });
 
   it('resolves house levels to their own texture at half size', () => {

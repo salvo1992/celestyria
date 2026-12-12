@@ -26,6 +26,10 @@
       "url": "buildings/house_l1_v1.png"
     },
     {
+      "key": "house_l1_v2",
+      "url": "buildings/house_l1_v2.png"
+    },
+    {
       "key": "house_l2",
       "url": "buildings/house_l2_v1.png"
     },
@@ -54,9 +58,10 @@
         "y": 1
       },
       "offset": {
-        "x": 0,
+        "x": -5,
         "y": 4
-      }
+      },
+      "label": "palace L1"
     },
     {
       "category": "building",
@@ -69,9 +74,10 @@
         "y": 1
       },
       "offset": {
-        "x": 0,
-        "y": 4
-      }
+        "x": -9,
+        "y": 4.5
+      },
+      "label": "palace L2"
     },
     {
       "category": "building",
@@ -84,9 +90,10 @@
         "y": 1
       },
       "offset": {
-        "x": 0,
+        "x": -9.5,
         "y": 4
-      }
+      },
+      "label": "palace L3"
     },
     {
       "category": "building",
@@ -99,9 +106,10 @@
         "y": 1
       },
       "offset": {
-        "x": 0,
+        "x": -7,
         "y": 4
-      }
+      },
+      "label": "palace L4"
     },
     {
       "category": "building",
@@ -114,9 +122,10 @@
         "y": 1
       },
       "offset": {
-        "x": 0,
-        "y": 4
-      }
+        "x": 10.5,
+        "y": 4.5
+      },
+      "label": "palace L5"
     },
     {
       "category": "building",
@@ -129,9 +138,29 @@
         "y": 1
       },
       "offset": {
-        "x": 0,
+        "x": 2.5,
         "y": 4
-      }
+      },
+      "visualScale": 0.92,
+      "label": "house L1"
+    },
+    {
+      "category": "building",
+      "id": "house",
+      "level": 1,
+      "variant": 2,
+      "textureKey": "house_l1_v2",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 2.5,
+        "y": 4
+      },
+      "visualScale": 0.92,
+      "label": "house L1 art 2"
     },
     {
       "category": "building",
@@ -144,9 +173,11 @@
         "y": 1
       },
       "offset": {
-        "x": 0,
+        "x": 3,
         "y": 4
-      }
+      },
+      "visualScale": 0.92,
+      "label": "house L2"
     },
     {
       "category": "building",
@@ -159,9 +190,11 @@
         "y": 1
       },
       "offset": {
-        "x": 0,
+        "x": 5,
         "y": 4
-      }
+      },
+      "visualScale": 0.92,
+      "label": "house L3"
     },
     {
       "category": "building",
@@ -174,9 +207,11 @@
         "y": 1
       },
       "offset": {
-        "x": 0,
+        "x": -4.5,
         "y": 4
-      }
+      },
+      "visualScale": 0.92,
+      "label": "house L4"
     },
     {
       "category": "building",
@@ -189,9 +224,11 @@
         "y": 1
       },
       "offset": {
-        "x": 0,
+        "x": -3.5,
         "y": 4
-      }
+      },
+      "visualScale": 0.92,
+      "label": "house L5"
     }
   ]
 }

@@ -123,7 +123,7 @@ entries are untouched.
 | `public/assets/buildings/house_l3_v1.png` | House level 3 | Same | Same |
 | `public/assets/buildings/house_l4_v1.png` | House level 4 | Same | Same |
 | `public/assets/buildings/house_l5_v1.png` | House level 5 | Same | Same |
-| `public/assets/buildings/house_l1_v2.png` | Rural variant of level 1, not bound | Same | Same |
+| `public/assets/buildings/house_l1_v2.png` | Second art of house level 1, bound as variant 2 | Same | Same |
 
 Producer note, kept in substance:
 
@@ -135,8 +135,8 @@ Producer note, kept in substance:
 Project position:
 
 - Pilot art, not final approved art. The screenshots show the real result.
-- The rural variant is stored but not bound: the runtime format has no
-  documented variant selector, and the project does not invent one.
+- The second house art is bound as variant 2 of level 1. The engine selects it
+  from the stable building id, or from the player's free cosmetic choice.
 - No night, seasonal or separate shadow art ships with this pack.
 - Before commercial release, confirm the commercial terms of the generating
   model in writing and keep the confirmation with the delivery.

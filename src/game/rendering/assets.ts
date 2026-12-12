@@ -52,6 +52,12 @@ export interface AssetBinding extends AssetRequest {
   origin?: { x: number; y: number };
   /** World-pixel offset from the anchor, applied after the pivot. */
   offset?: { x: number; y: number };
+  /**
+   * Uniform shrink for the sprite, 1 = full size. Used to leave a natural gap
+   * between neighbours without touching the footprint, the collisions or the
+   * economy. The pivot stays on the ground, so the base does not move.
+   */
+  visualScale?: number;
   /** Separate cast-shadow sprite, drawn under the main sprite. */
   shadowTextureKey?: string;
   shadowOffset?: { x: number; y: number };
@@ -68,6 +74,8 @@ export interface ResolvedAsset extends AssetBinding {
   scale: number;
   origin: { x: number; y: number };
   offset: { x: number; y: number };
+  /** Sprite shrink applied on top of the density scale. 1 = full size. */
+  visualScale: number;
 }
 
 const bindings = new Map<string, AssetBinding>();
@@ -81,16 +89,19 @@ export function assetSlot(
   level?: number,
   season?: Season,
   time?: AssetTime,
+  variant?: number,
 ): string {
   const parts = [category, id];
   if (level !== undefined && level > 0) parts.push(`l${level}`);
   if (season) parts.push(season);
   if (time) parts.push(time);
+  // Variant sits last, so a pack without variants keeps the old keys.
+  if (variant !== undefined && variant > 1) parts.push(`v${variant}`);
   return parts.join(':');
 }
 
 export function assetKeyFor(binding: AssetBinding): string {
-  return assetSlot(binding.category, binding.id, binding.level, binding.season, binding.time);
+  return assetSlot(binding.category, binding.id, binding.level, binding.season, binding.time, binding.variant);
 }
 
 /**
@@ -98,7 +109,7 @@ export function assetKeyFor(binding: AssetBinding): string {
  * The first binding wins. This keeps night or seasonal art optional.
  */
 export function assetCandidates(request: AssetRequest): string[] {
-  const { category, id, level, season, time } = request;
+  const { category, id, level, season, time, variant } = request;
   const validLevel = level !== undefined && level > 0 ? level : undefined;
   const keys: string[] = [];
   const push = (l?: number, s?: Season, t?: AssetTime) => {
@@ -116,7 +127,34 @@ export function assetCandidates(request: AssetRequest): string[] {
   push(undefined, undefined, time);
   push(undefined, season, undefined);
   push(undefined, undefined, undefined);
-  return keys;
+  if (variant === undefined || variant <= 1) return keys;
+  // Ask for the variant first, then fall back to the main art. A pack that
+  // ships only some variants therefore never leaves a building untextured.
+  const withVariant: string[] = [];
+  for (const key of keys) {
+    withVariant.push(`${key}:v${variant}`);
+    withVariant.push(key);
+  }
+  return withVariant;
+}
+
+/**
+ * Variants that really exist for one category, id and level.
+ * Variant 1 means "main art" and is always reported, even when the pack has
+ * a single file, so the cosmetic button can stay disabled.
+ */
+export function availableVariants(request: AssetRequest): number[] {
+  const level = request.level !== undefined && request.level > 0 ? request.level : undefined;
+  const found = new Set<number>([1]);
+  for (const binding of bindings.values()) {
+    if (binding.category !== request.category || binding.id !== request.id) continue;
+    if (level !== undefined && binding.level !== undefined && binding.level !== level) continue;
+    if (level === undefined && binding.level !== undefined) continue;
+    if (request.season && binding.season && binding.season !== request.season) continue;
+    if (request.time && binding.time && binding.time !== request.time) continue;
+    found.add(Math.max(1, binding.variant ?? 1));
+  }
+  return [...found].sort((a, b) => a - b);
 }
 
 export function resolveAsset(request: AssetRequest): ResolvedAsset | null {
@@ -129,6 +167,7 @@ export function resolveAsset(request: AssetRequest): ResolvedAsset | null {
       scale: 1 / Math.max(0.25, binding.sourceDensity ?? SOURCE_DENSITY),
       origin,
       offset: binding.offset ?? { x: 0, y: 0 },
+      visualScale: binding.visualScale && binding.visualScale > 0 ? binding.visualScale : 1,
     };
   }
   return null;
@@ -274,6 +313,99 @@ export const CHARACTER_ASSET_CATALOG: CatalogEntry[] = [
   status: 'procedural-fallback',
   filePattern: `characters/${role}_walk_{frame}.png`,
 }));
+
+/* ------------------------------------------------------------------ */
+/* Slots reserved for the incoming art packs                           */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The engine only needs a binding to accept art; no pack is generated here.
+ * This table lists the slot names and file patterns that the upcoming packs
+ * must use, so a producer can deliver files without touching the code.
+ */
+export interface PackSlot {
+  category: AssetCategory;
+  id: string;
+  label: string;
+  filePattern: string;
+  levels?: number;
+  variants?: number;
+  frames?: number;
+  notes?: string;
+}
+
+export interface PackPlan {
+  pack: string;
+  title: string;
+  slots: PackSlot[];
+}
+
+export const FUTURE_PACKS: PackPlan[] = [
+  {
+    pack: 'PACK 03',
+    title: 'Production buildings',
+    slots: [
+      { category: 'building', id: 'paddy', label: 'Rice paddies', filePattern: 'buildings/paddy_l{level}_v{variant}.png', levels: 5 },
+      { category: 'building', id: 'lumber', label: 'Lumber camps', filePattern: 'buildings/lumber_l{level}_v{variant}.png', levels: 5 },
+      { category: 'building', id: 'quarry', label: 'Quarries', filePattern: 'buildings/quarry_l{level}_v{variant}.png', levels: 5 },
+      { category: 'building', id: 'warehouse', label: 'Warehouses', filePattern: 'buildings/warehouse_l{level}_v{variant}.png', levels: 5 },
+    ],
+  },
+  {
+    pack: 'PACK 04',
+    title: 'Civic buildings',
+    slots: [
+      { category: 'building', id: 'market', label: 'Markets', filePattern: 'buildings/market_l{level}_v{variant}.png', levels: 5 },
+      { category: 'building', id: 'temple', label: 'Temples', filePattern: 'buildings/temple_l{level}_v{variant}.png', levels: 5 },
+    ],
+  },
+  {
+    pack: 'PACK 05',
+    title: 'Landscape',
+    slots: [
+      { category: 'vegetation', id: 'tree_sakura', label: 'Cherry trees', filePattern: 'vegetation/sakura_{variant}.png', variants: 5 },
+      { category: 'vegetation', id: 'tree_pine', label: 'Pines', filePattern: 'vegetation/pine_{variant}.png', variants: 4 },
+      { category: 'vegetation', id: 'tree_bamboo', label: 'Bamboo', filePattern: 'vegetation/bamboo_{variant}.png', variants: 4 },
+      { category: 'vegetation', id: 'bush', label: 'Bushes', filePattern: 'vegetation/bush_{variant}.png', variants: 5 },
+      { category: 'terrain', id: 'grass', label: 'Grass tile', filePattern: 'terrain/grass_{season}.png', notes: 'One file per season' },
+      { category: 'water', id: 'surface', label: 'Water surface', filePattern: 'water/surface_{season}.png' },
+      { category: 'road', id: 'straight', label: 'Road pieces', filePattern: 'roads/road_{variant}.png', variants: 4 },
+      { category: 'bridge', id: 'wood', label: 'Bridges', filePattern: 'bridges/bridge_{variant}.png', variants: 2 },
+      { category: 'decoration', id: 'lantern', label: 'Lanterns', filePattern: 'decoration/lantern_{variant}.png', variants: 3 },
+      { category: 'decoration', id: 'stone', label: 'Garden stones', filePattern: 'decoration/stone_{variant}.png', variants: 5 },
+    ],
+  },
+  {
+    pack: 'PACK 06',
+    title: 'Citizens',
+    slots: [
+      { category: 'character', id: 'worker', label: 'Workers', filePattern: 'characters/worker_v{variant}_{frame}.png', variants: 3, frames: 6 },
+      { category: 'character', id: 'merchant', label: 'Merchants', filePattern: 'characters/merchant_v{variant}_{frame}.png', variants: 3, frames: 6 },
+      { category: 'character', id: 'guard', label: 'Guards', filePattern: 'characters/guard_v{variant}_{frame}.png', variants: 3, frames: 6 },
+    ],
+  },
+  {
+    pack: 'PACK 07',
+    title: 'Advanced buildings L6-L10',
+    slots: [
+      { category: 'building', id: 'palace', label: 'Palace L6-L10', filePattern: 'buildings/palace_l{level}_v{variant}.png', levels: 10 },
+      { category: 'building', id: 'house', label: 'House L6-L10', filePattern: 'buildings/house_l{level}_v{variant}.png', levels: 10 },
+    ],
+  },
+  {
+    pack: 'PACK 08',
+    title: 'Japanese civilisation',
+    slots: [
+      { category: 'building', id: 'castle', label: 'Castles', filePattern: 'buildings/castle_l{level}_v{variant}.png', levels: 10 },
+      { category: 'building', id: 'zen_garden', label: 'Zen gardens', filePattern: 'buildings/zen_garden_l{level}_v{variant}.png', levels: 5 },
+    ],
+  },
+];
+
+/** Flat list of every slot the engine can accept today. */
+export function futurePackSlots(): PackSlot[] {
+  return FUTURE_PACKS.flatMap((entry) => entry.slots);
+}
 
 export function buildingAssetRequest(type: BuildingTypeId, level: number, season?: Season, time?: AssetTime): AssetRequest {
   return { category: 'building', id: type, level, season, time };

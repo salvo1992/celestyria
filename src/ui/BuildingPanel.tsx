@@ -13,6 +13,8 @@ import {
   upgradeSeconds,
 } from '../game/world/grid';
 import { levelHousing, levelProdMult, levelStorageMult } from '../game/simulation/economy';
+import { availableVariants } from '../game/rendering/assets';
+import { pickVariant } from '../game/rendering/variants';
 import { formatDuration, formatNumber } from '../game/i18n';
 import type { Cost, GaugeId, ResourceId } from '../game/core/types';
 
@@ -26,6 +28,7 @@ export function BuildingPanel() {
   const upgrade = useGameStore((s) => s.upgrade);
   const requestDemolish = useGameStore((s) => s.requestDemolish);
   const setPanel = useGameStore((s) => s.setPanel);
+  const cycleVariant = useGameStore((s) => s.cycleVariant);
 
   if (!selectedId || !game || !report) return null;
   const building = game.buildings.find((b) => b.id === selectedId);
@@ -49,6 +52,8 @@ export function BuildingPanel() {
   const storage = def.storage
     ? (Object.keys(def.storage) as ResourceId[]).filter((r) => (def.storage?.[r] ?? 0) > 0)
     : [];
+  const variants = availableVariants({ category: 'building', id: building.type, level });
+  const shownVariant = building.variant ?? pickVariant(building.id, variants.length);
 
   return (
     <aside className="building-panel panel" aria-label={t(def.nameKey)}>
@@ -66,7 +71,7 @@ export function BuildingPanel() {
       </header>
 
       <div className="bp-hero">
-        <BuildingThumb type={building.type} level={level} height={124} />
+        <BuildingThumb type={building.type} level={level} variant={shownVariant} height={124} />
         <span className={`bp-status ${building.status}`}>
           {building.status === 'ready'
             ? t('building.statusReady')
@@ -192,6 +197,22 @@ export function BuildingPanel() {
               <Icon name="arrowRight" size={12} />
             </button>
           </p>
+        )}
+
+        {variants.length > 1 && (
+          <div className="look-block">
+            <div className="row between">
+              <span className="stat-name">
+                <Icon name="spark" size={15} />
+                {t('building.look')}
+              </span>
+              <span className="muted small">{t('building.variant', { variant: shownVariant, total: variants.length })}</span>
+            </div>
+            <button className="btn ghost small full" onClick={() => cycleVariant(building.id)}>
+              {t('building.changeLook')}
+            </button>
+            <p className="hint small">{t('building.lookHint')}</p>
+          </div>
         )}
 
         <div className="upgrade-block">
