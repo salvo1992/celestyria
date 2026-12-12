@@ -57,15 +57,16 @@ describe('nature pack files', () => {
     expect(count('rocks')).toBe(2);
     expect(count('terrain')).toBe(10);
     expect(count('roads')).toBe(6);
-    expect(count('water')).toBe(7);
+    // Six frames plus the sheet from 05A, then the eight 05B shore decals.
+    expect(count('water')).toBe(15);
     expect(count('extras')).toBe(4);
-    expect(count('vegetation') + count('rocks') + count('terrain') + count('roads') + count('water') + count('extras')).toBe(39);
+    expect(count('vegetation') + count('rocks') + count('terrain') + count('roads') + count('water') + count('extras')).toBe(47);
   });
 
   it('does not touch the art of the earlier packs', () => {
-    // 41 building sprites from PACK 01-04: palace 5, houses 6, production 20,
-    // civic 10. The environment pack adds folders, never files here.
-    expect(readdirSync(path.join(ASSETS, 'buildings')).filter((file) => file.endsWith('.png')).length).toBe(41);
+    // 41 building sprites from PACK 01-04 plus the 05B lantern, cherry and pond.
+    // The environment pack adds folders, never files here.
+    expect(readdirSync(path.join(ASSETS, 'buildings')).filter((file) => file.endsWith('.png')).length).toBe(45);
     expect(binding('building', 'palace').textureKey).toBe('palace_l1');
     expect(binding('building', 'temple').textureKey).toBe('temple_l1');
   });

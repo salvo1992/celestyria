@@ -236,6 +236,11 @@ export function getAssetImage(key?: string): HTMLImageElement | null {
   return imageCache.get(key) ?? null;
 }
 
+/** Forget one thumbnail source when its texture is released. */
+export function uncacheAssetImage(key: string): void {
+  imageCache.delete(key);
+}
+
 /* ------------------------------------------------------------------ */
 /* Engine-derived specifications                                       */
 /* ------------------------------------------------------------------ */

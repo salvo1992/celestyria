@@ -170,6 +170,30 @@ final art. What is measured and what is still imperfect:
 - **The dev fit page is a measurement tool**, not a game screen. It loads the
   pack directly and is excluded from production builds.
 
+## PACK 05B status — decorations, bridges and shores
+
+- **The shore decals are not activated.** Eight experimental 2×2 overlays (four
+  sides, four convex corners) line up on a straight two-tile span, but a river
+  edge is a per-tile zig-zag: one-tile spans and concave corners are missing, and
+  two 2×2 blocks side by side leave a seam. They are on disk, unbound, and only
+  visible on `/?dev=shores`.
+- **The bridges have no gameplay.** Two 3×1 sprites in one orientation are kept
+  for Phase 2. Not in the pack, not buildable, no collision, never preloaded. The
+  art must be tested against both grid directions before use.
+- **The cherry is wider than its tile.** The crown is 146 world px on a 1×1 plot,
+  which the pack allows on purpose. Next to a 1-tile gap the crown covers the
+  neighbour; the footprint and its collision are still 1×1.
+- **The pond is flat and still.** No water animation and no separate shadow. It
+  is a walled garden, so it reads as a raised basin, not as a river tile.
+- **No painted contact shadow on the decorations.** The stone lantern and the
+  cherry come with their own dark base; the pond does not need one.
+- **Memory is bounded by release, not by a bigger budget.** The ledger stays
+  under 64 MB decoded RGBA because unused levels are released. A long session
+  that keeps every level on screen can still reach about 56 MB in the demo and
+  about 61.6 MB with the whole pack, which is the accepted ceiling.
+- **Largest textures are the palaces.** 832×960 RGBA each; five of them are
+  about 15 MB, more than a third of the budget.
+
 ## PACK 05A status — nature and environment
 
 - **The water tile has a rim.** The river is one tile per water tile, which is

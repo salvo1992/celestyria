@@ -3,13 +3,15 @@ import {
   cacheAssetImage,
   isAssetBinding,
   registerAssetBinding,
+  uncacheAssetImage,
   type AssetBinding,
 } from './assets';
-import { trackTexture } from './assetMemory';
+import { trackTexture, untrackTexture } from './assetMemory';
 import {
   cachedPack,
   cachedPackImage,
   fetchAssetPack,
+  forgetCachedImage,
   loadPackImage,
   type AssetPackData,
 } from './preload';
@@ -190,6 +192,23 @@ export async function loadAssetPack(scene: Phaser.Scene, url = 'assets/asset-pac
   } catch {
     return null;
   }
+}
+
+/**
+ * Free one external texture.
+ *
+ * Phaser copies the image to the GPU when the texture is first used, and the
+ * loader keeps the decoded image in two caches. All three are dropped here:
+ * removing only the texture would free the GPU copy and keep the bitmap.
+ * The caller must be sure no sprite still uses the key.
+ */
+export function releaseTexture(scene: Phaser.Scene, key: string, url?: string): boolean {
+  const existed = scene.textures.exists(key);
+  if (existed) scene.textures.remove(key);
+  untrackTexture(key);
+  uncacheAssetImage(key);
+  if (url) forgetCachedImage(url);
+  return existed;
 }
 
 /** One texture, loaded on demand after the city is already running. */

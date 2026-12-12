@@ -3,6 +3,71 @@
 All notable changes to Jade Dynasties are documented here.
 Format based on Keep a Changelog; project versions follow the development phase.
 
+## [0.1.9] — 2026-12-12 — PACK 05B: decorations, bridges and shores
+
+### Added
+
+- **Four decoration bindings, 14 new PNGs.** The pack holds 55 images and 55
+  bindings; 45 are building sprites. `lantern_l1_v1.png` (256×384), the red
+  `lantern_l1_v2.png` as cosmetic variant 2, `sakura_l1_v1.png` (336×384) and
+  `pond_l1_v1.png` (416×384), all density 2, pivot 0.5 / 1, level 1. Footprints
+  do not move: lantern 1×1, sakura 1×1, pond 2×2.
+- **Measured anchors.** Offsets −3/4 for the red lantern, 4/4 for the cherry and
+  −12.5/4 for the pond; the stone lantern keeps 0/4. The pond fills its 2×2
+  diamond, the cherry overhangs its tile by design.
+- **Red lantern as variant 2** of the same building id, so the existing variant
+  selector, the deterministic look and the stored choice all work. The demo city
+  shows both variants side by side.
+- **Lantern glow** is lifted to the lamp (`center.y − 34`) instead of the base.
+- **`/?dev=shores`**: a dev-only page that draws the eight experimental 2×2 shore
+  overlays over the same water edge, at engine density, with a decal and an edge
+  toggle. It never runs in a production build.
+- `tests/decorPack.test.ts` (13 tests): the four sprites, the footprints, the
+  measured anchors, the variant slot, the reserved bridge and shore art, and the
+  release plan of the memory ledger.
+
+### Changed — memory (high priority)
+
+- **No more blanket background preload.** `create()` used to fetch *every* image
+  of the pack after the first frame, bridges included. It now loads only the
+  essentials: the buildings of the save, their variants, and the environment.
+  Later levels arrive on demand, one file at a time.
+- **LRU release inside the 64 MB budget.** Every five seconds the scene releases
+  the textures that no building or scenery on screen needs, least recently used
+  first, until the ledger is back under 52 MB. The pinned set is the current
+  city, the preview and the environment. A released texture is removed from
+  Phaser, from the thumbnail cache and from the decoded image cache, so the
+  bitmap really goes away; it reloads if the player levels back up.
+- **Peak tracking.** The ledger now records the peak of the session, not only the
+  current total, and reports decoded RGBA (`width × height × 4`) next to the
+  +33 % GPU estimate. The 64 MB budget applies to decoded RGBA, the figure the
+  pack reports use.
+- **Reserved art is guarded.** `isReservedArt()` rejects `bridges/` and
+  `water_shore` in the preload, so a stray binding cannot pull Phase 2 art in.
+
+### Verified
+
+- Typecheck, **183 tests in 17 files** and the production build pass.
+- Demo city, desktop and mobile, day and night, 0.45 and 1.8 zoom: proportions,
+  depth, anchors, glow, grass, water, roads and both lantern variants.
+- Memory: 40 textures and 33.55 MB in the demo city; a session that visits L1–L5
+  of every type peaks at 55.96 MB; after half the city is gone, 5 textures are
+  released (4.63 MB) and a level raised again reloads its art.
+- Save and load: lantern, cherry and pond, including the red variant, come back
+  after a reload of the page.
+
+### Not achieved
+
+- **The eight shore decals are not activated.** On the dev page they line up on a
+  straight two-tile span and on the four convex corners, but they do not cover a
+  one-tile span or a concave corner, and two neighbouring 2×2 blocks leave a
+  seam on the tile grid. A real river edge is a per-tile zig-zag, so activating
+  them now would create gaps. They stay experimental and unbound.
+- **The bridges are reserved.** `bridge_stone_v1.png` and `bridge_wood_v1.png`
+  (3×1, one orientation) are on disk, not in the pack, not buildable, no
+  collision, and never preloaded. They are for Phase 2.
+- No pond animation, no painted shadow under the decorations, no FPS measurement.
+
 ## [0.1.8] — 2026-12-12 — PACK 05A: nature and environment materials
 
 ### Added

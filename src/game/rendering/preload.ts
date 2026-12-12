@@ -40,6 +40,17 @@ const PACK_URL = 'assets/asset-pack.json';
  */
 export const ENVIRONMENT_CATEGORIES = ['terrain', 'water', 'road', 'vegetation', 'rock'] as const;
 
+/**
+ * Art that belongs to a later phase. The files ship with the game, but they
+ * have no binding and must never be fetched before Phase 2: the bridges are
+ * waiting for their gameplay and the shore decals are still experimental.
+ */
+export const RESERVED_URL_PARTS = ['bridges/', 'water_shore'] as const;
+
+export function isReservedArt(url: string): boolean {
+  return RESERVED_URL_PARTS.some((part) => url.includes(part));
+}
+
 let packCache: AssetPackData | null = null;
 let packError: string | null = null;
 const imageCache = new Map<string, HTMLImageElement>();
@@ -56,6 +67,18 @@ export function cachedPackError(): string | null {
 
 export function cachedPackImage(url: string): HTMLImageElement | undefined {
   return imageCache.get(url);
+}
+
+/**
+ * Drop one decoded file. A texture that is released must drop its image too,
+ * or the decoded bitmap stays in memory and nothing is saved.
+ */
+export function forgetCachedImage(url: string): void {
+  imageCache.delete(url);
+}
+
+export function cachedImageCount(): number {
+  return imageCache.size;
 }
 
 /** True when the file failed and must not be requested again in a loop. */
@@ -130,6 +153,9 @@ export function essentialAssets(
     const image = images.get(binding.textureKey);
     if (!image) continue;
     if (out.has(binding.textureKey)) continue;
+    // Reserved art has no binding today; this guard keeps a future pack file
+    // with a placeholder binding from entering the first-frame preload.
+    if (isReservedArt(image.url)) continue;
     if ((ENVIRONMENT_CATEGORIES as readonly string[]).includes(binding.category)) {
       // The terrain, the water, the roads and the scenery are on screen from
       // the first frame, so their textures are essential. One file per slot:

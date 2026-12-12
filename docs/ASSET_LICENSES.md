@@ -132,6 +132,12 @@ entries are untouched.
 | `public/assets/roads/*.png` | 6 road materials, PACK 05A, dirt bound | Same | Same |
 | `public/assets/water/*.png` | 6 water frames and one sheet, PACK 05A, sheet bound | Same | Same |
 | `public/assets/extras/*.png` | 4 experimental shore decals, PACK 05A, not bound | Same | Same |
+| `public/assets/buildings/lantern_l1_v1.png` | Stone lantern, PACK 05B, bound | Image generated with ChatGPT for Jade Dynasties, cut and normalised | © The Viking of the Web; see the note below |
+| `public/assets/buildings/lantern_l1_v2.png` | Red lantern, PACK 05B, bound as variant 2 | Same | Same |
+| `public/assets/buildings/sakura_l1_v1.png` | Ornamental cherry, PACK 05B, bound | Same | Same |
+| `public/assets/buildings/pond_l1_v1.png` | Garden pond, PACK 05B, bound | Same | Same |
+| `public/assets/bridges/*.png` | 2 bridges, PACK 05B, reserved for Phase 2, not bound | Same | Same |
+| `public/assets/water/water_shore_v*.png` | 8 shore decals, PACK 05B, generated programmatically, not bound | Project code, not a generated image | Original |
 
 Producer note, kept in substance:
 
@@ -139,6 +145,14 @@ Producer note, kept in substance:
 > normalised. No asset taken from another game was used on purpose. No guarantee
 > of exclusivity or of absence of accidental resemblance. Check the applicable
 > terms and the commercial protection needs before publication.
+
+PACK 05B producer note, kept in substance:
+
+> Six sprites generated with OpenAI for Jade Dynasties, then separated and
+> adapted. Eight decals generated programmatically for the project. No asset from
+> another videogame was used in this delivery. Use of generated output stays
+> subject to the applicable terms; no guarantee of exclusivity or of absence of
+> accidental resemblance.
 
 Project position:
 

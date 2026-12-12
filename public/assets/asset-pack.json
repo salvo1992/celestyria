@@ -206,6 +206,22 @@
     {
       "key": "env_road_dirt_v1",
       "url": "roads/road_dirt_v1.png"
+    },
+    {
+      "key": "lantern_l1",
+      "url": "buildings/lantern_l1_v1.png"
+    },
+    {
+      "key": "lantern_l1_v2",
+      "url": "buildings/lantern_l1_v2.png"
+    },
+    {
+      "key": "sakura_l1",
+      "url": "buildings/sakura_l1_v1.png"
+    },
+    {
+      "key": "pond_l1",
+      "url": "buildings/pond_l1_v1.png"
     }
   ],
   "bindings": [
@@ -1027,6 +1043,71 @@
         "y": 0
       },
       "label": "Dirt road surface (masked fill)"
+    },
+    {
+      "category": "building",
+      "id": "lantern",
+      "level": 1,
+      "textureKey": "lantern_l1",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 4
+      },
+      "label": "Decoration: lantern L1"
+    },
+    {
+      "category": "building",
+      "id": "lantern",
+      "level": 1,
+      "variant": 2,
+      "textureKey": "lantern_l1_v2",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -3,
+        "y": 4
+      },
+      "label": "Decoration: red lantern L1"
+    },
+    {
+      "category": "building",
+      "id": "sakura",
+      "level": 1,
+      "textureKey": "sakura_l1",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 4,
+        "y": 4
+      },
+      "label": "Decoration: ornamental cherry L1"
+    },
+    {
+      "category": "building",
+      "id": "pond",
+      "level": 1,
+      "textureKey": "pond_l1",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -12.5,
+        "y": 4
+      },
+      "label": "Decoration: garden pond L1"
     }
   ]
 }

@@ -116,7 +116,7 @@ describe('civic pack L1-L5', () => {
     for (const id of ['paddy', 'lumber', 'quarry', 'warehouse']) {
       expect(pack.bindings.filter((binding) => binding.id === id), id).toHaveLength(5);
     }
-    expect(pack.bindings).toHaveLength(51);
+    expect(pack.bindings).toHaveLength(55);
   });
 
   it('reports the decoded texture weight of the whole pack', () => {
@@ -126,9 +126,9 @@ describe('civic pack L1-L5', () => {
       bytes += png.width * png.height * 4;
     }
     const megabytes = bytes / (1024 * 1024);
-    // All 41 textures decode to about 59.7 MB. The runtime loads only the
+    // All 55 textures decode to about 61.7 MB. The runtime loads only the
     // buildings of the saved city, so a real city stays far below this, but the
-    // full set must still fit the 64 MB budget.
+    // full set must still fit the 64 MB budget: no new pack may push it over.
     expect(megabytes).toBeLessThan(64);
     expect(megabytes).toBeGreaterThan(50);
   });

@@ -57,8 +57,9 @@ export const DEMO_LAYOUT: DemoItem[] = [
   { type: 'quarry', x: 16, y: 26, level: 3 },
   { type: 'quarry', x: 18, y: 26, level: 4 },
   { type: 'quarry', x: 20, y: 26, level: 5 },
-  // Decorations.
-  { type: 'lantern', x: 27, y: 22 },
+  // Decorations. Both lantern variants side by side, plus cherry and pond.
+  { type: 'lantern', x: 27, y: 22, variant: 1 },
+  { type: 'lantern', x: 27, y: 23, variant: 2 },
   { type: 'sakura', x: 27, y: 25 },
   { type: 'pond', x: 25, y: 22 },
 ];

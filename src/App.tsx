@@ -10,6 +10,7 @@ import { CatalogPage } from './dev/CatalogPage';
 import { ArtKitPage } from './dev/ArtKitPage';
 import { FitPage } from './dev/FitPage';
 import { DemoCityPage } from './dev/DemoCityPage';
+import { ShorePage } from './dev/ShorePage';
 
 export default function App() {
   const screen = useGameStore((s) => s.screen);
@@ -39,6 +40,7 @@ export default function App() {
     if (dev === 'artkit') return <ArtKitPage />;
     if (dev === 'fit') return <FitPage />;
     if (dev === 'city') return <DemoCityPage />;
+    if (dev === 'shores') return <ShorePage />;
   }
 
   // The city mounts only when the essential art is in memory, so the player

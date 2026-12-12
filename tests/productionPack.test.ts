@@ -120,8 +120,10 @@ describe('production pack L1-L5', () => {
     expect(pack.bindings.filter((binding) => binding.id === 'house')).toHaveLength(6);
     expect(pack.bindings.filter((binding) => binding.id === 'market')).toHaveLength(5);
     expect(pack.bindings.filter((binding) => binding.id === 'temple')).toHaveLength(5);
-    expect(pack.bindings).toHaveLength(51);
-    expect(pack.images).toHaveLength(51);
+    expect(pack.bindings).toHaveLength(55);
+    expect(pack.images).toHaveLength(55);
+    // PACK 05B: three decorations plus the red lantern variant.
+    expect(pack.bindings.filter((binding) => ['lantern', 'sakura', 'pond'].includes(binding.id))).toHaveLength(4);
     // The environment pack adds one slot per category, not a file per tile.
     expect(pack.bindings.filter((binding) => binding.category === 'terrain')).toHaveLength(1);
     expect(pack.bindings.filter((binding) => binding.category === 'water')).toHaveLength(1);

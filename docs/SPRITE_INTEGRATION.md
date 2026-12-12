@@ -268,6 +268,38 @@ Not bound on purpose: the second variants, grass_dry, mud, forest floor, rock
 ground, stone and wood roads and the four shore decals (1×1 studies, not the 2×2
 `water_shore` set).
 
+## Delivered pack: decorations, bridges and shores (PACK 05B)
+
+14 PNGs. Four bindings are active; the bridges and the eight shore decals stay
+out of the pack on purpose.
+
+| Slot | File | Use in the engine |
+| --- | --- | --- |
+| `building:lantern` L1 | `buildings/lantern_l1_v1.png` (256×384) | Stone lantern, 1×1 |
+| `building:lantern` L1 v2 | `buildings/lantern_l1_v2.png` (256×384) | Red lantern, cosmetic variant 2 |
+| `building:sakura` L1 | `buildings/sakura_l1_v1.png` (336×384) | Ornamental cherry, 1×1, crown overhangs |
+| `building:pond` L1 | `buildings/pond_l1_v1.png` (416×384) | Walled garden pond, 2×2 |
+
+Measured anchors (world px, origin 0.5 / 1, density 2): lantern 0/4, red
+lantern −3/4, cherry 4/4, pond −12.5/4. The pond tip is 25 source px right of
+the canvas centre, which is why its offset is the largest of the four.
+
+Rules the engine applies:
+
+- Decorations are normal buildings: same footprint, same depth rule, same save
+  entry. No new gameplay, no collision change.
+- The red lantern is a variant, not a second building id: the existing lookup,
+  the stable pick by building id and the stored choice all apply.
+- The lantern glow is lifted to the lamp (`−34` world px), so night light sits
+  on the lantern and not on the grass.
+- Art reserved for Phase 2 (`bridges/`, `water_shore`) is rejected by
+  `isReservedArt()` before any request, and has no binding.
+
+Shore decals: eight 384×192 overlays (four sides, four convex corners). On
+`/?dev=shores` they fit a straight two-tile span; they cannot cover a one-tile
+span or a concave corner, so the water edge keeps its procedural bank. They are
+verified in the page and not bound.
+
 ## Variants (Phase 1.3.3)
 
 A level can have several art files. Add `"variant": 2` (or 3, 4 …) to the
@@ -306,11 +338,22 @@ Rules the engine applies:
 ## Loading and memory
 
 - `src/game/rendering/preload.ts` fetches the pack and only the textures of the
-  buildings that exist in the saved city. The city mounts after that, so the
-  procedural stand-in is not shown for the first seconds of a game.
-- A texture that is missing later (a new level, a new variant) is loaded on
-  demand and the procedural painter covers the gap meanwhile.
-- `__JADE__.assetReport()` in a development build returns the texture count,
-  the megabytes, duplicate files and the largest textures. The budget is 64 MB
-  for Phase 1.
+  buildings that exist in the saved city, all variants of their level, and the
+  environment. The city mounts after that, so the procedural stand-in is not
+  shown for the first seconds of a game.
+- **No blanket background load.** Everything else (other levels, later
+  categories) stays on the network until a building really asks for it, one file
+  at a time. The bridges and the shore decals are never requested.
+- **Release under the budget.** Every five seconds the scene builds the pinned
+  set (the textures of the buildings on screen, the preview and the environment)
+  and releases the least recently used unpinned texture until the ledger is back
+  under `TEXTURE_RELEASE_TARGET_MB` (52 MB). The release removes the Phaser
+  texture, the thumbnail cache entry and the decoded image, so the bitmap leaves
+  memory. A later request loads the file again.
+- **The budget is 64 MB of decoded RGBA** (`width × height × 4`), the figure the
+  pack reports use. `estimateBytes` adds 33 % for the GPU copy and is reported
+  next to it as a conservative number.
+- `__JADE__.assetReport()` returns the texture count, the current and peak
+  megabytes, duplicate files and the largest textures. `__JADE__.textureTrim()`
+  runs the release step now and reports the result.
 - The import script and its rules are described in `docs/ASSET_PIPELINE.md`.

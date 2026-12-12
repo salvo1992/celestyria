@@ -1,5 +1,68 @@
 # Test Report — Phase 1 (10 December 2026)
 
+## PACK 05B — decorations, bridges and shores (12 December 2026)
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
+| Unit / simulation tests | `npm test` (Vitest 3.2) | **183 / 183 pass**, 17 files |
+| Production build | `npm run build` | Pass, 1,977 kB JS (491 kB gzip), 52 kB CSS |
+| Dev tools in the bundle | `grep -c "dev=shores\|ShorePage" dist/assets/*.js` | 0 matches |
+| Merge dry-run | `node scripts/merge-asset-pack.mjs .pack05b/incoming-05b.json --dry-run` | 4 images and 4 bindings added, 0 replaced, 0 errors |
+| Sprite measurement | `node scripts/measure-sprite.mjs public/assets/buildings/{lantern_l1_v1,lantern_l1_v2,sakura_l1_v1,pond_l1_v1}.png --compact` | tip offset 0, +6, −8, +25 source px; bottom gap 8 px on all four |
+
+New test file `tests/decorPack.test.ts` (13 tests):
+
+- 45 building PNGs on disk; the four decoration bindings at level 1, density 2,
+  pivot 0.5 / 1; the footprints 1×1, 1×1 and 2×2 unchanged;
+- the foot of every decoration on its measured anchor, the pond inside 2×2;
+- the red lantern resolves only through the variant slot, and a missing variant
+  falls back to the main art;
+- the two bridges and the eight shore decals are on disk with no binding;
+- `essentialAssets` never returns bridge or shore art, even with a placeholder
+  binding, and does load the decoration art of the save;
+- `planTextureRelease` frees the least recently used unpinned texture first,
+  never a pinned one, and does nothing under the target;
+- the ledger keeps the peak after a release.
+
+Browser checks on the signed preview host:
+
+| Area | Check | Result |
+| --- | --- | --- |
+| Decorations | Close-up day and night, 1.75 zoom | Lantern and red lantern on their tiles, pond fills 2×2, cherry overhangs its tile, glow on the lamp |
+| Anchors | Tile corners next to the pond and the temple | Bases on the ground, no floating and no sinking |
+| Depth | Citizens and the cherry in front of the pond | Correct painter order; the crown may cover the wall, as a tree does |
+| Variants | Both lanterns in one row | Stone lantern v1 and red lantern v2, stored choice survives a reload |
+| Day / night | Clock 0.3 and 0.6, desktop 1600×900 | Mean luminance 91 → 61: the night veil is applied and stays readable |
+| Mobile | 400×900 and 900×400 | City framed, HUD usable, decorations readable |
+| Shores | `/?dev=shores`, eight decals at zoom 1 | Straight 2-tile spans and convex corners line up; one-tile spans and concave corners do not exist |
+| Memory | `__JADE__.assetReport()` | 40 textures, 33.55 MB decoded, 0 duplicates, 55 images in the pack |
+| Long session | L1–L5 of every type, then half the city removed | Peak 55.96 MB; 5 textures released (4.63 MB); `paddy_l1` reloaded on demand, rendered from its texture |
+| Save / load | Lantern (red variant), cherry and pond, page reload | All three and the variant come back |
+
+Measured memory ledger:
+
+| Moment | Textures | Decoded MB | GPU estimate |
+| --- | --- | --- | --- |
+| Demo city, first frame | 40 | 33.55 | 44.62 |
+| After visiting L2 | 43 | 39.41 | 52.41 |
+| After visiting L3 | 46 | 45.74 | 60.83 |
+| After visiting L4 | 49 | 52.37 | 69.66 |
+| After visiting L5 | 51 | 55.96 | 74.43 |
+| Three buildings left, after release | 46 | 51.34 | — |
+
+The budget of 64 MB is decoded RGBA; the GPU column is the conservative
+`×1.33` figure and is not the budget. Nothing reserved for Phase 2 is loaded:
+`packImages` reports 55, the ledger never contains a bridge or a shore file.
+
+Not verified:
+
+- Frame rate with the new decorations: no profiler measurement.
+- Touch input on a real phone: the browser was desktop Chrome with a resized
+  viewport.
+- The bridges in the city: they have no gameplay yet and are intentionally not
+  rendered.
+
 ## PACK 05A — nature and environment (12 December 2026)
 
 | Check | Command | Result |

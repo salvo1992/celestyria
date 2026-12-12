@@ -248,3 +248,34 @@ Ten civic sprites, merged into the same pack (41 images, 41 bindings):
   and wood roads, and the four 1×1 shore decals.
 - Limits: the water tile has a rim, so at zoom 1.3+ the river shows a diamond
   grid; the road material is flat. See `docs/KNOWN_ISSUES.md`.
+
+## PACK 05B — decorations, bridges and shores
+
+14 PNGs. Four bindings are active and the pack is at 55 images / 55 bindings:
+
+- **Stone lantern** (1×1), **red lantern** as cosmetic variant 2 of the same
+  building, **ornamental cherry** (1×1, the crown overhangs) and **garden pond**
+  (2×2, walled and still). Footprints and collisions are unchanged.
+- Offsets measured per sprite: lantern 0/4, red lantern −3/4, cherry 4/4, pond
+  −12.5/4. The lantern glow is lifted to the lamp.
+- The demo city at `/?dev=city` shows both lantern variants, the cherry and the
+  pond next to the civic buildings.
+- **Bridges are reserved for Phase 2**: `public/assets/bridges/`, no binding, not
+  buildable, never preloaded.
+- **Shore decals stay experimental**: eight 2×2 overlays, no binding. Check them
+  on `/?dev=shores`. They fit straight spans and convex corners, not a per-tile
+  river edge, so the procedural bank stays.
+
+## Memory: selective loading and release
+
+- Only the art of the saved city, its variants and the environment load before
+  the first frame. Other levels load on demand, one file at a time; there is no
+  background fetch of the whole pack.
+- Every five seconds the scene releases the least recently used texture that no
+  building on screen needs, until the ledger is back under 52 MB. Released art
+  reloads if the player levels back up.
+- `__JADE__.assetReport()` shows current and peak decoded megabytes, the texture
+  count and duplicate files; `__JADE__.textureTrim()` runs the release now. The
+  budget is 64 MB of decoded RGBA.
+- Demo city: 40 textures and 33.55 MB. A session that visits every level peaks at
+  55.96 MB; removing half the city releases 4.63 MB.

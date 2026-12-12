@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import rawPack from '../public/assets/asset-pack.json';
+import { decodePng } from '../scripts/lib/png.mjs';
 import {
   essentialAssets,
   normalisePackUrls,
@@ -106,16 +109,19 @@ describe('texture memory ledger', () => {
   });
 
   it('stays inside the Phase 1 budget with the shipped pack', () => {
-    const sizes: Record<string, [number, number]> = { palace: [832, 960], house: [416, 448] };
+    // The real file sizes, not a guess: the whole pack is the worst case, a
+    // save that uses every level at once. The PACK 05B decorations must not
+    // push it over 64 MB.
     for (const image of pack.images) {
-      const [width, height] = image.key.startsWith('palace') ? sizes.palace : sizes.house;
-      trackTexture({ key: image.key, url: image.url, width, height });
+      const png = decodePng(readFileSync(path.join(process.cwd(), 'public/assets', image.url)));
+      trackTexture({ key: image.key, url: image.url, width: png.width, height: png.height });
     }
     const report = textureMemoryReport();
     expect(report.textures).toBe(pack.images.length);
     expect(report.duplicateUrls).toEqual([]);
     expect(withinBudget(report)).toBe(true);
-    expect(report.megabytes).toBeLessThan(64);
+    expect(report.decodedMegabytes).toBeLessThan(64);
+    expect(report.peakDecodedMegabytes).toBe(report.decodedMegabytes);
   });
 
   it('reports the same file uploaded under two keys', () => {

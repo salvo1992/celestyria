@@ -43,10 +43,16 @@ import {
   type AssetBinding,
   type AssetTime,
 } from './assets';
-import { applyPackFromCache, ensureBindingTexture } from './assetLoader';
+import { applyPackFromCache, ensureBindingTexture, releaseTexture } from './assetLoader';
 import { doorDepth, footprintFrontY } from './depth';
 import { normaliseVariant, pickVariant } from './variants';
-import { cachedPack, fetchAssetPack, preloadAssets } from './preload';
+import { ENVIRONMENT_CATEGORIES, cachedPack, fetchAssetPack } from './preload';
+import {
+  TEXTURE_RELEASE_TARGET_MB,
+  planTextureRelease,
+  textureMemoryReport,
+  trackedTextures,
+} from './assetMemory';
 
 const HW = TILE_W / 2;
 const HH = TILE_H / 2;
@@ -173,6 +179,10 @@ export class CityScene extends Phaser.Scene {
   private roadTiles: Phaser.GameObjects.Image[] = [];
   /** Depth floor for a citizen standing on a door tile, by tile key. */
   private doorDepths = new Map<string, number>();
+  /** Last simulation second each external texture was drawn, for the LRU. */
+  private textureLastUsed = new Map<string, number>();
+  private nextBudgetCheck = 0;
+  private lastRelease = { released: 0, freedMegabytes: 0 };
 
   constructor() {
     super('city');
@@ -225,29 +235,9 @@ export class CityScene extends Phaser.Scene {
         this.refreshExternalArt();
       });
     }
-    this.loadPendingTextures();
     this.scale.on('resize', this.handleResize, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.shutdownScene, this);
     if (state) this.syncState(state);
-  }
-
-  /**
-   * Load the files the preload did not need (other levels, variants, future
-   * categories) in the background. The city stays interactive and keeps the
-   * procedural fallback for anything that is still missing.
-   */
-  private loadPendingTextures(): void {
-    const pack = cachedPack();
-    if (!pack) return;
-    const assets = pack.images.map((image) => ({
-      textureKey: image.key,
-      url: image.url,
-      label: image.key,
-    }));
-    void preloadAssets(assets, { concurrency: 3, totalTimeoutMs: 20000 }).then((report) => {
-      if (report.loaded === 0) return;
-      this.lastSynced = null;
-    });
   }
 
   /**
@@ -261,6 +251,56 @@ export class CityScene extends Phaser.Scene {
       this.syncBuildings(state);
       this.updateAgentTextures();
     }
+  }
+
+  /**
+   * Keep the decoded art inside the memory budget for a long session.
+   *
+   * The preload only fetches what the save uses, and a level is added on
+   * demand. A player who levels every building still touches the whole pack,
+   * so old levels are released: the textures of the buildings and the scenery
+   * on screen are pinned, and the least recently used of the rest go first.
+   * Nothing reserved for Phase 2 is ever loaded, because nothing binds it.
+   */
+  private enforceTextureBudget(): void {
+    if (this.elapsed < this.nextBudgetCheck) return;
+    this.nextBudgetCheck = this.elapsed + 5;
+    this.releaseUnusedTextures();
+  }
+
+  private releaseUnusedTextures(): void {
+    const entries = trackedTextures();
+    if (!entries.length) return;
+    const pinned = new Set<string>();
+    for (const view of this.buildingViews.values()) pinned.add(view.image.texture.key);
+    if (this.previewImage?.visible) pinned.add(this.previewImage.texture.key);
+    const pack = cachedPack();
+    for (const binding of pack?.bindings ?? []) {
+      if ((ENVIRONMENT_CATEGORIES as readonly string[]).includes(binding.category)) {
+        pinned.add(binding.textureKey);
+      }
+    }
+    const plan = planTextureRelease(
+      entries.map((entry) => ({ ...entry, lastUsed: this.textureLastUsed.get(entry.key) ?? 0 })),
+      { pinned, budgetBytes: TEXTURE_RELEASE_TARGET_MB * 1024 * 1024 },
+    );
+    for (const key of plan.release) {
+      const entry = entries.find((item) => item.key === key);
+      releaseTexture(this, key, entry?.url);
+      this.textureLastUsed.delete(key);
+    }
+    if (plan.release.length) {
+      this.lastRelease = {
+        released: plan.release.length,
+        freedMegabytes: Math.round((plan.freedBytes / (1024 * 1024)) * 100) / 100,
+      };
+    }
+  }
+
+  /** Dev harness: run the release step now and report the result. */
+  trimTexturesNow(): { released: number; freedMegabytes: number; report: ReturnType<typeof textureMemoryReport> } {
+    this.releaseUnusedTextures();
+    return { ...this.lastRelease, report: textureMemoryReport() };
   }
 
   private initialZoom(): number {
@@ -1109,6 +1149,8 @@ export class CityScene extends Phaser.Scene {
       }
     }
     if (external && this.textures.exists(external.textureKey)) {
+      // Art on screen is pinned; art the player leaves behind can be released.
+      this.textureLastUsed.set(external.textureKey, this.elapsed);
       const scale = external.scale * external.visualScale;
       return {
         x: front.x + external.offset.x,
@@ -1301,9 +1343,12 @@ export class CityScene extends Phaser.Scene {
       let glow = this.glows.find((g) => g.buildingId === b.id);
       const def = BUILDINGS[b.type];
       const center = footprintCenter(b.x, b.y, def.size.w, def.size.h);
+      // The lantern lamp sits high on its post: a glow at the base would light
+      // the grass, not the lantern.
+      const lift = b.type === 'palace' ? 40 : b.type === 'lantern' ? 34 : 10;
       if (!glow) {
         const image = this.add
-          .image(center.x, center.y - (b.type === 'palace' ? 40 : 10), 'glow')
+          .image(center.x, center.y - lift, 'glow')
           .setScale(b.type === 'palace' ? 2.4 : 1)
           .setAlpha(0)
           .setBlendMode(Phaser.BlendModes.ADD)
@@ -1312,7 +1357,7 @@ export class CityScene extends Phaser.Scene {
         this.glows.push(glow);
       }
       const front = gridToScreen(b.x + def.size.w, b.y + def.size.h);
-      glow.image.setPosition(center.x, center.y - (b.type === 'palace' ? 40 : 10));
+      glow.image.setPosition(center.x, center.y - lift);
       glow.image.setDepth(front.y + 4);
     }
     this.glows = this.glows.filter((g) => {
@@ -1492,6 +1537,7 @@ export class CityScene extends Phaser.Scene {
       this.updatePreview(state);
       this.updateTimeOfDay(state);
       this.updateGridOverlay();
+      this.enforceTextureBudget();
     } else {
       this.highlight.clear();
     }

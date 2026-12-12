@@ -84,7 +84,21 @@ if (import.meta.env.DEV) {
     /** Graphics memory: textures currently uploaded to the GPU. */
     assetReport: () => {
       const report = textureMemoryReport();
-      return { ...report, withinBudget: withinBudget(report), entries: trackedTextures() };
+      return {
+        ...report,
+        withinBudget: withinBudget(report),
+        entries: trackedTextures(),
+        packImages: cachedPack()?.images.length ?? 0,
+      };
+    },
+    /** Dev harness: release the least recently used art and report the peak. */
+    textureTrim: () => {
+      const scene = getActiveGame()?.scene.getScene('city') as unknown as
+        | { trimTexturesNow?: () => { released: number; freedMegabytes: number } }
+        | null;
+      const result = scene?.trimTexturesNow?.() ?? { released: 0, freedMegabytes: 0 };
+      const report = textureMemoryReport();
+      return { ...result, ...report, withinBudget: withinBudget(report) };
     },
 
     /** Art kit: export a building render as a PNG data URL. */
