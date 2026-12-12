@@ -1031,7 +1031,7 @@ export class CityScene extends Phaser.Scene {
     const canvas = document.createElement('canvas');
     canvas.width = cut.cutWidth;
     canvas.height = cut.cutHeight;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return sourceKey;
     const halfW = canvas.width / 2;
     const halfH = canvas.height / 2;
