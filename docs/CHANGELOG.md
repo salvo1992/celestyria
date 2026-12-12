@@ -3,6 +3,47 @@
 All notable changes to Jade Dynasties are documented here.
 Format based on Keep a Changelog; project versions follow the development phase.
 
+## [0.1.7] — 2026-12-12 — PACK 04: markets and temples L1–L5
+
+### Added
+
+- **10 civic sprites**: market L1–L5 (3×2) and temple L1–L5 (3×3), merged into
+  `public/assets/asset-pack.json`. The pack now holds 41 images and 41 bindings;
+  the palace, the houses, the second house art and the 20 production sprites are
+  unchanged.
+- **Per-level anchors** measured from the shipped PNGs: offset X between −5.5 and
+  +0.5 world px, offset Y 4. The market L2 needed the largest correction because
+  its bottom tip is 11 source px off centre.
+- **Civic showcase** at `/?dev=city&layout=civic`: every market and every temple
+  level, with four houses for scale, in a sandbox that never writes the save.
+- `tests/civicPack.test.ts` (8 tests) reads the real files: alpha, plot width
+  (480 source px for the market, 576 for the temple), base row, height budget,
+  anchors, per-level resolution, 3×2 and 3×3 footprints, preserved bindings and
+  the decoded weight of the whole pack.
+- Four more demo tests: the civic layout has no overlap, shows all ten levels and
+  keeps the two footprints.
+
+### Changed
+
+- The main demo city shows the market and the temple with the real art.
+- Version 0.1.7.
+
+### Verified
+
+- Typecheck, **158 tests in 15 files** and the production build pass.
+- Real browser: fit page for market and temple, civic showcase, main city by day
+  and night, zoom 0.45 and 1.8, desktop, portrait and landscape, save → reload →
+  Continue with a market and a temple.
+- Texture memory: 26 textures and 39.13 MB in the main demo city, no duplicate.
+  The whole pack decodes to 59.7 MB, inside the 64 MB budget.
+
+### Not achieved
+
+- No night, seasonal or shadow art, and no animation for the civic buildings.
+- The market has no explicit platform, so its base is the plinth of the stalls.
+  The fit is correct at 3×2 but not pixel-exact.
+- No FPS measurement.
+
 ## [0.1.6] — 2026-12-12 — PACK 03: production buildings L1–L5
 
 ### Added

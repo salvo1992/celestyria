@@ -211,6 +211,30 @@ Measured offsets (world px, from `measure-sprite.mjs`):
 All values are small because the artist centred the bottom tip. The Y offset is
 4 for every binding: the canvas keeps an 8 px margin below the sprite.
 
+## Delivered pack: markets and temples L1–L5
+
+Ten sprites in the same folder and the same pack file:
+
+```
+public/assets/buildings/market_l1_v1.png … market_l5_v1.png   620×660   3×2
+public/assets/buildings/temple_l1_v1.png … temple_l5_v1.png   700×760   3×3
+```
+
+Binding: `id: "market" | "temple"`, `level: 1…5`, `sourceDensity: 2`,
+`origin: 0.5 / 1`, `offset: x / 4`. The plot diamond is 480×240 source px for
+the market and 576×288 for the temple.
+
+Measured offsets (world px):
+
+| Family | L1 | L2 | L3 | L4 | L5 |
+| --- | --- | --- | --- | --- | --- |
+| market | 0 | −5.5 | −0.5 | −0.5 | −1.5 |
+| temple | 0.5 | −0.5 | 0 | 0.5 | 0.5 |
+
+The market L2 is the only binding that needed a visible correction: its bottom
+tip is 11 source px off centre. The market has no explicit platform, so check
+its base row, not its silhouette, in `/?dev=fit`.
+
 ## Variants (Phase 1.3.3)
 
 A level can have several art files. Add `"variant": 2` (or 3, 4 …) to the

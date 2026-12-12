@@ -124,6 +124,46 @@
     {
       "key": "warehouse_l5",
       "url": "buildings/warehouse_l5_v1.png"
+    },
+    {
+      "key": "market_l1",
+      "url": "buildings/market_l1_v1.png"
+    },
+    {
+      "key": "market_l2",
+      "url": "buildings/market_l2_v1.png"
+    },
+    {
+      "key": "market_l3",
+      "url": "buildings/market_l3_v1.png"
+    },
+    {
+      "key": "market_l4",
+      "url": "buildings/market_l4_v1.png"
+    },
+    {
+      "key": "market_l5",
+      "url": "buildings/market_l5_v1.png"
+    },
+    {
+      "key": "temple_l1",
+      "url": "buildings/temple_l1_v1.png"
+    },
+    {
+      "key": "temple_l2",
+      "url": "buildings/temple_l2_v1.png"
+    },
+    {
+      "key": "temple_l3",
+      "url": "buildings/temple_l3_v1.png"
+    },
+    {
+      "key": "temple_l4",
+      "url": "buildings/temple_l4_v1.png"
+    },
+    {
+      "key": "temple_l5",
+      "url": "buildings/temple_l5_v1.png"
     }
   ],
   "bindings": [
@@ -629,6 +669,166 @@
         "y": 4
       },
       "label": "warehouse L5"
+    },
+    {
+      "category": "building",
+      "id": "market",
+      "level": 1,
+      "textureKey": "market_l1",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 4
+      },
+      "label": "market L1"
+    },
+    {
+      "category": "building",
+      "id": "market",
+      "level": 2,
+      "textureKey": "market_l2",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -5.5,
+        "y": 4
+      },
+      "label": "market L2"
+    },
+    {
+      "category": "building",
+      "id": "market",
+      "level": 3,
+      "textureKey": "market_l3",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -0.5,
+        "y": 4
+      },
+      "label": "market L3"
+    },
+    {
+      "category": "building",
+      "id": "market",
+      "level": 4,
+      "textureKey": "market_l4",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -0.5,
+        "y": 4
+      },
+      "label": "market L4"
+    },
+    {
+      "category": "building",
+      "id": "market",
+      "level": 5,
+      "textureKey": "market_l5",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -1.5,
+        "y": 4
+      },
+      "label": "market L5"
+    },
+    {
+      "category": "building",
+      "id": "temple",
+      "level": 1,
+      "textureKey": "temple_l1",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0.5,
+        "y": 4
+      },
+      "label": "temple L1"
+    },
+    {
+      "category": "building",
+      "id": "temple",
+      "level": 2,
+      "textureKey": "temple_l2",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -0.5,
+        "y": 4
+      },
+      "label": "temple L2"
+    },
+    {
+      "category": "building",
+      "id": "temple",
+      "level": 3,
+      "textureKey": "temple_l3",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 4
+      },
+      "label": "temple L3"
+    },
+    {
+      "category": "building",
+      "id": "temple",
+      "level": 4,
+      "textureKey": "temple_l4",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0.5,
+        "y": 4
+      },
+      "label": "temple L4"
+    },
+    {
+      "category": "building",
+      "id": "temple",
+      "level": 5,
+      "textureKey": "temple_l5",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0.5,
+        "y": 4
+      },
+      "label": "temple L5"
     }
   ]
 }

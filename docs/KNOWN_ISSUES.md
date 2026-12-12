@@ -170,6 +170,25 @@ final art. What is measured and what is still imperfect:
 - **The dev fit page is a measurement tool**, not a game screen. It loads the
   pack directly and is excluded from production builds.
 
+## PACK 04 status — markets and temples L1–L5
+
+- **The market has no explicit platform.** Its base is the plinth of the stalls,
+  so the 3×2 fit is correct but not pixel-exact. The silhouette is exactly 480
+  source px wide, the full width of the 3×2 diamond, so two markets side by side
+  touch. A road or a free tile between them reads better.
+- **The temple gardens spread wider than the plinth** but stay inside the 3×3
+  diamond. The stone platform sits on the plot; the gardens are decoration.
+- **The temples are tall.** 288 world px at level 5, more than the palace base
+  and twice a house. They hide the row behind them when two rows are close.
+- **The art comes from upscaled thumbnails.** Sharp at zoom 1.8, softer than the
+  palace. No sharpening was applied: that would invent detail.
+- **Static sprites.** No animation, no night or seasonal variant, no separate
+  shadow. The engine tint and the window glow are the only lighting.
+- **The full pack decodes to 59.7 MB**, close to the 64 MB budget. A city that
+  shows every level of every family at once would sit near the limit. The
+  progressive preload keeps a normal city at 39 MB, but a future pack must
+  either use smaller canvases or a texture atlas.
+
 ## PACK 03 status — production buildings L1–L5
 
 - **The paddies are the tallest sprites.** 345 source px at level 5 (172 world

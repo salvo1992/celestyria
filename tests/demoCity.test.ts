@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { BUILDINGS } from '../src/game/config/buildings';
-import { DEMO_LAYOUT, DEMO_ROADS, createDemoCity, validateDemoLayout } from '../src/dev/demoCity';
+import {
+  DEMO_CIVIC_LAYOUT,
+  DEMO_CIVIC_ROADS,
+  DEMO_LAYOUT,
+  DEMO_ROADS,
+  createDemoCity,
+  validateDemoLayout,
+} from '../src/dev/demoCity';
 import { FUTURE_PACKS, futurePackSlots } from '../src/game/rendering/assets';
 import { isBuildZone } from '../src/game/world/terrain';
 
@@ -55,6 +62,33 @@ describe('demo city layout', () => {
     const other = createDemoCity();
     other.buildings[0].level = 1;
     expect(state.buildings[0].level).not.toBe(other.buildings[0].level);
+  });
+});
+
+describe('civic showcase layout', () => {
+  it('has no overlapping building and no road under a building', () => {
+    expect(validateDemoLayout(DEMO_CIVIC_LAYOUT, DEMO_CIVIC_ROADS)).toEqual([]);
+  });
+
+  it('shows every market and every temple level', () => {
+    for (const type of ['market', 'temple'] as const) {
+      const levels = DEMO_CIVIC_LAYOUT.filter((item) => item.type === type)
+        .map((item) => item.level)
+        .sort((a, b) => (a ?? 0) - (b ?? 0));
+      expect(levels, type).toEqual([1, 2, 3, 4, 5]);
+    }
+  });
+
+  it('keeps the 3x2 market and the 3x3 temple footprints', () => {
+    expect(BUILDINGS.market.size).toEqual({ w: 3, h: 2 });
+    expect(BUILDINGS.temple.size).toEqual({ w: 3, h: 3 });
+  });
+
+  it('builds the civic state without touching the save', () => {
+    const state = createDemoCity(20261212, 'civic');
+    expect(state.buildings.filter((b) => b.type === 'market')).toHaveLength(5);
+    expect(state.buildings.filter((b) => b.type === 'temple')).toHaveLength(5);
+    expect(state.buildings.every((b) => b.status === 'ready')).toBe(true);
   });
 });
 

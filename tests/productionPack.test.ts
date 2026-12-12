@@ -118,21 +118,20 @@ describe('production pack L1-L5', () => {
   it('does not replace the palace or the house bindings', () => {
     expect(pack.bindings.filter((binding) => binding.id === 'palace')).toHaveLength(5);
     expect(pack.bindings.filter((binding) => binding.id === 'house')).toHaveLength(6);
-    expect(pack.bindings).toHaveLength(31);
-    expect(pack.images).toHaveLength(31);
+    expect(pack.bindings.filter((binding) => binding.id === 'market')).toHaveLength(5);
+    expect(pack.bindings.filter((binding) => binding.id === 'temple')).toHaveLength(5);
+    expect(pack.bindings).toHaveLength(41);
+    expect(pack.images).toHaveLength(41);
   });
 
-  it('stays inside the 64 MB texture budget', () => {
+  it('keeps the 20 production textures inside their own budget', () => {
     let bytes = 0;
-    for (const image of pack.images) {
-      const png = decodePng(readFileSync(path.join(ROOT, 'public/assets', image.url)));
+    for (const binding of pack.bindings.filter((entry) => (FAMILIES as readonly string[]).includes(entry.id))) {
+      const { png } = spriteOf(binding);
       bytes += png.width * png.height * 4;
     }
     const megabytes = bytes / (1024 * 1024);
-    expect(megabytes).toBeLessThan(64);
-    // The three pilot packs decode to about 41.8 MB: 20 sprites of 512x640 or
-    // 480x384, plus the palace and the houses. A regression that adds a huge
-    // sheet fails here before it reaches the 64 MB budget.
-    expect(megabytes).toBeLessThan(48);
+    // 20 sprites of 512x640 or 480x384 decode to about 26.6 MB.
+    expect(megabytes).toBeLessThan(30);
   });
 });

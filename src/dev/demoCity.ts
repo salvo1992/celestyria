@@ -74,6 +74,41 @@ export const DEMO_ROADS: { x: number; y: number }[] = [
   ...Array.from({ length: 5 }, (_, i) => ({ x: 22 + i, y: 21 })),
 ];
 
+/**
+ * Civic showcase: every market and every temple level, side by side, with the
+ * palace and three houses for scale. Used by `?dev=city&layout=civic`.
+ */
+export const DEMO_CIVIC_LAYOUT: DemoItem[] = [
+  // Temples 3x3, one per level, in the back rows so their height stays visible.
+  { type: 'temple', x: 12, y: 12, level: 1 },
+  { type: 'temple', x: 16, y: 12, level: 2 },
+  { type: 'temple', x: 20, y: 12, level: 3 },
+  { type: 'temple', x: 12, y: 16, level: 4 },
+  { type: 'temple', x: 16, y: 16, level: 5 },
+  // Markets 3x2, one per level, in front.
+  { type: 'market', x: 12, y: 20, level: 1 },
+  { type: 'market', x: 16, y: 20, level: 2 },
+  { type: 'market', x: 20, y: 20, level: 3 },
+  { type: 'market', x: 12, y: 24, level: 4 },
+  { type: 'market', x: 16, y: 24, level: 5 },
+  // Houses for scale.
+  { type: 'house', x: 24, y: 12, level: 3 },
+  { type: 'house', x: 24, y: 17, level: 4 },
+  { type: 'house', x: 24, y: 20, level: 5 },
+  { type: 'house', x: 24, y: 25, level: 2 },
+  // Decorations.
+  { type: 'lantern', x: 27, y: 12 },
+  { type: 'sakura', x: 27, y: 17 },
+  { type: 'pond', x: 26, y: 25 },
+];
+
+export const DEMO_CIVIC_ROADS: { x: number; y: number }[] = [
+  ...Array.from({ length: 16 }, (_, i) => ({ x: 12 + i, y: 15 })),
+  ...Array.from({ length: 16 }, (_, i) => ({ x: 12 + i, y: 19 })),
+  ...Array.from({ length: 16 }, (_, i) => ({ x: 12 + i, y: 23 })),
+  ...Array.from({ length: 16 }, (_, i) => ({ x: 23, y: 12 + i })),
+];
+
 function overlaps(a: DemoItem, b: DemoItem): boolean {
   const da = BUILDINGS[a.type];
   const db = BUILDINGS[b.type];
@@ -108,9 +143,13 @@ export function validateDemoLayout(layout: DemoItem[] = DEMO_LAYOUT, roads = DEM
   return problems;
 }
 
-export function createDemoCity(seed = 20261212): GameState {
+export type DemoLayoutId = 'city' | 'civic';
+
+export function createDemoCity(seed = 20261212, layout: DemoLayoutId = 'city'): GameState {
   const state = createNewGame(seed, 'dynasty', { ...loadSettings(), tutorialDone: true });
-  state.buildings = DEMO_LAYOUT.map<Building>((item, index) => ({
+  const items = layout === 'civic' ? DEMO_CIVIC_LAYOUT : DEMO_LAYOUT;
+  const roads = layout === 'civic' ? DEMO_CIVIC_ROADS : DEMO_ROADS;
+  state.buildings = items.map<Building>((item, index) => ({
     id: `demo-${item.type}-${index}`,
     type: item.type,
     x: item.x,
@@ -119,7 +158,7 @@ export function createDemoCity(seed = 20261212): GameState {
     status: 'ready',
     ...(item.variant ? { variant: item.variant } : {}),
   }));
-  state.roads = DEMO_ROADS.map((road) => tileKey(road.x, road.y));
+  state.roads = roads.map((road) => tileKey(road.x, road.y));
   state.population = 46;
   state.cityLevel = 3;
   state.resources = { rice: 820, wood: 640, stone: 410, coins: 760 };

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useGameStore } from '../store/gameStore';
 import { GameScreen } from '../ui/GameScreen';
 import { LoadingScreen } from '../ui/LoadingScreen';
-import { createDemoCity } from './demoCity';
+import { createDemoCity, type DemoLayoutId } from './demoCity';
 
 /**
  * Dev-only demo city (`?dev=city`).
@@ -20,7 +20,8 @@ export function DemoCityPage() {
   useEffect(() => {
     if (entered.current) return;
     entered.current = true;
-    enterSandbox(createDemoCity());
+    const layout: DemoLayoutId = new URLSearchParams(window.location.search).get('layout') === 'civic' ? 'civic' : 'city';
+    enterSandbox(createDemoCity(20261212, layout));
   }, [enterSandbox]);
 
   if (!game) return null;

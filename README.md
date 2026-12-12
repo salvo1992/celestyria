@@ -212,3 +212,19 @@ Twenty sprites for the four production families, merged into the same pack:
   thumbnails: readable at zoom 1.8, softer than the palace.
 - The delivered ZIP is PACK 03, not PACK 04: the market and the temple still use
   the procedural painter. See `docs/KNOWN_ISSUES.md`.
+
+## PACK 04 — markets and temples L1–L5
+
+Ten civic sprites, merged into the same pack (41 images, 41 bindings):
+
+- `market_l1_v1.png` … `market_l5_v1.png` (620×660), footprint **3×2**.
+- `temple_l1_v1.png` … `temple_l5_v1.png` (700×760), footprint **3×3**.
+- Density 2, pivot 0.5 / 1, offset Y 4. Offset X is measured per level; the
+  market L2 needed −5.5 world px because its bottom tip is off centre.
+- The market has no explicit platform: its base is the plinth of the stalls, so
+  the fit is correct but not pixel-exact.
+- The temple platform sits on the plot; the gardens are decoration inside the
+  3×3 diamond.
+- Civic showcase with every level: `/?dev=city&layout=civic`.
+- The whole pack decodes to 59.7 MB, inside the 64 MB budget. A normal city
+  loads 39 MB because only the buildings in the save are preloaded.

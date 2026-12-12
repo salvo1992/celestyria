@@ -1,11 +1,55 @@
 # Test Report — Phase 1 (10 December 2026)
 
+## PACK 04 — markets and temples L1–L5 (12 December 2026)
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
+| Unit / simulation tests | `npm test` (Vitest 3.2) | **158 / 158 pass**, 15 files |
+| Production build | `npm run build` | Pass, 1,971 kB JS (489 kB gzip), 52 kB CSS |
+| Dev tools in the bundle | `grep -c "dev=city\|DemoCityPage\|FitPage" dist/assets/*.js` | 0 matches |
+| Merge dry-run | `node scripts/merge-asset-pack.mjs <pack> --dry-run` | 10 images and 10 bindings added, 0 replaced, 0 errors |
+| Sprite measurement | `node scripts/measure-sprite.mjs public/assets/buildings/{market,temple}_l*_v1.png --compact` | 10 sprites, tip offset within ±11 source px, bottom gap 8 px |
+
+New test file `tests/civicPack.test.ts` (8 tests):
+
+- market and temple at levels 1–5, nothing else;
+- every binding points to its own RGBA file with density 2 and pivot 0.5 / 1;
+- the market silhouette fits the 480 source px plot span of a 3×2, the temple
+  fits the 576 source px span of a 3×3, and both base rows are narrower than the
+  silhouette;
+- every offset matches the measured bottom tip within 3 world px;
+- each level resolves to its own texture at scale 0.5;
+- the footprints stay 3×2 and 3×3;
+- all 41 bindings survive the merge;
+- the 41 textures decode to 59.7 MB, inside the 64 MB budget.
+
+Browser checks on the signed preview host:
+
+| Area | Check | Result |
+| --- | --- | --- |
+| Fit page | market L1–L5 on the 3×2 diamond, temple L1–L5 on the 3×3 diamond | Base on the front corner, no sideways drift |
+| Civic showcase | `?dev=city&layout=civic`, 17 buildings | Five markets and five temples, all levels |
+| Main city | 33 buildings, 11 types, day and night | All four packs visible |
+| Zoom | 0.45 and 1.8 | Whole valley at 0.45, stalls and carvings sharp at 1.8 |
+| Mobile | 400×900 and 900×400 | City framed, HUD usable |
+| Memory | `__JADE__.assetReport()` | 26 textures, 39.13 MB, no duplicate, within budget |
+| Save | New game → market + temple → save → reload → Continue | Both restored, 3 textures preloaded (8.83 MB) |
+
+Not verified:
+
+- Frame rate: no profiler measurement, so no FPS number is claimed.
+- Touch input on a real phone: the browser was a desktop Chrome with a resized
+  viewport.
+- Pixel-exact base geometry of the market: the art has no explicit platform, so
+  the check is visual, not numeric.
+
 ## PACK 03 — production buildings L1–L5 (12 December 2026)
 
 | Check | Command | Result |
 | --- | --- | --- |
 | TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
-| Unit / simulation tests | `npm test` (Vitest 3.2) | **146 / 146 pass**, 14 files |
+| Unit / simulation tests | `npm test` (Vitest 3.2) | **158 / 158 pass**, 15 files |
 | Production build | `npm run build` | Pass, 1,971 kB JS (489 kB gzip), 52 kB CSS |
 | Dev tools in the bundle | `grep -c "dev=city\|DemoCityPage\|FitPage" dist/assets/*.js` | 0 matches |
 | Merge dry-run | `node scripts/merge-asset-pack.mjs <pack> --dry-run` | 20 images and 20 bindings added, 0 replaced, 0 errors |
@@ -48,7 +92,7 @@ Not verified:
 | Check | Command | Result |
 | --- | --- | --- |
 | TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
-| Unit / simulation tests | `npm test` (Vitest 3.2) | **146 / 146 pass**, 14 files |
+| Unit / simulation tests | `npm test` (Vitest 3.2) | **158 / 158 pass**, 15 files |
 | Production build | `npm run build` | Pass, 1,971 kB JS (489 kB gzip), 52 kB CSS |
 | Dev tools in the bundle | `grep -c "dev=city\|DemoCityPage\|FitPage\|ArtKitPage\|CatalogPage" dist/assets/*.js` | 0 matches |
 
@@ -98,7 +142,7 @@ Not verified:
 | Check | Command | Result |
 | --- | --- | --- |
 | TypeScript (strict) | `npm run typecheck` | Pass, 0 errors |
-| Unit / simulation tests | `npm test` (Vitest 3.2) | **146 / 146 pass**, 14 files |
+| Unit / simulation tests | `npm test` (Vitest 3.2) | **158 / 158 pass**, 15 files |
 | Production build | `npm run build` | Pass, `dist/` 1.97 MB JS (489 kB gzip), 52 kB CSS |
 | Dev server | `npm run dev` on `0.0.0.0:3003` | HTTP 200 with the preview host header |
 
