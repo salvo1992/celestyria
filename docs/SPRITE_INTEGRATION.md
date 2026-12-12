@@ -263,6 +263,10 @@ Rules the engine applies:
 - Diamond tiles are drawn once per tile. A rectangle lattice would leave holes.
 - The water frames share one timer: `fps` and `loop` come from the binding.
 - A missing binding or a missing texture keeps the procedural painter.
+- **The water frames are a source, not a tile.** Each frame is turned into a
+  seamless runtime texture (the central patch is mirrored into four quadrants,
+  then flattened and noised) and drawn once, masked to the water tiles. The
+  delivered PNG is read, never written.
 
 Not bound on purpose: the second variants, grass_dry, mud, forest floor, rock
 ground, stone and wood roads and the four shore decals (1×1 studies, not the 2×2

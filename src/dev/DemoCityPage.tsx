@@ -20,7 +20,9 @@ export function DemoCityPage() {
   useEffect(() => {
     if (entered.current) return;
     entered.current = true;
-    const layout: DemoLayoutId = new URLSearchParams(window.location.search).get('layout') === 'civic' ? 'civic' : 'city';
+    const requested = new URLSearchParams(window.location.search).get('layout');
+    const layout: DemoLayoutId =
+      requested === 'civic' || requested === 'catalogue' ? requested : 'urban';
     enterSandbox(createDemoCity(20261212, layout));
   }, [enterSandbox]);
 

@@ -91,6 +91,13 @@ if (import.meta.env.DEV) {
         packImages: cachedPack()?.images.length ?? 0,
       };
     },
+    /** Dev harness: build timings, FPS and object count of the city scene. */
+    perf: () => {
+      const scene = getActiveGame()?.scene.getScene('city') as unknown as
+        | { perfStats?: () => { buildTimes: Record<string, number>; fps: number; objects: number; textures: number } }
+        | null;
+      return scene?.perfStats?.() ?? null;
+    },
     /** Dev harness: release the least recently used art and report the peak. */
     textureTrim: () => {
       const scene = getActiveGame()?.scene.getScene('city') as unknown as

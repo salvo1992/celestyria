@@ -9,14 +9,22 @@
 - **Citizens have two walk frames**, not a full cycle, and no work animation.
 - **No true ambient occlusion or dynamic shadows.** Contact shadows and face
   shading are painted per sprite; the night is a screen veil plus glows.
-- **Water and shores are still tile-based geometry.** Foam hides most seams,
-  but the bank is not a smooth spline.
+- **The water is one masked surface, but the mask is still tile-shaped.** The
+  surface no longer shows cell junctions and the bank is a continuous sand band,
+  yet the waterline follows the diamond grid under the sand, not a spline.
+- **The bank is baked at half resolution.** It is soft by design and cheap per
+  frame, but a close zoom shows the lower resolution of the sand blobs.
+- **The backdrop is painted, not simulated.** The waterfall is a still shape with
+  animated foam; it does not flow, and the ranges do not parallax per layer
+  beyond their scroll factors.
 - **Quality presets change density, not shaders.** Saver reduces props, glints,
   ripples and vegetation; it does not switch renderer features. The new preset
   is applied to newly generated scenery, so an open game needs a reload to see
   the full density change.
-- **Performance was not measured on a real phone.** The cloud browser is
-  throttled in background tabs, so FPS claims are intentionally absent.
+- **Performance is measured, but not on a phone.** The cloud browser is shared
+  and GPU-bound: the same build measured 2.1 and 7.5 FPS minutes apart at
+  1600×900. The CPU render time (5.2 ms median) is the stable figure; the FPS
+  numbers in `TEST_REPORT.md` are a lower bound.
 - Screenshots in `screenshots/` are real captures, but the level catalogue uses
   the dev harness to set levels directly; normal play still requires resources
   and build time.

@@ -64,6 +64,69 @@ export const DEMO_LAYOUT: DemoItem[] = [
   { type: 'pond', x: 25, y: 22 },
 ];
 
+/**
+ * Urban demo: the city as a city.
+ *
+ * Quarters instead of a grid of test plots: the palace and the temple on the
+ * north terrace, a garden with the pond and the cherry, a residential west
+ * quarter with a green square, a market square paved with roads, a warehouse
+ * row east, and two production rows south with a service lane between them.
+ * Every avenue is one tile wide, so the gaps between the buildings stay open.
+ */
+export const DEMO_URBAN_LAYOUT: DemoItem[] = [
+  // North terrace: temple, palace, garden.
+  { type: 'temple', x: 12, y: 13, level: 4 },
+  { type: 'palace', x: 17, y: 12, level: 5 },
+  { type: 'pond', x: 22, y: 12 },
+  { type: 'lantern', x: 25, y: 12, variant: 1 },
+  { type: 'sakura', x: 25, y: 14 },
+  { type: 'lantern', x: 27, y: 13, variant: 2 },
+  // West residential quarter and its green square.
+  { type: 'house', x: 12, y: 17, level: 1 },
+  { type: 'house', x: 14, y: 17, level: 3 },
+  { type: 'sakura', x: 12, y: 19 },
+  { type: 'lantern', x: 14, y: 19, variant: 1 },
+  // Central block: two houses, the market and the paved square.
+  { type: 'house', x: 17, y: 17, level: 4 },
+  { type: 'house', x: 20, y: 17, level: 1, variant: 2 },
+  { type: 'market', x: 17, y: 19, level: 3 },
+  // East residential row and the warehouse.
+  { type: 'house', x: 23, y: 17, level: 2 },
+  { type: 'house', x: 25, y: 17, level: 5 },
+  { type: 'warehouse', x: 26, y: 19, level: 5 },
+  // Production rows, with a service lane between them.
+  { type: 'paddy', x: 12, y: 22, level: 5 },
+  { type: 'paddy', x: 15, y: 22, level: 3 },
+  { type: 'lumber', x: 18, y: 22, level: 4 },
+  { type: 'lumber', x: 21, y: 22, level: 2 },
+  { type: 'quarry', x: 24, y: 22, level: 5 },
+  { type: 'warehouse', x: 12, y: 25, level: 4 },
+  { type: 'paddy', x: 15, y: 25, level: 1 },
+  { type: 'quarry', x: 18, y: 25, level: 3 },
+  { type: 'quarry', x: 21, y: 25, level: 1 },
+  { type: 'warehouse', x: 24, y: 25, level: 5 },
+  // South-east garden corner.
+  { type: 'lantern', x: 27, y: 22, variant: 2 },
+  { type: 'sakura', x: 27, y: 25 },
+];
+
+export const DEMO_URBAN_ROADS: { x: number; y: number }[] = [
+  // North avenue, in front of the palace and the temple.
+  ...Array.from({ length: 16 }, (_, i) => ({ x: 12 + i, y: 16 })),
+  // Central avenue, south of the residential quarters.
+  ...Array.from({ length: 16 }, (_, i) => ({ x: 12 + i, y: 21 })),
+  // Service lane between the two production rows.
+  ...Array.from({ length: 16 }, (_, i) => ({ x: 12 + i, y: 24 })),
+  // Street between the west quarter and the centre.
+  ...Array.from({ length: 4 }, (_, i) => ({ x: 16, y: 17 + i })),
+  // Paved market square, east of the market.
+  ...Array.from({ length: 3 }, (_, i) => ({ x: 20 + i, y: 19 })),
+  ...Array.from({ length: 3 }, (_, i) => ({ x: 20 + i, y: 20 })),
+  // Short link from the square to the east row.
+  { x: 22, y: 17 },
+  { x: 22, y: 18 },
+];
+
 export const DEMO_ROADS: { x: number; y: number }[] = [
   // Main avenue between the palace and the houses.
   ...Array.from({ length: 16 }, (_, i) => ({ x: 12 + i, y: 16 })),
@@ -144,12 +207,17 @@ export function validateDemoLayout(layout: DemoItem[] = DEMO_LAYOUT, roads = DEM
   return problems;
 }
 
-export type DemoLayoutId = 'city' | 'civic';
+export type DemoLayoutId = 'urban' | 'catalogue' | 'civic';
 
-export function createDemoCity(seed = 20261212, layout: DemoLayoutId = 'city'): GameState {
+const LAYOUTS: Record<DemoLayoutId, { items: DemoItem[]; roads: { x: number; y: number }[] }> = {
+  urban: { items: DEMO_URBAN_LAYOUT, roads: DEMO_URBAN_ROADS },
+  catalogue: { items: DEMO_LAYOUT, roads: DEMO_ROADS },
+  civic: { items: DEMO_CIVIC_LAYOUT, roads: DEMO_CIVIC_ROADS },
+};
+
+export function createDemoCity(seed = 20261212, layout: DemoLayoutId = 'urban'): GameState {
   const state = createNewGame(seed, 'dynasty', { ...loadSettings(), tutorialDone: true });
-  const items = layout === 'civic' ? DEMO_CIVIC_LAYOUT : DEMO_LAYOUT;
-  const roads = layout === 'civic' ? DEMO_CIVIC_ROADS : DEMO_ROADS;
+  const { items, roads } = LAYOUTS[layout] ?? LAYOUTS.urban;
   state.buildings = items.map<Building>((item, index) => ({
     id: `demo-${item.type}-${index}`,
     type: item.type,

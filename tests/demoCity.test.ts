@@ -5,6 +5,8 @@ import {
   DEMO_CIVIC_ROADS,
   DEMO_LAYOUT,
   DEMO_ROADS,
+  DEMO_URBAN_LAYOUT,
+  DEMO_URBAN_ROADS,
   createDemoCity,
   validateDemoLayout,
 } from '../src/dev/demoCity';
@@ -49,7 +51,7 @@ describe('demo city layout', () => {
   });
 
   it('builds a complete, ready state without touching the save', () => {
-    const state = createDemoCity();
+    const state = createDemoCity(20261212, 'catalogue');
     expect(state.buildings.every((building) => building.status === 'ready')).toBe(true);
     expect(state.population).toBeGreaterThan(20);
     expect(state.events.nextAt).toBeGreaterThan(1000);
@@ -59,9 +61,57 @@ describe('demo city layout', () => {
       expect(building.level).toBeLessThanOrEqual(def.maxLevel);
     }
     // A second call returns an independent state: the demo never leaks.
-    const other = createDemoCity();
+    const other = createDemoCity(20261212, 'catalogue');
     other.buildings[0].level = 1;
     expect(state.buildings[0].level).not.toBe(other.buildings[0].level);
+  });
+});
+
+describe('urban demo layout', () => {
+  it('has no overlapping building and no road under a building', () => {
+    expect(validateDemoLayout(DEMO_URBAN_LAYOUT, DEMO_URBAN_ROADS)).toEqual([]);
+  });
+
+  it('is the default layout and uses every integrated pack', () => {
+    const state = createDemoCity();
+    const types = new Set(state.buildings.map((building) => building.type));
+    for (const type of ['palace', 'house', 'temple', 'market', 'warehouse', 'paddy', 'lumber', 'quarry', 'lantern', 'sakura', 'pond']) {
+      expect(types.has(type as never), type).toBe(true);
+    }
+    // Both lantern variants and the second house art are on show.
+    expect(state.buildings.some((b) => b.type === 'lantern' && b.variant === 2)).toBe(true);
+    expect(state.buildings.some((b) => b.type === 'house' && b.variant === 2)).toBe(true);
+  });
+
+  it('has quarters, avenues, a square and a garden', () => {
+    const roads = new Set(DEMO_URBAN_ROADS.map((road) => `${road.x},${road.y}`));
+    // Two full avenues and a service lane across the valley.
+    for (const y of [16, 21, 24]) {
+      for (let x = 12; x <= 27; x += 1) expect(roads.has(`${x},${y}`), `${x},${y}`).toBe(true);
+    }
+    // A paved square of six tiles next to the market.
+    for (const x of [20, 21, 22]) {
+      for (const y of [19, 20]) expect(roads.has(`${x},${y}`), `${x},${y}`).toBe(true);
+    }
+    // The garden holds the pond, the cherry and both lanterns.
+    const garden = DEMO_URBAN_LAYOUT.filter((item) => item.y <= 15 && item.x >= 22);
+    expect(garden.some((item) => item.type === 'pond')).toBe(true);
+    expect(garden.some((item) => item.type === 'sakura')).toBe(true);
+    expect(garden.filter((item) => item.type === 'lantern')).toHaveLength(2);
+  });
+
+  it('leaves a free tile between the quarters', () => {
+    const occupied = new Set<string>();
+    for (const item of DEMO_URBAN_LAYOUT) {
+      const def = BUILDINGS[item.type];
+      for (let i = 0; i < def.size.w; i += 1) {
+        for (let j = 0; j < def.size.h; j += 1) occupied.add(`${item.x + i},${item.y + j}`);
+      }
+    }
+    // The central avenue and the service lane are open, not built over.
+    for (const y of [16, 21, 24]) {
+      for (let x = 12; x <= 27; x += 1) expect(occupied.has(`${x},${y}`), `${x},${y}`).toBe(false);
+    }
   });
 });
 

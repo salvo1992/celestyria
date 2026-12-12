@@ -1,5 +1,38 @@
 # Test Report — Phase 1 (10 December 2026)
 
+## Environmental pass — water, shores, roads, city, backdrop (12 December 2026)
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
+| Unit / simulation tests | `npx vitest run` | **187 / 187 pass**, 17 files |
+| Production build | `npm run build` | Pass, 1,985 kB JS (494 kB gzip), 52 kB CSS |
+| Memory ledger | `__JADE__.assetReport()` | 33 textures, 25.9 MB decoded, peak 34.4 MB, budget 64 MB |
+| Build times | `__JADE__.perf()` | backdrop 2–5 ms, terrain 41–131 ms, scenery 1–2 ms, water life 1–3 ms |
+| Scene objects | `__JADE__.perf()` | 2025–2026 |
+| CPU render time, 1600×900 | `performance.now()` around `renderer.render`, 3 s windows | median 5.2 ms/frame (4.8–11.8 ms across runs); 10.7 ms before the pass |
+| Display FPS, 1600×900 | rAF timestamps, 3 s windows | 2.0–2.5 (2.5–2.7 before the pass) |
+| Display FPS, 400×900 | rAF timestamps, 3 s windows | 6.8 |
+
+How the numbers were taken: the dev harness (`?dev=city`) in the cloud browser,
+`page.bringToFront()`, a fixed viewport, the camera at `focus(19.5, 19, 0.62)`,
+and three 3-second windows of `requestAnimationFrame` timestamps. The same
+scene was measured from the previous commit in a separate worktree, so the
+before and after numbers come from the same browser and the same camera.
+
+**Limits of these numbers.** The cloud browser reports an Intel HD 530 through
+ANGLE and is shared, so the display FPS swings between runs (the same build
+measured 2.1 and 7.5 FPS minutes apart) and is GPU-bound: the CPU render time is
+5 ms while the frame takes 400 ms. The FPS figures are a lower bound, not a
+phone measurement. The CPU render time is the stable figure.
+
+What was checked by eye, in `screenshots/`: the lake and the river have no cell
+junctions and no repeating grid; the bank is a continuous sand band; the road
+joints read as one surface; the urban layout has quarters, a plaza, a garden and
+avenues; the vegetation grows in clusters; the backdrop shows ranges, a forest
+line and a waterfall; night keeps the city readable; 400×900 and 900×400 keep
+the HUD usable.
+
 ## PACK 05B — decorations, bridges and shores (12 December 2026)
 
 | Check | Command | Result |

@@ -266,6 +266,28 @@ Ten civic sprites, merged into the same pack (41 images, 41 bindings):
   on `/?dev=shores`. They fit straight spans and convex corners, not a per-tile
   river edge, so the procedural bank stays.
 
+## Environmental pass: water, shores, roads, city, backdrop
+
+A visual pass over the world after PACK 05B. The logical grid, the economy, the
+missions, the progression and the save format are unchanged.
+
+- **One water surface.** A single masked `TileSprite` replaces the water tiles, so
+  no cell junction can show. The texture is generated at runtime from a frame of
+  the delivered sheet and animated through six frames; the PNGs are untouched.
+- **Organic banks.** Sand, wet sand and foam blobs follow every land-water edge,
+  baked once into a half-resolution canvas per water region.
+- **Road joints** are filled with the average material colour, with worn centres,
+  pebbles and a grass-side border.
+- **Urban demo layout** at `/?dev=city` (the default): quarters, a plaza, a
+  garden, avenues at y = 16, 21 and 24, open space between the buildings. The
+  older layout stays at `/?dev=city&layout=catalogue`, plus `layout=civic`.
+- **Vegetation in clusters**, with a dominant species, clearings and bushes at
+  the edges; inner gardens fill the free cells of the build zone.
+- **Backdrop**: far and near ranges, a forest line, a painted waterfall with
+  animated foam, mist bands, clouds and a soft shadow under the valley edge.
+- `__JADE__.perf()` reports build times, objects, textures and a frame rate
+  measured from real frame timestamps.
+
 ## Memory: selective loading and release
 
 - Only the art of the saved city, its variants and the environment load before

@@ -3,6 +3,60 @@
 All notable changes to Jade Dynasties are documented here.
 Format based on Keep a Changelog; project versions follow the development phase.
 
+## [0.1.10] — 2026-12-12 — Environmental pass: water, shores, roads, city, backdrop
+
+A visual pass over the world after PACK 05B. No change to the logical grid, the
+economy, the missions, the progression or the save format.
+
+### Added
+
+- **One continuous water surface.** The water tiles are no longer separate
+  sprites: a single `TileSprite` covers the water bounding box and a geometry
+  mask clips it to the water tiles, so no cell junction can show. The texture is
+  generated at runtime from a frame of the delivered sheet (the central patch is
+  mirrored into four quadrants, then flattened and noised so the repeat does not
+  read as a grid) and animated through six frames. The PNGs are untouched.
+- **Organic banks.** Sand, wet sand and foam blobs follow every land-water edge
+  with a deterministic jitter, dense at the waterline and broken up inland. The
+  band is baked once into a half-resolution canvas per water region (lake and
+  river) and drawn as one image, not as a Graphics.
+- **Road joints.** The shared edge of two road tiles is filled with the average
+  material colour, the centre is worn, pebbles and a grass-side border with
+  rounded ends are added. The network is still derived from the same roads.
+- **Urban demo layout** (`?dev=city`, the default): quarters, a plaza, a garden,
+  avenues at y = 16, 21 and 24, and open space between the buildings. The old
+  layout stays at `?dev=city&layout=catalogue`, plus `layout=civic`.
+- **Vegetation in natural groups**: clusters with a dominant species, a radius,
+  a count, clearings and 25 % bushes at the edges. Inner gardens (`cityGreen`)
+  fill the free cells of the build zone and rebuild only when buildings or roads
+  change.
+- **Backdrop**: two far ranges, three near ranges, a forest line, a painted
+  waterfall with animated foam, mist bands, drifting clouds, a light sky band
+  and a soft shadow under the valley edge.
+- `__JADE__.perf()` now reports a frame rate measured from real frame
+  timestamps. Phaser's own `actualFps` clamps its delta and reads high on a slow
+  frame.
+
+### Changed — performance
+
+- The bank and the fog no longer tessellate thousands of circles every frame:
+  the bank is a baked texture, the fog is 18 large ellipses instead of one per
+  tile. Road pebbles are rectangles, not circles. The season veil uses the
+  normal blend mode instead of a second full-screen `SOFT_LIGHT` pass. The water
+  quad covers the water bounding box, not the whole map.
+- Measured CPU render time at 1600×900 fell from 10.7 ms to a median of 5.2 ms
+  per frame (4.8–11.8 ms across runs).
+
+### Verified
+
+- Typecheck, **187 tests in 17 files** and the production build pass.
+- Memory: 33 textures, **25.9 MB decoded**, peak 34.4 MB against the 64 MB
+  budget. Build times: backdrop 2–5 ms, terrain 41–131 ms, scenery 1–2 ms,
+  water life 1–3 ms; 2025 scene objects.
+- Display FPS in the cloud browser is **2.0–2.5 at 1600×900** and 6.8 at
+  400×900, against 2.5–2.7 before the pass: the shared browser is GPU-bound, so
+  these numbers are a lower bound and not a phone measurement.
+
 ## [0.1.9] — 2026-12-12 — PACK 05B: decorations, bridges and shores
 
 ### Added
