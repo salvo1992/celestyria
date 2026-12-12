@@ -3,6 +3,62 @@
 All notable changes to Jade Dynasties are documented here.
 Format based on Keep a Changelog; project versions follow the development phase.
 
+## [0.1.2] — 2026-12-10 — Phase 1.2: asset integration & rendering readiness
+
+### Added
+
+- Runtime asset pipeline (`src/game/rendering/assets.ts`, `assetLoader.ts`):
+  PNG/WebP, spritesheets, atlases, frame animation, modular props, day/night and
+  seasonal variants, separate shadows, per-level bindings and a silent
+  procedural fallback. A missing asset never breaks the city.
+- Optional `assets/asset-pack.json` loaded at scene start; image URLs resolve
+  against the pack URL. A working sample pack and sprite ship in the art kit.
+- Asset Studio (development only, `Ctrl+Shift+A`): load a PNG/WebP, place it on
+  the real map, adjust scale, anchor, offset and shadow, check the footprint,
+  compare levels 1–10, test zoom levels and export the binding JSON.
+- Graphics test scene at `/?dev=catalog` (DEV only): all buildings and levels,
+  ten citizen roles in front of and behind structures, vegetation, roads,
+  water, shadows, animations and a day/night switch.
+- Art kit reference page at `/?dev=artkit` (DEV only) and
+  `jade-dynasties-art-kit.zip` with manifest, specs, naming, integration guide,
+  engine-generated reference images, footprint and anchor guides, and a
+  working external-sprite example.
+- Decorative surroundings: distant mountain ranges, forest line, hills, river
+  continuation, atmospheric haze and a continuous pasture under the valley.
+- HUD map controls: zoom out, back to palace, zoom in.
+- `ASSET_NAMING.md`, `SPRITE_INTEGRATION.md`, `scripts/generate-manifest.mjs`,
+  `scripts/build-artkit.mjs`, `tests/assets.test.ts`.
+
+### Fixed
+
+- **Isometric depth.** Buildings now sort by the screen Y of the front footprint
+  corner, not the footprint centre. Citizens sort by their feet, so they are
+  hidden behind a roof when they walk behind a building and visible in front.
+- **Citizens walked through buildings.** Pathfinding is now a weighted walk grid
+  that blocks every occupied footprint and water, prefers roads, and enters and
+  leaves at the door tile (front centre, one tile south).
+- **Text selection during drag and zoom.** The map and its canvas no longer
+  select text; panels, inputs and dialogs keep normal selection.
+- **Camera limits.** Zoom is clamped to 0.45–1.8 for wheel, pinch and buttons;
+  the palace button recentres the city.
+- Asset Studio camera focus used screen coordinates as tile coordinates; fixed.
+- Asset pack image URLs were resolved against a relative base; fixed.
+
+### Changed
+
+- `ASSET_MANIFEST.json` regenerated for Phase 1.2: 69 items, 83 building levels,
+  engine-derived projection, camera, light, anchor, depth and memory budgets.
+- `ASSET_REQUIREMENTS.md` rewritten with measurements derived from the engine.
+- `ART_DIRECTION.md` documents depth, occlusion and the replacement workflow.
+
+### Not achieved
+
+- The art is still procedural. This phase prepares the engine; it does not
+  deliver the final commercial art.
+- Levels 6–10 are reserved in data and the studio, not playable.
+- No dynamic lighting, ambient occlusion or real cast shadows from moving
+  citizens.
+
 ## [0.1.1] — 2026-12-10 — Phase 1.1: graphics & immersion pass
 
 ### Changed

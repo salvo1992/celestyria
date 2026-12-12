@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGameStore } from '../store/gameStore';
-import { createCityGame } from '../game/rendering/scene';
+import { createCityGame, focusPalace, zoomCamera } from '../game/rendering/scene';
 import { TopBar, BottomBar, ResourceDetail, GaugeStrip } from './Hud';
 import { QuestRail } from './QuestRail';
 import { AdvisorRail } from './AdvisorRail';
@@ -53,6 +53,18 @@ function CityCanvas() {
       />
       <NightVeil />
       <div className="map-vignette" aria-hidden="true" />
+      <div className="map-controls" role="group" aria-label={t('hud.actions')}>
+        <button className="map-control" onClick={() => zoomCamera(-0.2)} aria-label={t('hud.zoomOut')} title={t('hud.zoomOut')}>
+          −
+        </button>
+        <button className="map-control home" onClick={() => focusPalace()} aria-label={t('hud.homePalace')} title={t('hud.homePalace')}>
+          <Icon name="crown" size={16} />
+          <span>{t('hud.homePalace')}</span>
+        </button>
+        <button className="map-control" onClick={() => zoomCamera(0.2)} aria-label={t('hud.zoomIn')} title={t('hud.zoomIn')}>
+          +
+        </button>
+      </div>
       {error && (
         <div className="map-error" role="alert">
           <Icon name="warning" size={20} />

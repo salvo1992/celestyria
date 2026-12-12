@@ -54,3 +54,49 @@ courtyard, props, ornament, lighting. Colour shifts alone are not acceptable.
 
 Buildings sit in cleared plots; vegetation grows in deterministic clusters outside the buildable
 zone. Nothing is placed at random per frame: the same seed gives the same valley.
+
+## Phase 1.2 — production readiness
+
+The art direction is unchanged; the delivery model is. All current visuals are
+procedural placeholders with the correct footprint, pivot and depth. External
+art replaces them through data bindings, not code changes.
+
+### Depth and occlusion
+
+- A building is sorted by the screen Y of the **front corner** of its footprint.
+- A citizen is sorted by the screen Y of the **feet**.
+- A citizen behind a building has a smaller Y and is drawn first, so the roof
+  hides it. A citizen in front has a larger Y and is drawn last.
+- Citizens never cross a footprint: the walk grid blocks buildings and water,
+  and doors are at the front centre of each plot.
+- Do not sort by footprint centre. That was the Phase 1.1 bug that let actors
+  overlap roofs.
+
+### Surroundings
+
+The valley is not a floating platform. Distant mountains, a forest line, hills,
+the river continuation and light haze sit behind the map with parallax. They are
+decorative: no collision, no grid, no economy. The camera is bounded and zoom is
+limited to 0.45–1.8.
+
+### Replacement rules
+
+- One binding per visual slot: category, id, level, season, time.
+- The pivot is the front corner of the footprint, `0.5 / 1.0`.
+- Source art is 2× (192 × 96 px per tile); the engine draws it at half size.
+- Contact shadow stays in the sprite; cast shadow is a separate file.
+- Night and seasonal variants are optional per level.
+- If a binding is missing, the procedural painter stays. The player never sees
+  a hole.
+
+### Level language 1–10
+
+Levels 1–5 are implemented. Levels 6–10 are reserved in the manifest and visible
+in Asset Studio. Each level must change at least three of: roof tiers, roof
+material, wall material, entrance, courtyard, props, ornament, lighting. A colour
+shift alone is not a level.
+
+### Honest status
+
+The engine is ready for commercial art. The current art is not commercial art.
+Do not describe the procedural placeholders as final.

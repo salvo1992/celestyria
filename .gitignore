@@ -8,3 +8,7 @@ coverage
 test-results
 playwright-report
 screenshots/*.png
+
+art-kit/
+jade-dynasties-art-kit.zip
+public/jade-dynasties-art-kit.zip

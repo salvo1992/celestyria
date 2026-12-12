@@ -136,3 +136,38 @@ settings object (the repair path is tested in `tests/save.test.ts`).
 Honest conclusion: Phase 1.1 improves the world substantially, but the artistic
 bar of a professional city builder is **not fully reached** with procedural
 Canvas art. The external asset pipeline is ready for a real art pass.
+
+## Phase 1.2 verification (2026-12-10)
+
+Environment: cloud VM, Vite dev server, Chromium cloud browser at 780 × 1359
+(portrait preview) and the signed preview host. Real game, real store actions,
+real file uploads.
+
+| Check | Result |
+| --- | --- |
+| TypeScript (`tsc --noEmit`) | pass, 0 errors |
+| Vitest | 7 files / 74 tests pass (16 new asset, depth and path tests) |
+| Production build | pass (see build output) |
+| Manifest structure | 69 items, 83 building levels, engine measurements match `TILE_W`/`TILE_H` |
+| Naming contract | every item matches the snake_case pattern |
+| Binding resolution | most specific slot wins; fallback returns null |
+| Procedural fallback | no binding → painter; binding removed → painter returns |
+| Asset pack load | `assets/asset-pack.json` fetched, image loaded, palace L1 bound |
+| External sprite pivot | sample PNG aligned to the 4×4 plot at the front corner |
+| Depth rule | building depth = front corner Y (1008), citizen depth = feet Y |
+| Walk grid | path avoids every footprint and water, starts and ends at doors |
+| Save/load | Continue after reload restores the city and the palace level |
+| Graphics test scene | all buildings and levels, 10 roles, water, road, day/night |
+| Asset Studio | load sample, live scale/anchor/offset, level strip 1–10, export |
+| Console errors | none from the app; only the known preview-proxy 403 for `manifest.json` |
+
+Screenshots added: `24-phase12-city.png`, `25-asset-studio.png`,
+`26-external-sample.png`, `docs/artkit/reference-sheet.png`,
+`docs/artkit/graphics-test-day.png`, `docs/artkit/graphics-test-night.png`.
+
+Not verified: FPS on real phones, touch pinch on physical hardware, screen
+readers on the new map controls, and final external art (none delivered yet).
+
+Honest conclusion: the engine can now receive professional assets without code
+changes, and the depth bug is fixed. The art itself is still procedural and is
+not presented as final.

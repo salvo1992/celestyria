@@ -203,6 +203,86 @@ export function findRoadPath(roads: Set<string>, start: string, goal: string): s
   return null;
 }
 
+/**
+ * Door tile: front centre of the footprint, one tile outside it. Agents enter
+ * and leave a building here, never through a wall.
+ */
+export function doorTile(b: Building): { x: number; y: number } {
+  const def = BUILDINGS[b.type];
+  return { x: b.x + Math.floor(def.size.w / 2), y: b.y + def.size.h };
+}
+
+/** True when a walker may stand on this tile. Water and built footprints block. */
+export function isWalkable(state: GameState, x: number, y: number): boolean {
+  if (!isInsideMap(x, y)) return false;
+  if (terrainAt(x, y) === 'water') return false;
+  return !buildingAt(state, x, y);
+}
+
+/**
+ * Dijkstra on the walk grid. Roads cost 1, open ground 3, so citizens prefer
+ * roads but can still cross a meadow. Occupied footprints and water are never
+ * entered, which stops the accidental walk-through seen in Phase 1.1.
+ */
+export function findWalkPath(
+  state: GameState,
+  start: { x: number; y: number },
+  goal: { x: number; y: number },
+): { x: number; y: number }[] | null {
+  if (!isInsideMap(start.x, start.y) || !isInsideMap(goal.x, goal.y)) return null;
+  const goalKey = tileKey(goal.x, goal.y);
+  const startKey = tileKey(start.x, start.y);
+  if (startKey === goalKey) return [start];
+
+  const roads = new Set(state.roads);
+  const nodeKey = (x: number, y: number) => tileKey(x, y);
+  const dist = new Map<string, number>([[startKey, 0]]);
+  const cameFrom = new Map<string, string>();
+  const open: string[] = [startKey];
+  const settled = new Set<string>();
+
+  while (open.length) {
+    // Small grid: a linear scan for the cheapest node is fast enough.
+    let bestIdx = 0;
+    for (let i = 1; i < open.length; i += 1) {
+      if ((dist.get(open[i]) ?? Infinity) < (dist.get(open[bestIdx]) ?? Infinity)) bestIdx = i;
+    }
+    const current = open.splice(bestIdx, 1)[0];
+    if (current === goalKey) {
+      const path: { x: number; y: number }[] = [];
+      let node: string | undefined = current;
+      while (node) {
+        const [x, y] = node.split(',').map(Number);
+        path.push({ x, y });
+        node = cameFrom.get(node);
+      }
+      return path.reverse();
+    }
+    if (settled.has(current)) continue;
+    settled.add(current);
+    const [cx, cy] = current.split(',').map(Number);
+    const neighbours: [number, number][] = [
+      [cx + 1, cy],
+      [cx - 1, cy],
+      [cx, cy + 1],
+      [cx, cy - 1],
+    ];
+    for (const [nx, ny] of neighbours) {
+      // The goal may be a door tile that sits next to an occupied cell.
+      if (!isWalkable(state, nx, ny) && nodeKey(nx, ny) !== goalKey) continue;
+      const key = nodeKey(nx, ny);
+      const step = roads.has(key) ? 1 : 3;
+      const next = (dist.get(current) ?? Infinity) + step;
+      if (next < (dist.get(key) ?? Infinity)) {
+        dist.set(key, next);
+        cameFrom.set(key, current);
+        open.push(key);
+      }
+    }
+  }
+  return null;
+}
+
 export function nearestRoad(state: GameState, fromTile: { x: number; y: number }, maxRadius = 6): { x: number; y: number } | null {
   const roads = new Set(state.roads);
   let best: { x: number; y: number } | null = null;

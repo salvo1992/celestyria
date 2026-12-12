@@ -106,3 +106,34 @@ limits behind marketing language.
 
 Include the save export (Settings → Data → Export), the browser, the difficulty
 and the language. The save is versioned and validated, so it reproduces issues.
+
+## Phase 1.2 status
+
+- **The art is still procedural.** This phase builds the integration engine and
+  the production kit; it does not deliver final art. Every asset is marked
+  `procedural-fallback` in `ASSET_MANIFEST.json`.
+- **Levels 6–10 are not playable.** They are reserved in the manifest, visible in
+  Asset Studio and clamped by the simulation at level 5.
+- **Asset Studio is development only.** It is excluded from production builds and
+  never writes to a save. It changes texture bindings in memory only.
+- **No hot reload of an asset pack.** A new `asset-pack.json` is read when the
+  city scene starts; reload the page after replacing files.
+- **Depth is sprite-level, not per-pixel.** A citizen behind a roof is hidden by
+  the sprite bounds, not by a per-pixel mask. This is correct for isometric
+  sprites with transparent margins; a citizen standing inside a footprint is
+  prevented by the walk grid.
+- **No dynamic cast shadows from citizens.** Buildings and props have painted
+  contact shadows; a separate shadow layer is supported for external art.
+- **The backdrop is decorative.** Mountains, forest line, hills and haze have no
+  collision and no gameplay effect. They do not scroll at the same speed as the
+  map (intentional parallax).
+- **Water and terrain replacement is prepared, not exercised with final art.**
+  The registry supports `terrain:grass` and `water:surface` bindings; the
+  procedural drawing remains the default.
+- **The sample sprite is an engine export.** It proves the pipeline and pivot; it
+  is not a commercial asset and must be replaced.
+- **The preview proxy blocks `manifest.json`** with a 403 in the cloud preview.
+  The game itself is unaffected; the PWA manifest is served correctly by a normal
+  static host.
+- **FPS was not measured on real hardware.** The cloud browser is throttled in
+  background tabs, so no 60 FPS claim is made.

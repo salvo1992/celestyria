@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { Building, GameState } from '../core/types';
+import type { Building, GameState, Season } from '../core/types';
 import { BUILDINGS } from '../config/buildings';
 import { BUILD_ZONE, MAP_SIZE, terrainAt, tileKey } from '../world/terrain';
 import {
@@ -8,10 +8,10 @@ import {
   buildingAt,
   canPlaceRoad,
   checkPlacement,
-  findRoadPath,
+  doorTile,
+  findWalkPath,
   footprintCenter,
   gridToScreen,
-  nearestRoad,
   screenToTile,
 } from '../world/grid';
 import { useGameStore } from '../../store/gameStore';
@@ -35,6 +35,14 @@ import {
 } from './art';
 import { emitFx, onFx, type FxEvent } from './bridge';
 import { dayProgress, seasonOf } from '../simulation/economy';
+import {
+  assetRevision,
+  resolveAsset,
+  subscribeAssets,
+  type AssetBinding,
+  type AssetTime,
+} from './assets';
+import { loadAssetPack } from './assetLoader';
 
 const HW = TILE_W / 2;
 const HH = TILE_H / 2;
@@ -42,7 +50,22 @@ const HH = TILE_H / 2;
 interface BuildingView {
   image: Phaser.GameObjects.Image;
   scaffold?: Phaser.GameObjects.Image;
+  shadow?: Phaser.GameObjects.Image;
   signature: string;
+}
+
+interface BuildingVisual {
+  x: number;
+  y: number;
+  textureKey: string;
+  frame?: string;
+  originX: number;
+  originY: number;
+  scaleX: number;
+  scaleY: number;
+  frontY: number;
+  external: boolean;
+  binding?: AssetBinding;
 }
 
 interface AgentView {
@@ -55,6 +78,8 @@ interface AgentView {
   pauseAtEnd: number;
   role: string;
   frame: number;
+  frameCount: number;
+  frameSec: number;
   frameAt: number;
 }
 
@@ -126,6 +151,10 @@ export class CityScene extends Phaser.Scene {
   private lastRoadTile = '';
   private elapsed = 0;
   private gridShown = false;
+  private unsubscribeAssets?: () => void;
+  private visualTime: AssetTime = 'day';
+  private visualSeason: string = 'spring';
+  private zoomLimits = { min: 0.45, max: 1.8 };
 
   constructor() {
     super('city');
@@ -134,6 +163,7 @@ export class CityScene extends Phaser.Scene {
   create(): void {
     this.cameras.main.setBackgroundColor('#1d3a4f');
     this.ensureTextures();
+    this.spawnBackdrop();
     this.drawTerrain();
     this.spawnScenery();
     this.spawnWaterLife();
@@ -160,9 +190,26 @@ export class CityScene extends Phaser.Scene {
 
     this.setupInput();
     this.setupSync();
+    this.unsubscribeAssets = subscribeAssets(() => this.refreshExternalArt());
+    void loadAssetPack(this).then((result) => {
+      if (result && result.images > 0) this.refreshExternalArt();
+    });
     this.scale.on('resize', this.handleResize, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.shutdownScene, this);
     if (state) this.syncState(state);
+  }
+
+  /**
+   * Re-apply art after the Asset Studio or a new asset pack changes a binding.
+   * The simulation state is untouched: only textures and pivots change.
+   */
+  private refreshExternalArt(): void {
+    this.lastSynced = null;
+    const state = useGameStore.getState().game;
+    if (state) {
+      this.syncBuildings(state);
+      this.updateAgentTextures();
+    }
   }
 
   private initialZoom(): number {
@@ -198,6 +245,88 @@ export class CityScene extends Phaser.Scene {
 
   private addCanvas(key: string, canvas: HTMLCanvasElement): void {
     if (!this.textures.exists(key)) this.textures.addCanvas(key, canvas);
+  }
+
+  /**
+   * Decorative world outside the playable diamond. Nothing here is simulated:
+   * no collisions, no grid, no economy. It only stops the valley from looking
+   * like a platform floating in a void.
+   */
+  private spawnBackdrop(): void {
+    const center = gridToScreen(MAP_SIZE / 2, MAP_SIZE / 2);
+    const far = this.add.graphics().setDepth(-30000).setScrollFactor(0.3);
+    far.fillGradientStyle(0x18364a, 0x1c4356, 0x3d6a5c, 0x31604f, 1);
+    far.fillRect(center.x - 4200, center.y - 2800, 8400, 3600);
+
+    // Three mountain ranges with atmospheric falloff.
+    const ranges = [
+      { base: center.y - 980, color: 0x51747a, alpha: 0.55, peaks: 15, h: 330, span: 4200 },
+      { base: center.y - 690, color: 0x426a63, alpha: 0.7, peaks: 13, h: 260, span: 3600 },
+      { base: center.y - 430, color: 0x385c4e, alpha: 0.85, peaks: 11, h: 200, span: 3100 },
+    ];
+    for (const range of ranges) {
+      far.fillStyle(range.color, range.alpha);
+      far.beginPath();
+      far.moveTo(center.x - range.span, range.base + 260);
+      for (let i = 0; i <= range.peaks; i += 1) {
+        const x = center.x - range.span + (range.span * 2 * i) / range.peaks;
+        const peak = hash2(i, range.peaks, 3) * 0.55 + 0.45;
+        far.lineTo(x - range.span / (range.peaks * 2), range.base + (1 - peak) * range.h);
+        far.lineTo(x, range.base - peak * range.h * 0.18);
+      }
+      far.lineTo(center.x + range.span, range.base + 260);
+      far.closePath();
+      far.fillPath();
+    }
+
+    // Alpine snow on the nearest peaks.
+    for (let i = 0; i < 11; i += 1) {
+      const x = center.x - 3000 + (6000 * i) / 11;
+      const peak = hash2(i, 13, 5);
+      const top = center.y - 690 - peak * 120;
+      far.fillStyle(0xe8f1ef, 0.22);
+      far.beginPath();
+      far.moveTo(x, top);
+      far.lineTo(x + 26 + peak * 20, top + 30);
+      far.lineTo(x - 22 - peak * 16, top + 34);
+      far.closePath();
+      far.fillPath();
+    }
+
+    // Forest line and rolling hills.
+    far.fillStyle(0x2f5744, 0.85);
+    far.fillEllipse(center.x - 1500, center.y - 210, 1700, 300);
+    far.fillEllipse(center.x + 1350, center.y - 180, 2000, 330);
+    for (let i = 0; i < 150; i += 1) {
+      const x = center.x - 2600 + hash2(i, 61, 7) * 5200;
+      const y = center.y - 430 + hash2(i, 62, 7) * 120;
+      const h = 34 + hash2(i, 63, 7) * 66;
+      far.fillStyle(i % 3 === 0 ? 0x2c5546 : 0x34604b, 0.9);
+      far.fillTriangle(x, y - h, x - h * 0.36, y, x + h * 0.36, y);
+    }
+
+    // The river continues beyond the playable map, then fades into haze.
+    const riverY = gridToScreen(0, 35.5).y;
+    far.fillStyle(0x2b6d80, 0.75);
+    far.beginPath();
+    far.moveTo(center.x - 3400, riverY + 40);
+    far.lineTo(center.x - 900, riverY - 40);
+    far.lineTo(center.x + 3400, riverY + 30);
+    far.lineTo(center.x + 3400, riverY + 190);
+    far.lineTo(center.x - 3400, riverY + 220);
+    far.closePath();
+    far.fillPath();
+
+    // Light atmospheric bands between the ranges.
+    for (let i = 0; i < 4; i += 1) {
+      far.fillStyle(0xbfe3df, 0.045);
+      far.fillRect(center.x - 4200, center.y - 1200 + i * 240, 8400, 120);
+    }
+
+    // Ground haze at the horizon; drawn above mountains, below the map.
+    const haze = this.add.graphics().setDepth(-29000).setScrollFactor(0.55);
+    haze.fillGradientStyle(0xd8efe8, 0xd8efe8, 0x87b6a7, 0x87b6a7, 0);
+    haze.fillRect(center.x - 3200, center.y - 420, 6400, 500);
   }
 
   private ensureTextures(): void {
@@ -400,8 +529,12 @@ export class CityScene extends Phaser.Scene {
       }
     }
 
-    // Tiling grass grain inside the valley polygon.
-    const grain = this.add.tileSprite(0, 0, 1900, 1400, 'grass_noise').setDepth(-9950).setAlpha(0.5);
+    // Optional external grass texture replaces the procedural grain.
+    const grass = resolveAsset({ category: 'terrain', id: 'grass', season: this.visualSeason as Season });
+    const grain = this.add
+      .tileSprite(0, 0, 1900, 1400, grass ? grass.textureKey : 'grass_noise')
+      .setDepth(-9950)
+      .setAlpha(grass ? 1 : 0.5);
     const maskShape = this.make.graphics({}, false);
     const maskPts = [
       gridToScreen(0, 0),
@@ -416,6 +549,22 @@ export class CityScene extends Phaser.Scene {
     maskShape.closePath();
     maskShape.fillPath();
     grain.setMask(maskShape.createGeometryMask());
+
+    // Optional external water surface, one sprite per water tile.
+    const water = resolveAsset({ category: 'water', id: 'surface', season: this.visualSeason as Season });
+    if (water) {
+      for (let y = 0; y < MAP_SIZE; y += 1) {
+        for (let x = 0; x < MAP_SIZE; x += 1) {
+          if (terrainAt(x, y) !== 'water') continue;
+          const c = gridToScreen(x + 0.5, y + 0.5);
+          this.add
+            .image(c.x, c.y, water.textureKey, water.frame)
+            .setOrigin(0.5, 0.5)
+            .setScale(water.scale)
+            .setDepth(-9900);
+        }
+      }
+    }
 
     this.gridOverlay = this.add.graphics().setDepth(7900);
     this.spawnGroundDetail();
@@ -619,7 +768,7 @@ export class CityScene extends Phaser.Scene {
     this.input.on('wheel', (_pointer: Phaser.Input.Pointer, _over: unknown, _dx: number, dy: number) => {
       const pointer = this.input.activePointer;
       const before = cam.getWorldPoint(pointer.x, pointer.y);
-      const nextZoom = Phaser.Math.Clamp(cam.zoom - dy * 0.0012, 0.4, 1.9);
+      const nextZoom = Phaser.Math.Clamp(cam.zoom - dy * 0.0012, this.zoomLimits.min, this.zoomLimits.max);
       cam.setZoom(nextZoom);
       const after = cam.getWorldPoint(pointer.x, pointer.y);
       cam.scrollX += before.x - after.x;
@@ -724,45 +873,118 @@ export class CityScene extends Phaser.Scene {
     this.syncGlows(state);
   }
 
+  /**
+   * Resolve one building to a drawable visual. External art wins when a
+   * binding exists; otherwise the procedural painter is used. The pivot for
+   * external art is the front (south) corner of the footprint diamond, so the
+   * plot never moves when an image is replaced.
+   */
+  private buildingVisual(b: Building): BuildingVisual {
+    const def = BUILDINGS[b.type];
+    const front = gridToScreen(b.x + def.size.w, b.y + def.size.h);
+    const center = footprintCenter(b.x, b.y, def.size.w, def.size.h);
+    const external = resolveAsset({
+      category: 'building',
+      id: b.type,
+      level: b.level,
+      season: this.visualSeason as Season,
+      time: this.visualTime,
+    });
+    if (external) {
+      return {
+        x: front.x + external.offset.x,
+        y: front.y + external.offset.y,
+        textureKey: external.textureKey,
+        frame: external.frame,
+        originX: external.origin.x,
+        originY: external.origin.y,
+        scaleX: external.scale,
+        scaleY: external.scale,
+        frontY: front.y,
+        external: true,
+        binding: external,
+      };
+    }
+    const art = paintBuilding(b.type, b.level);
+    const key = `bld:${b.type}:${b.level}`;
+    this.addCanvas(key, art.canvas);
+    return {
+      x: center.x,
+      y: center.y,
+      textureKey: key,
+      originX: art.originX,
+      originY: art.originY,
+      scaleX: 1 / ART_SCALE,
+      scaleY: 1 / ART_SCALE,
+      frontY: front.y,
+      external: false,
+    };
+  }
+
+  private applyVisual(view: BuildingView, visual: BuildingVisual): void {
+    const image = view.image;
+    if (image.texture.key !== visual.textureKey) {
+      image.setTexture(visual.textureKey, visual.frame);
+    }
+    image.setOrigin(visual.originX, visual.originY);
+    image.setScale(visual.scaleX, visual.scaleY);
+    image.setPosition(visual.x, visual.y);
+    image.setDepth(visual.frontY);
+
+    if (visual.binding?.shadowTextureKey) {
+      const offset = visual.binding.shadowOffset ?? { x: 0, y: 0 };
+      if (!view.shadow) {
+        view.shadow = this.add.image(0, 0, visual.binding.shadowTextureKey).setAlpha(0.55);
+      } else if (view.shadow.texture.key !== visual.binding.shadowTextureKey) {
+        view.shadow.setTexture(visual.binding.shadowTextureKey);
+      }
+      view.shadow
+        .setOrigin(visual.originX, visual.originY)
+        .setScale(visual.scaleX, visual.scaleY)
+        .setPosition(visual.x + offset.x, visual.y + offset.y)
+        .setDepth(visual.frontY - 1);
+    } else if (view.shadow) {
+      view.shadow.destroy();
+      view.shadow = undefined;
+    }
+  }
+
   private syncBuildings(state: GameState): void {
     const seen = new Set<string>();
     const store = useGameStore.getState();
+    const season = seasonOf(state.elapsed);
+    this.visualSeason = season;
+    const revision = assetRevision();
     for (const b of state.buildings) {
       seen.add(b.id);
       const def = BUILDINGS[b.type];
-      const signature = `${b.type}:${b.level}:${b.status}:${b.pendingEndsAt ?? 0}`;
-      const center = footprintCenter(b.x, b.y, def.size.w, def.size.h);
+      const signature = `${b.type}:${b.level}:${b.status}:${b.pendingEndsAt ?? 0}:${revision}:${this.visualTime}:${season}`;
+      const visual = this.buildingVisual(b);
       let view = this.buildingViews.get(b.id);
 
       if (!view) {
-        const art = paintBuilding(b.type, b.level);
-        const key = `bld:${b.type}:${b.level}`;
-        this.addCanvas(key, art.canvas);
         const image = this.add
-          .image(center.x, center.y, key)
-          .setOrigin(art.originX, art.originY)
-          .setDisplaySize(art.canvas.width / ART_SCALE, art.canvas.height / ART_SCALE)
-          .setDepth(center.y);
+          .image(visual.x, visual.y, visual.textureKey, visual.frame)
+          .setOrigin(visual.originX, visual.originY)
+          .setScale(visual.scaleX, visual.scaleY)
+          .setDepth(visual.frontY);
         view = { image, signature };
         this.buildingViews.set(b.id, view);
+        this.applyVisual(view, visual);
         image.setScale(image.scaleX * 1.06, image.scaleY * 1.06);
         this.tweens.add({
           targets: image,
-          scaleX: image.scaleX / 1.06,
-          scaleY: image.scaleY / 1.06,
+          scaleX: visual.scaleX,
+          scaleY: visual.scaleY,
           duration: 320,
           ease: 'Back.easeOut',
         });
       } else if (view.signature !== signature) {
-        const art = paintBuilding(b.type, b.level);
-        const key = `bld:${b.type}:${b.level}`;
-        this.addCanvas(key, art.canvas);
-        view.image.setTexture(key);
-        view.image.setOrigin(art.originX, art.originY);
-        view.image.setDisplaySize(art.canvas.width / ART_SCALE, art.canvas.height / ART_SCALE);
+        this.applyVisual(view, visual);
         view.signature = signature;
+      } else {
+        view.image.setDepth(visual.frontY);
       }
-      view.image.setDepth(center.y);
 
       // Construction visuals.
       const needsScaffold = b.status !== 'ready';
@@ -771,16 +993,16 @@ export class CityScene extends Phaser.Scene {
         const key = `scaffold:${def.size.w}x${def.size.h}`;
         this.addCanvas(key, art.canvas);
         view.scaffold = this.add
-          .image(center.x, center.y, key)
+          .image(visual.x, visual.y, key)
           .setOrigin(art.originX, art.originY)
           .setDisplaySize(art.canvas.width / ART_SCALE, art.canvas.height / ART_SCALE)
-          .setDepth(center.y + 2)
+          .setDepth(visual.frontY + 2)
           .setAlpha(0.9);
       } else if (!needsScaffold && view.scaffold) {
         view.scaffold.destroy();
         view.scaffold = undefined;
       }
-      if (view.scaffold) view.scaffold.setDepth(center.y + 2);
+      if (view.scaffold) view.scaffold.setDepth(visual.frontY + 2);
       view.image.setAlpha(b.status === 'building' ? 0.45 : b.status === 'upgrading' ? 0.82 : 1);
     }
 
@@ -788,6 +1010,7 @@ export class CityScene extends Phaser.Scene {
       if (seen.has(id)) continue;
       view.image.destroy();
       view.scaffold?.destroy();
+      view.shadow?.destroy();
       this.buildingViews.delete(id);
     }
 
@@ -830,8 +1053,9 @@ export class CityScene extends Phaser.Scene {
         glow = { image, buildingId: b.id };
         this.glows.push(glow);
       }
+      const front = gridToScreen(b.x + def.size.w, b.y + def.size.h);
       glow.image.setPosition(center.x, center.y - (b.type === 'palace' ? 40 : 10));
-      glow.image.setDepth(center.y + 4);
+      glow.image.setDepth(front.y + 4);
     }
     this.glows = this.glows.filter((g) => {
       if (seen.has(g.buildingId)) return true;
@@ -847,13 +1071,27 @@ export class CityScene extends Phaser.Scene {
     }
     while (this.agents.length < desired) {
       const role = AGENT_ROLES[this.agents.length % AGENT_ROLES.length];
+      const look = this.agentTexture(role, 0);
       const image = this.add
-        .image(0, 0, `agent_${role}`)
+        .image(0, 0, look.key, look.frame)
         .setOrigin(0.5, 1)
         .setScale(0.3)
         .setDepth(5000)
         .setAlpha(0);
-      this.agents.push({ image, path: [], index: 0, speed: 16, wait: Math.random() * 2, groundY: 0, pauseAtEnd: 0, role, frame: 0, frameAt: 0 });
+      this.agents.push({
+        image,
+        path: [],
+        index: 0,
+        speed: 16,
+        wait: Math.random() * 2,
+        groundY: 0,
+        pauseAtEnd: 0,
+        role,
+        frame: 0,
+        frameCount: 2,
+        frameSec: 0.2,
+        frameAt: 0,
+      });
     }
     if (this.elapsed >= this.agentRouteIn) {
       this.agentRouteIn = this.elapsed + 4 + Math.random() * 4;
@@ -875,7 +1113,12 @@ export class CityScene extends Phaser.Scene {
     const home = Phaser.Utils.Array.GetRandom(homes);
     const target = targets.length ? Phaser.Utils.Array.GetRandom(targets) : Phaser.Utils.Array.GetRandom(homes);
     agent.role = roleForBuilding(target.type);
-    agent.image.setTexture(`agent_${agent.role}`);
+    const look = this.agentTexture(agent.role, 0);
+    const external = resolveAsset({ category: 'character', id: agent.role, time: this.visualTime });
+    agent.frame = 0;
+    agent.frameCount = Math.max(2, external?.frames?.length ?? 2);
+    agent.frameSec = external?.fps ? 1 / external.fps : 0.2;
+    agent.image.setTexture(look.key, look.frame);
     const path = this.buildAgentPath(state, home, target);
     agent.path = path;
     agent.index = 0;
@@ -887,34 +1130,33 @@ export class CityScene extends Phaser.Scene {
     }
   }
 
-  private entryTile(b: Building): { x: number; y: number } {
-    const def = BUILDINGS[b.type];
-    return { x: b.x + Math.floor(def.size.w / 2), y: b.y + def.size.h };
+  private agentTexture(role: string, frame: number): { key: string; frame?: string } {
+    const external = resolveAsset({ category: 'character', id: role, time: this.visualTime });
+    if (external) {
+      return { key: external.textureKey, frame: external.frames?.[frame] ?? external.frame };
+    }
+    return { key: `agent_${role}${frame ? '_b' : ''}` };
   }
 
-  private buildAgentPath(state: GameState, from: Building, to: Building): { x: number; y: number }[] {
-    const fromTile = this.entryTile(from);
-    const toTile = this.entryTile(to);
-    const points: { x: number; y: number }[] = [];
-    const fromCenter = footprintCenter(from.x, from.y, BUILDINGS[from.type].size.w, BUILDINGS[from.type].size.h);
-    const toCenter = footprintCenter(to.x, to.y, BUILDINGS[to.type].size.w, BUILDINGS[to.type].size.h);
-    points.push({ x: fromCenter.x, y: fromCenter.y + 6 });
-
-    const startRoad = nearestRoad(state, fromTile, 8);
-    const endRoad = nearestRoad(state, toTile, 8);
-    if (startRoad && endRoad) {
-      const path = findRoadPath(new Set(state.roads), tileKey(startRoad.x, startRoad.y), tileKey(endRoad.x, endRoad.y));
-      if (path && path.length > 1) {
-        path.forEach((key, i) => {
-          if (i === 0) return;
-          const [x, y] = key.split(',').map(Number);
-          const c = gridToScreen(x + 0.5, y + 0.5);
-          points.push({ x: c.x + Phaser.Math.FloatBetween(-6, 6), y: c.y + 4 });
-        });
-      }
+  private updateAgentTextures(): void {
+    for (const agent of this.agents) {
+      const look = this.agentTexture(agent.role, agent.frame);
+      agent.image.setTexture(look.key, look.frame);
     }
-    points.push({ x: toCenter.x, y: toCenter.y + 8 });
-    return points;
+  }
+
+  /**
+   * Walk from door to door on the walk grid. Water and built footprints are
+   * blocked, so a citizen goes behind or around a building, never through it.
+   */
+  private buildAgentPath(state: GameState, from: Building, to: Building): { x: number; y: number }[] {
+    const tiles = findWalkPath(state, doorTile(from), doorTile(to));
+    if (!tiles || !tiles.length) return [];
+    return tiles.map((t, i) => {
+      const c = gridToScreen(t.x + 0.5, t.y + 0.5);
+      const sway = i === 0 || i === tiles.length - 1 ? 0 : hash2(t.x, t.y, 17) * 6 - 3;
+      return { x: c.x + sway, y: c.y + 3 };
+    });
   }
 
   /* -------------------------------------------------------------- */
@@ -1041,10 +1283,11 @@ export class CityScene extends Phaser.Scene {
         agent.image.y += Math.sin(this.elapsed * 9 + agent.image.x * 0.05) * 0.25;
         agent.image.setAlpha(Math.min(1, agent.image.alpha + dt * 3));
         agent.frameAt += dt;
-        if (agent.frameAt > 0.2) {
+        if (agent.frameAt > agent.frameSec) {
           agent.frameAt = 0;
-          agent.frame ^= 1;
-          agent.image.setTexture(`agent_${agent.role}${agent.frame ? '_b' : ''}`);
+          agent.frame = (agent.frame + 1) % agent.frameCount;
+          const look = this.agentTexture(agent.role, agent.frame);
+          agent.image.setTexture(look.key, look.frame);
         }
       }
     }
@@ -1101,7 +1344,7 @@ export class CityScene extends Phaser.Scene {
       const distance = Phaser.Math.Distance.Between(p1.x, p1.y, p2.x, p2.y);
       if (this.pinchDistance > 0) {
         const factor = distance / this.pinchDistance;
-        cam.setZoom(Phaser.Math.Clamp(cam.zoom * factor, 0.4, 1.9));
+        cam.setZoom(Phaser.Math.Clamp(cam.zoom * factor, this.zoomLimits.min, this.zoomLimits.max));
       }
       this.pinchDistance = distance;
     } else {
@@ -1273,6 +1516,12 @@ export class CityScene extends Phaser.Scene {
     // Moonlight stays readable: a deep blue evening, never a black screen.
     const nightAlpha = (1 - daylight) * 0.5;
     this.nightOverlay.setAlpha(nightAlpha);
+    const bucket: AssetTime = daylight < 0.35 ? 'night' : 'day';
+    if (bucket !== this.visualTime) {
+      this.visualTime = bucket;
+      // Only rebuild when the artist supplied time-specific art.
+      this.lastSynced = null;
+    }
     const season = seasonOf(state.elapsed);
     const seasonColor = season === 'spring' ? 0xff92ba : season === 'summer' ? 0xffc83d : season === 'autumn' ? 0xe58a3a : 0x9fc7ff;
     this.seasonOverlay.setFillStyle(seasonColor, 0.07);
@@ -1284,6 +1533,7 @@ export class CityScene extends Phaser.Scene {
   private shutdownScene(): void {
     this.unsubscribe?.();
     this.unsubscribeFx?.();
+    this.unsubscribeAssets?.();
     this.scale.off('resize', this.handleResize, this);
   }
 }
@@ -1309,6 +1559,27 @@ export function projectTileToPage(tx: number, ty: number): { x: number; y: numbe
     x: rect.left + (world.x - cam.worldView.x) * cam.zoom * scaleX,
     y: rect.top + (world.y - cam.worldView.y) * cam.zoom * scaleY,
   };
+}
+
+/** Zoom from the HUD buttons, clamped to the same limits as wheel and pinch. */
+export function zoomCamera(delta: number): void {
+  const cam = activeGame?.scene.getScene('city')?.cameras.main;
+  if (!cam) return;
+  cam.zoomTo(Phaser.Math.Clamp(cam.zoom + delta, 0.45, 1.8), 180, 'Sine.easeOut');
+}
+
+/** Camera home: back to the palace, at a readable zoom. */
+export function focusPalace(): void {
+  const game = activeGame;
+  const scene = game?.scene.getScene('city') as CityScene | null;
+  const state = useGameStore.getState().game;
+  const palace = state?.buildings.find((b) => b.type === 'palace');
+  if (!scene || !palace) return;
+  const def = BUILDINGS[palace.type];
+  const center = footprintCenter(palace.x, palace.y, def.size.w, def.size.h);
+  const cam = scene.cameras.main;
+  cam.pan(center.x, center.y, 550, 'Sine.easeInOut');
+  if (cam.zoom < 0.7) cam.zoomTo(0.95, 400);
 }
 
 /** Dev helper: centre the camera on a tile at a given zoom. */

@@ -54,3 +54,26 @@ mobile GPUs. Screenshots in `screenshots/` are in-game captures.
 > All artwork, audio and code © 2026 The Viking of the Web. Phaser is © Anthony
 > Catlin and contributors, MIT license. React, Vite, Zustand and other
 > dependencies retain their respective licenses.
+
+## Phase 1.2 — external asset pipeline
+
+No external art has been delivered yet. The pipeline is ready and tested with a
+sample sprite that is **exported from this project's own procedural painter**
+(`public/assets/sample/palace_l1.png`). It is a pipeline test, not third-party
+art and not final art.
+
+When external assets arrive:
+
+1. Record each file in this document: file, author or studio, licence, source,
+   date and permitted uses.
+2. Keep the signed licence or invoice with the delivery.
+3. Do not accept an asset without a licence record; the manifest acceptance
+   checklist requires it.
+4. AI-generated images are allowed only if the producer declares the model, the
+   prompt ownership and the commercial terms, and the style matches the art
+   direction.
+5. Fonts must be licensed for embedding if a custom font is supplied. The
+   current build uses system fonts only.
+
+The runtime loader does not download anything from third parties. It reads files
+from the project's own `public/assets/` folder.

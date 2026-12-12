@@ -1,211 +1,1724 @@
 {
   "$schema": "https://example.local/jade-dynasties/asset-manifest.schema.json",
   "project": "Jade Dynasties",
-  "phase": "1.1",
-  "artDirection": "docs/ART_DIRECTION.md",
-  "requirements": "docs/ASSET_REQUIREMENTS.md",
-  "licenses": "docs/ASSET_LICENSES.md",
-  "scale": {
-    "tileWidth": 64,
-    "tileHeight": 32,
-    "pixelsPerTile": 64,
-    "orientation": "isometric-2-1",
-    "anchor": "bottom-center-of-plot-diamond",
-    "transparentBackground": true
-  },
-  "pipeline": {
-    "source": "PNG or WebP lossless, straight alpha, no baked shadows",
-    "naming": "<category>_<id>_<state>_<variant>_<frame>.png",
-    "frameGrid": "atlas per category, frames left-to-right",
-    "animationFps": 8,
-    "colourSpace": "sRGB",
-    "lighting": "top-left key light, neutral albedo"
-  },
-  "assets": [
-    {
-      "id": "palace",
-      "category": "building",
-      "civilization": "dragon",
-      "size": { "w": 4, "h": 4 },
-      "anchor": { "x": 0.5, "y": 0.94 },
-      "levels": [1, 2, 3, 4, 5],
-      "filePattern": "buildings/palace_l{level}.png",
-      "variants": 1,
-      "frames": 1,
-      "status": "procedural",
-      "notes": "Each level must change roof tiers, materials, courtyard and ornament, not only colour."
+  "phase": "1.2",
+  "version": 2,
+  "civilization": "dragon",
+  "credit": "Developed by The Viking of the Web",
+  "engine": {
+    "projection": "isometric-2:1",
+    "tile": {
+      "worldWidth": 96,
+      "worldHeight": 48,
+      "ratio": "2:1"
     },
-    {
-      "id": "house",
-      "category": "building",
-      "civilization": "dragon",
-      "size": { "w": 2, "h": 2 },
-      "anchor": { "x": 0.5, "y": 0.94 },
-      "levels": [1, 2, 3, 4, 5],
-      "filePattern": "buildings/house_l{level}.png",
-      "variants": 3,
-      "frames": 1,
-      "status": "procedural"
-    },
-    {
-      "id": "paddy",
-      "category": "building",
-      "civilization": "dragon",
-      "size": { "w": 2, "h": 2 },
-      "anchor": { "x": 0.5, "y": 0.94 },
-      "levels": [1, 2, 3, 4, 5],
-      "filePattern": "buildings/paddy_l{level}.png",
-      "variants": 1,
-      "frames": 4,
-      "frameStates": ["seedling", "growing", "ripe", "harvested"],
-      "status": "procedural",
-      "notes": "Growth frames must follow the season and harvest cycle."
-    },
-    {
-      "id": "lumber",
-      "category": "building",
-      "size": { "w": 2, "h": 2 },
-      "levels": [1, 2, 3, 4, 5],
-      "filePattern": "buildings/lumber_l{level}.png",
-      "frames": 1,
-      "status": "procedural"
-    },
-    {
-      "id": "quarry",
-      "category": "building",
-      "size": { "w": 2, "h": 2 },
-      "levels": [1, 2, 3, 4, 5],
-      "filePattern": "buildings/quarry_l{level}.png",
-      "frames": 1,
-      "status": "procedural"
-    },
-    {
-      "id": "warehouse",
-      "category": "building",
-      "size": { "w": 2, "h": 2 },
-      "levels": [1, 2, 3, 4, 5],
-      "filePattern": "buildings/warehouse_l{level}.png",
-      "frames": 1,
-      "status": "procedural"
-    },
-    {
-      "id": "market",
-      "category": "building",
-      "size": { "w": 2, "h": 2 },
-      "levels": [1, 2, 3, 4, 5],
-      "filePattern": "buildings/market_l{level}.png",
-      "frames": 1,
-      "animatedProps": ["awning", "lantern", "clients"],
-      "status": "procedural"
-    },
-    {
-      "id": "temple",
-      "category": "building",
-      "size": { "w": 3, "h": 3 },
-      "levels": [1, 2, 3, 4, 5],
-      "filePattern": "buildings/temple_l{level}.png",
-      "frames": 1,
-      "status": "procedural"
-    },
-    {
-      "id": "tree_sakura",
-      "category": "vegetation",
-      "size": { "w": 2, "h": 2 },
-      "filePattern": "vegetation/tree_sakura_v{variant}.png",
-      "variants": 5,
-      "frames": 1,
-      "windFrames": 4,
-      "status": "procedural"
-    },
-    {
-      "id": "tree_bamboo",
-      "category": "vegetation",
-      "size": { "w": 1, "h": 1 },
-      "filePattern": "vegetation/tree_bamboo_v{variant}.png",
-      "variants": 4,
-      "windFrames": 4,
-      "status": "procedural"
-    },
-    {
-      "id": "tree_pine",
-      "category": "vegetation",
-      "size": { "w": 2, "h": 2 },
-      "filePattern": "vegetation/tree_pine_v{variant}.png",
-      "variants": 4,
-      "windFrames": 4,
-      "status": "procedural"
-    },
-    {
-      "id": "tree_common",
-      "category": "vegetation",
-      "size": { "w": 2, "h": 2 },
-      "filePattern": "vegetation/tree_common_v{variant}.png",
-      "variants": 3,
-      "windFrames": 4,
-      "status": "procedural"
-    },
-    {
-      "id": "bush",
-      "category": "vegetation",
-      "size": { "w": 1, "h": 1 },
-      "filePattern": "vegetation/bush_v{variant}.png",
-      "variants": 5,
-      "status": "procedural"
-    },
-    {
-      "id": "flower",
-      "category": "vegetation",
-      "size": { "w": 1, "h": 1 },
-      "filePattern": "vegetation/flower_v{variant}.png",
-      "variants": 6,
-      "status": "procedural"
-    },
-    {
-      "id": "rock",
-      "category": "vegetation",
-      "size": { "w": 1, "h": 1 },
-      "filePattern": "vegetation/rock_v{variant}.png",
-      "variants": 5,
-      "status": "procedural"
-    },
-    {
-      "id": "water_decal",
-      "category": "water",
-      "size": { "w": 4, "h": 4 },
-      "filePattern": "water/water_decal_v{variant}.png",
-      "variants": 3,
-      "frames": 6,
-      "status": "missing-external",
-      "notes": "Animated normal/foam textures are not available yet; water is still drawn procedurally."
-    },
-    {
-      "id": "citizen",
-      "category": "character",
-      "size": { "w": 1, "h": 1 },
-      "anchor": { "x": 0.5, "y": 1 },
-      "filePattern": "characters/citizen_{role}_walk_{frame}.png",
-      "roles": [
-        "farmer",
-        "farmerWoman",
-        "merchant",
-        "artisan",
-        "woodcutter",
-        "miner",
-        "builder",
-        "monk",
-        "child",
-        "guard"
+    "projectionFormula": "screenX = (gridX - gridY) * 48; screenY = (gridX + gridY) * 24",
+    "camera": {
+      "azimuthDeg": 45,
+      "elevationDeg": 30,
+      "looksFrom": "south-east toward north-west",
+      "zoomRange": [
+        0.45,
+        1.8
       ],
-      "frames": 2,
-      "status": "procedural",
-      "notes": "Two-frame walk cycle only; a full 6-frame cycle is required for production quality."
+      "defaultZoom": [
+        0.5,
+        1.1
+      ],
+      "dprMax": 2
+    },
+    "light": {
+      "direction": "north-west, upper-left",
+      "elevationDeg": 45,
+      "colourTemperature": "warm key, blue-green shade",
+      "contactShadow": "included in the main sprite, soft ellipse",
+      "castShadow": "separate layer, 45° to the south-east, no baked shadows in the sprite"
+    },
+    "anchor": {
+      "description": "bottom centre of the footprint diamond, at the front (south-east) corner",
+      "normalised": {
+        "x": 0.5,
+        "y": 1
+      },
+      "units": "image pixels before scaling"
+    },
+    "source": {
+      "density": 2,
+      "pixelsPerTile": {
+        "w": 192,
+        "h": 96
+      },
+      "reason": "Tiles are 96×48 world px. At 1.8× zoom on a 2× DPR screen one tile covers ~346×173 device px; 2× source keeps the sprite crisp without exceeding mobile texture memory.",
+      "colourSpace": "sRGB",
+      "formats": [
+        "PNG-24 straight alpha",
+        "WebP lossless"
+      ],
+      "maxAtlas": {
+        "w": 2048,
+        "h": 2048
+      },
+      "paddingPx": 2,
+      "memoryBudgetMB": 96,
+      "maxSingleTextureMB": 16
+    },
+    "depth": {
+      "sorting": "screen Y of the front footprint line (screenY of the south corner)",
+      "rules": [
+        "Building depth = screen Y of the front corner of the footprint.",
+        "Character depth = screen Y of the feet.",
+        "A character behind a building has a smaller Y and is drawn first.",
+        "Never sort by footprint centre: it lets actors overlap roofs."
+      ]
+    },
+    "door": {
+      "tile": "x + floor(width / 2), y + height (first tile south of the footprint)",
+      "usage": "Agents enter and leave here; walk grids block occupied footprints."
+    },
+    "animation": {
+      "format": "horizontal spritesheet or atlas frames, left-to-right",
+      "recommendedFps": 8,
+      "walkFps": 10,
+      "frames": {
+        "treeWind": 4,
+        "water": 6,
+        "walk": 6,
+        "work": 2
+      }
+    }
+  },
+  "naming": {
+    "pattern": "<category>/<id>_l<level>_v<variant>_<state>_<frame>.png",
+    "rules": [
+      "Lower case, underscores only.",
+      "Level is 1–10, two digits optional.",
+      "Variant starts at 1.",
+      "State: day, night, spring, summer, autumn, winter, seed, grow, ripe, harvest.",
+      "Shadow files end in _shadow, emissive masks end in _emissive.",
+      "No spaces, accents or version numbers in file names."
+    ]
+  },
+  "delivery": {
+    "docs": [
+      "docs/ART_DIRECTION.md",
+      "docs/ASSET_REQUIREMENTS.md",
+      "docs/ASSET_NAMING.md",
+      "docs/SPRITE_INTEGRATION.md"
+    ],
+    "integration": "assets/asset-pack.json (images + bindings), loaded at runtime; missing assets fall back to procedural art.",
+    "checklist": [
+      "Anchor matches the manifest and the footprint.",
+      "No cast shadow inside the sprite; contact shadow only.",
+      "Silhouette reads at 45 % and 180 % zoom.",
+      "No seams at tile edges.",
+      "Licence and author listed in ASSET_LICENSES.md."
+    ]
+  },
+  "levelLanguage": [
+    "Timber and thatch, single volume, plain door",
+    "Plaster infill, first roof course, small porch",
+    "Tiled hipped roof, red columns, lattice windows",
+    "Second roof tier, side wing, stone plinth",
+    "Courtyard wall, gate, lanterns, banners",
+    "Second storey, painted frieze, stone stairs",
+    "Double eaves, ridge ornaments, inner court",
+    "Bell or drum tower, glazed tiles, garden",
+    "Grand gate, marble terrace, bronze ornaments",
+    "Full imperial complex, five roof tiers, gilded ridge"
+  ],
+  "categories": [
+    {
+      "id": "buildings",
+      "label": "Buildings",
+      "items": [
+        {
+          "id": "palace",
+          "name": "Governor's palace",
+          "category": "building",
+          "footprint": {
+            "w": 4,
+            "h": 4
+          },
+          "levels": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "variants": 1,
+          "frames": 1,
+          "priority": "phase-1.2-reference",
+          "modular": true,
+          "filePattern": "buildings/palace_l{level}_v{variant}.png",
+          "shadow": "buildings/palace_l{level}_shadow.png",
+          "nightVariant": "buildings/palace_l{level}_night.png",
+          "seasonal": [],
+          "status": "procedural-fallback",
+          "notes": "Reference building. Level 10 is the imperial palace with five roof tiers, side halls and a walled forecourt."
+        },
+        {
+          "id": "house",
+          "name": "Courtyard house",
+          "category": "building",
+          "footprint": {
+            "w": 2,
+            "h": 2
+          },
+          "levels": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "variants": 3,
+          "frames": 1,
+          "priority": "phase-1.2-reference",
+          "modular": true,
+          "filePattern": "buildings/house_l{level}_v{variant}.png",
+          "shadow": "buildings/house_l{level}_shadow.png",
+          "nightVariant": "buildings/house_l{level}_night.png",
+          "seasonal": [],
+          "status": "procedural-fallback",
+          "notes": "Three variants: plaster, timber and wealthy tiled. Levels add a second storey, then a wing."
+        },
+        {
+          "id": "paddy",
+          "name": "Rice paddy",
+          "category": "building",
+          "footprint": {
+            "w": 2,
+            "h": 2
+          },
+          "levels": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "variants": 1,
+          "frames": 1,
+          "priority": "phase-1.2-reference",
+          "modular": true,
+          "filePattern": "buildings/paddy_l{level}_v{variant}.png",
+          "shadow": "buildings/paddy_l{level}_shadow.png",
+          "nightVariant": "buildings/paddy_l{level}_night.png",
+          "seasonal": [
+            "spring",
+            "summer",
+            "autumn",
+            "winter"
+          ],
+          "status": "procedural-fallback",
+          "notes": "Four growth states per season, independent of the level. Water level and bund height stay constant."
+        },
+        {
+          "id": "lumber",
+          "name": "Lumber camp",
+          "category": "building",
+          "footprint": {
+            "w": 2,
+            "h": 2
+          },
+          "levels": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "variants": 1,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "buildings/lumber_l{level}_v{variant}.png",
+          "shadow": "buildings/lumber_l{level}_shadow.png",
+          "nightVariant": "buildings/lumber_l{level}_night.png",
+          "seasonal": [],
+          "status": "procedural-fallback",
+          "notes": "Saw pit, log stacks and a drying rack. Levels add a workshop and a crane."
+        },
+        {
+          "id": "quarry",
+          "name": "Stone quarry",
+          "category": "building",
+          "footprint": {
+            "w": 2,
+            "h": 2
+          },
+          "levels": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "variants": 1,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "buildings/quarry_l{level}_v{variant}.png",
+          "shadow": "buildings/quarry_l{level}_shadow.png",
+          "nightVariant": "buildings/quarry_l{level}_night.png",
+          "seasonal": [],
+          "status": "procedural-fallback",
+          "notes": "Cut terraces, crane and rubble. Levels add a cutting shed and a winch."
+        },
+        {
+          "id": "warehouse",
+          "name": "Granary warehouse",
+          "category": "building",
+          "footprint": {
+            "w": 2,
+            "h": 2
+          },
+          "levels": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "variants": 1,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "buildings/warehouse_l{level}_v{variant}.png",
+          "shadow": "buildings/warehouse_l{level}_shadow.png",
+          "nightVariant": "buildings/warehouse_l{level}_night.png",
+          "seasonal": [],
+          "status": "procedural-fallback",
+          "notes": "Raised floor, sacks, tally board. Levels add a second bay and a loading porch."
+        },
+        {
+          "id": "market",
+          "name": "Market square",
+          "category": "building",
+          "footprint": {
+            "w": 3,
+            "h": 2
+          },
+          "levels": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "variants": 1,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "buildings/market_l{level}_v{variant}.png",
+          "shadow": "buildings/market_l{level}_shadow.png",
+          "nightVariant": "buildings/market_l{level}_night.png",
+          "seasonal": [],
+          "status": "procedural-fallback",
+          "notes": "Awning, stalls, baskets. Separate animated props: awning sway, hanging lantern, client queue."
+        },
+        {
+          "id": "temple",
+          "name": "Ancestral temple",
+          "category": "building",
+          "footprint": {
+            "w": 3,
+            "h": 3
+          },
+          "levels": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "variants": 1,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "buildings/temple_l{level}_v{variant}.png",
+          "shadow": "buildings/temple_l{level}_shadow.png",
+          "nightVariant": "buildings/temple_l{level}_night.png",
+          "seasonal": [],
+          "status": "procedural-fallback",
+          "notes": "Stone stair, gate, incense burner. Levels add a pagoda storey and a bell tower."
+        },
+        {
+          "id": "lantern",
+          "name": "Stone lantern",
+          "category": "building",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": false,
+          "filePattern": "buildings/lantern_l{level}_v{variant}.png",
+          "shadow": "buildings/lantern_l{level}_shadow.png",
+          "nightVariant": "buildings/lantern_l{level}_night.png",
+          "seasonal": [],
+          "status": "procedural-fallback",
+          "notes": "Single level. Emissive lamp mask plus a night glow sprite."
+        },
+        {
+          "id": "sakura",
+          "name": "Cherry tree",
+          "category": "building",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 5,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": false,
+          "filePattern": "buildings/sakura_l{level}_v{variant}.png",
+          "shadow": "buildings/sakura_l{level}_shadow.png",
+          "nightVariant": "buildings/sakura_l{level}_night.png",
+          "seasonal": [],
+          "status": "procedural-fallback",
+          "notes": "Wind animation: 4 frames, 8 fps, ≤ 4°. Petals are a separate particle."
+        },
+        {
+          "id": "pond",
+          "name": "Garden pond",
+          "category": "building",
+          "footprint": {
+            "w": 2,
+            "h": 2
+          },
+          "levels": [
+            1
+          ],
+          "variants": 1,
+          "frames": 6,
+          "priority": "phase-1.2",
+          "modular": false,
+          "filePattern": "buildings/pond_l{level}_v{variant}.png",
+          "shadow": "buildings/pond_l{level}_shadow.png",
+          "nightVariant": "buildings/pond_l{level}_night.png",
+          "seasonal": [],
+          "status": "procedural-fallback",
+          "notes": "Animated water surface, lily pads and stones as separate layers."
+        }
+      ]
     },
     {
-      "id": "ui_icons",
-      "category": "ui",
-      "format": "svg",
-      "filePattern": "ui/icon_{name}.svg",
-      "status": "procedural"
+      "id": "vegetation",
+      "label": "Vegetation",
+      "items": [
+        {
+          "id": "tree_sakura",
+          "name": "Sakura",
+          "category": "vegetation",
+          "footprint": {
+            "w": 2,
+            "h": 2
+          },
+          "levels": [
+            1
+          ],
+          "variants": 5,
+          "frames": 1,
+          "windFrames": 4,
+          "windFps": 8,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "vegetation/tree_sakura_v{variant}.png",
+          "status": "procedural-fallback",
+          "notes": "Wind loop only: trunk and branches stay rigid."
+        },
+        {
+          "id": "tree_bamboo",
+          "name": "Bamboo clump",
+          "category": "vegetation",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 4,
+          "frames": 1,
+          "windFrames": 4,
+          "windFps": 8,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "vegetation/tree_bamboo_v{variant}.png",
+          "status": "procedural-fallback",
+          "notes": "Wind loop only: trunk and branches stay rigid."
+        },
+        {
+          "id": "tree_pine",
+          "name": "Pine",
+          "category": "vegetation",
+          "footprint": {
+            "w": 2,
+            "h": 2
+          },
+          "levels": [
+            1
+          ],
+          "variants": 4,
+          "frames": 1,
+          "windFrames": 4,
+          "windFps": 8,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "vegetation/tree_pine_v{variant}.png",
+          "status": "procedural-fallback",
+          "notes": "Wind loop only: trunk and branches stay rigid."
+        },
+        {
+          "id": "tree_common",
+          "name": "Broadleaf tree",
+          "category": "vegetation",
+          "footprint": {
+            "w": 2,
+            "h": 2
+          },
+          "levels": [
+            1
+          ],
+          "variants": 3,
+          "frames": 1,
+          "windFrames": 4,
+          "windFps": 8,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "vegetation/tree_common_v{variant}.png",
+          "status": "procedural-fallback",
+          "notes": "Wind loop only: trunk and branches stay rigid."
+        },
+        {
+          "id": "bush",
+          "name": "Bush",
+          "category": "vegetation",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 5,
+          "frames": 1,
+          "windFrames": 0,
+          "windFps": 0,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "vegetation/bush_v{variant}.png",
+          "status": "procedural-fallback",
+          "notes": "Static prop."
+        },
+        {
+          "id": "flower",
+          "name": "Flower patch",
+          "category": "vegetation",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 6,
+          "frames": 1,
+          "windFrames": 0,
+          "windFps": 0,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "vegetation/flower_v{variant}.png",
+          "status": "procedural-fallback",
+          "notes": "Static prop."
+        },
+        {
+          "id": "reeds",
+          "name": "Reeds",
+          "category": "vegetation",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 3,
+          "frames": 1,
+          "windFrames": 4,
+          "windFps": 8,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "vegetation/reeds_v{variant}.png",
+          "status": "procedural-fallback",
+          "notes": "Wind loop only: trunk and branches stay rigid."
+        },
+        {
+          "id": "lily",
+          "name": "Lily pad",
+          "category": "vegetation",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 1,
+          "windFrames": 0,
+          "windFps": 0,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "vegetation/lily_v{variant}.png",
+          "status": "procedural-fallback",
+          "notes": "Static prop."
+        }
+      ]
+    },
+    {
+      "id": "rocks",
+      "label": "Rocks and stones",
+      "items": [
+        {
+          "id": "rock_small",
+          "name": "rock small",
+          "category": "rock",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": false,
+          "filePattern": "rocks/rock_small_v{variant}.png",
+          "shadow": "rocks/rock_small_v{variant}_shadow.png",
+          "status": "procedural-fallback"
+        },
+        {
+          "id": "rock_large",
+          "name": "rock large",
+          "category": "rock",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": false,
+          "filePattern": "rocks/rock_large_v{variant}.png",
+          "shadow": "rocks/rock_large_v{variant}_shadow.png",
+          "status": "procedural-fallback"
+        },
+        {
+          "id": "rock_flat",
+          "name": "rock flat",
+          "category": "rock",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": false,
+          "filePattern": "rocks/rock_flat_v{variant}.png",
+          "shadow": "rocks/rock_flat_v{variant}_shadow.png",
+          "status": "procedural-fallback"
+        },
+        {
+          "id": "rock_moss",
+          "name": "rock moss",
+          "category": "rock",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": false,
+          "filePattern": "rocks/rock_moss_v{variant}.png",
+          "shadow": "rocks/rock_moss_v{variant}_shadow.png",
+          "status": "procedural-fallback"
+        },
+        {
+          "id": "rock_cluster",
+          "name": "rock cluster",
+          "category": "rock",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 3,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": false,
+          "filePattern": "rocks/rock_cluster_v{variant}.png",
+          "shadow": "rocks/rock_cluster_v{variant}_shadow.png",
+          "status": "procedural-fallback"
+        }
+      ]
+    },
+    {
+      "id": "terrain",
+      "label": "Terrain",
+      "items": [
+        {
+          "id": "grass",
+          "name": "grass",
+          "category": "terrain",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 4,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "terrain/grass_v{variant}.png",
+          "seasons": [
+            "spring",
+            "summer",
+            "autumn",
+            "winter"
+          ],
+          "autotile": "mask-16",
+          "status": "procedural-fallback",
+          "notes": "Tileable at 192×96 source pixels. Transitions use a 16-mask autotile or decal sprites."
+        },
+        {
+          "id": "grass_dry",
+          "name": "grass dry",
+          "category": "terrain",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 4,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "terrain/grass_dry_v{variant}.png",
+          "seasons": [
+            "spring",
+            "summer",
+            "autumn",
+            "winter"
+          ],
+          "autotile": "mask-16",
+          "status": "procedural-fallback",
+          "notes": "Tileable at 192×96 source pixels. Transitions use a 16-mask autotile or decal sprites."
+        },
+        {
+          "id": "forest_floor",
+          "name": "forest floor",
+          "category": "terrain",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 4,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "terrain/forest_floor_v{variant}.png",
+          "seasons": [
+            "spring",
+            "summer",
+            "autumn",
+            "winter"
+          ],
+          "autotile": "mask-16",
+          "status": "procedural-fallback",
+          "notes": "Tileable at 192×96 source pixels. Transitions use a 16-mask autotile or decal sprites."
+        },
+        {
+          "id": "rock_ground",
+          "name": "rock ground",
+          "category": "terrain",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 4,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "terrain/rock_ground_v{variant}.png",
+          "seasons": [
+            "spring",
+            "summer",
+            "autumn",
+            "winter"
+          ],
+          "autotile": "mask-16",
+          "status": "procedural-fallback",
+          "notes": "Tileable at 192×96 source pixels. Transitions use a 16-mask autotile or decal sprites."
+        },
+        {
+          "id": "mud",
+          "name": "mud",
+          "category": "terrain",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 4,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "terrain/mud_v{variant}.png",
+          "seasons": [
+            "spring",
+            "summer",
+            "autumn",
+            "winter"
+          ],
+          "autotile": "mask-16",
+          "status": "procedural-fallback",
+          "notes": "Tileable at 192×96 source pixels. Transitions use a 16-mask autotile or decal sprites."
+        }
+      ]
+    },
+    {
+      "id": "roads",
+      "label": "Roads",
+      "items": [
+        {
+          "id": "road_stone",
+          "name": "road stone",
+          "category": "road",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "roads/road_stone_v{variant}.png",
+          "autotile": "mask-16",
+          "status": "procedural-fallback"
+        },
+        {
+          "id": "road_dirt",
+          "name": "road dirt",
+          "category": "road",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "roads/road_dirt_v{variant}.png",
+          "autotile": "mask-16",
+          "status": "procedural-fallback"
+        },
+        {
+          "id": "road_wood",
+          "name": "road wood",
+          "category": "road",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "roads/road_wood_v{variant}.png",
+          "autotile": "mask-16",
+          "status": "procedural-fallback"
+        }
+      ]
+    },
+    {
+      "id": "bridges",
+      "label": "Bridges",
+      "items": [
+        {
+          "id": "bridge_stone",
+          "name": "bridge stone",
+          "category": "bridge",
+          "footprint": {
+            "w": 3,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 1,
+          "priority": "phase-2",
+          "modular": true,
+          "filePattern": "bridges/bridge_stone_v{variant}.png",
+          "status": "missing-external",
+          "notes": "Bridges are not buildable in Phase 1.2; reserve the art only."
+        },
+        {
+          "id": "bridge_wood",
+          "name": "bridge wood",
+          "category": "bridge",
+          "footprint": {
+            "w": 3,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 1,
+          "priority": "phase-2",
+          "modular": true,
+          "filePattern": "bridges/bridge_wood_v{variant}.png",
+          "status": "missing-external",
+          "notes": "Bridges are not buildable in Phase 1.2; reserve the art only."
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "label": "Water",
+      "items": [
+        {
+          "id": "water_surface",
+          "name": "Water surface",
+          "category": "water",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 3,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "water/water_surface_v{variant}_{frame}.png",
+          "status": "procedural-fallback",
+          "notes": "Animated and tileable. Foam and shore are separate layers above the surface."
+        },
+        {
+          "id": "water_foam",
+          "name": "Foam edge",
+          "category": "water",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 12,
+          "frames": 6,
+          "fps": 8,
+          "loop": true,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "water/water_foam_v{variant}_{frame}.png",
+          "status": "procedural-fallback",
+          "notes": "Animated and tileable. Foam and shore are separate layers above the surface."
+        },
+        {
+          "id": "water_shore",
+          "name": "Shore decal",
+          "category": "water",
+          "footprint": {
+            "w": 2,
+            "h": 2
+          },
+          "levels": [
+            1
+          ],
+          "variants": 12,
+          "frames": 0,
+          "fps": 0,
+          "loop": true,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "water/water_shore_v{variant}_{frame}.png",
+          "status": "procedural-fallback",
+          "notes": "Animated and tileable. Foam and shore are separate layers above the surface."
+        },
+        {
+          "id": "water_lily",
+          "name": "Lily",
+          "category": "water",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 0,
+          "fps": 0,
+          "loop": true,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "water/water_lily_v{variant}_{frame}.png",
+          "status": "procedural-fallback",
+          "notes": "Animated and tileable. Foam and shore are separate layers above the surface."
+        }
+      ]
+    },
+    {
+      "id": "characters",
+      "label": "Characters",
+      "items": [
+        {
+          "id": "farmer",
+          "name": "farmer",
+          "category": "character",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 3,
+          "frames": 6,
+          "workFrames": 2,
+          "fps": 10,
+          "loop": true,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "characters/farmer_walk_{frame}.png",
+          "status": "procedural-fallback",
+          "notes": "32–40 px tall at 100 % zoom. Feet on the tile centre. Walk cycle left-to-right; the engine flips the sprite."
+        },
+        {
+          "id": "farmerWoman",
+          "name": "farmerWoman",
+          "category": "character",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 3,
+          "frames": 6,
+          "workFrames": 2,
+          "fps": 10,
+          "loop": true,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "characters/farmer_woman_walk_{frame}.png",
+          "status": "procedural-fallback",
+          "notes": "32–40 px tall at 100 % zoom. Feet on the tile centre. Walk cycle left-to-right; the engine flips the sprite."
+        },
+        {
+          "id": "merchant",
+          "name": "merchant",
+          "category": "character",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 3,
+          "frames": 6,
+          "workFrames": 2,
+          "fps": 10,
+          "loop": true,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "characters/merchant_walk_{frame}.png",
+          "status": "procedural-fallback",
+          "notes": "32–40 px tall at 100 % zoom. Feet on the tile centre. Walk cycle left-to-right; the engine flips the sprite."
+        },
+        {
+          "id": "artisan",
+          "name": "artisan",
+          "category": "character",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 3,
+          "frames": 6,
+          "workFrames": 2,
+          "fps": 10,
+          "loop": true,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "characters/artisan_walk_{frame}.png",
+          "status": "procedural-fallback",
+          "notes": "32–40 px tall at 100 % zoom. Feet on the tile centre. Walk cycle left-to-right; the engine flips the sprite."
+        },
+        {
+          "id": "woodcutter",
+          "name": "woodcutter",
+          "category": "character",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 3,
+          "frames": 6,
+          "workFrames": 2,
+          "fps": 10,
+          "loop": true,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "characters/woodcutter_walk_{frame}.png",
+          "status": "procedural-fallback",
+          "notes": "32–40 px tall at 100 % zoom. Feet on the tile centre. Walk cycle left-to-right; the engine flips the sprite."
+        },
+        {
+          "id": "miner",
+          "name": "miner",
+          "category": "character",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 3,
+          "frames": 6,
+          "workFrames": 2,
+          "fps": 10,
+          "loop": true,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "characters/miner_walk_{frame}.png",
+          "status": "procedural-fallback",
+          "notes": "32–40 px tall at 100 % zoom. Feet on the tile centre. Walk cycle left-to-right; the engine flips the sprite."
+        },
+        {
+          "id": "builder",
+          "name": "builder",
+          "category": "character",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 3,
+          "frames": 6,
+          "workFrames": 2,
+          "fps": 10,
+          "loop": true,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "characters/builder_walk_{frame}.png",
+          "status": "procedural-fallback",
+          "notes": "32–40 px tall at 100 % zoom. Feet on the tile centre. Walk cycle left-to-right; the engine flips the sprite."
+        },
+        {
+          "id": "monk",
+          "name": "monk",
+          "category": "character",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 3,
+          "frames": 6,
+          "workFrames": 2,
+          "fps": 10,
+          "loop": true,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "characters/monk_walk_{frame}.png",
+          "status": "procedural-fallback",
+          "notes": "32–40 px tall at 100 % zoom. Feet on the tile centre. Walk cycle left-to-right; the engine flips the sprite."
+        },
+        {
+          "id": "child",
+          "name": "child",
+          "category": "character",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 3,
+          "frames": 6,
+          "workFrames": 2,
+          "fps": 10,
+          "loop": true,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "characters/child_walk_{frame}.png",
+          "status": "procedural-fallback",
+          "notes": "32–40 px tall at 100 % zoom. Feet on the tile centre. Walk cycle left-to-right; the engine flips the sprite."
+        },
+        {
+          "id": "guard",
+          "name": "guard",
+          "category": "character",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 3,
+          "frames": 6,
+          "workFrames": 2,
+          "fps": 10,
+          "loop": true,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "characters/guard_walk_{frame}.png",
+          "status": "procedural-fallback",
+          "notes": "32–40 px tall at 100 % zoom. Feet on the tile centre. Walk cycle left-to-right; the engine flips the sprite."
+        }
+      ]
+    },
+    {
+      "id": "animals",
+      "label": "Animals",
+      "items": [
+        {
+          "id": "crane",
+          "name": "Crane",
+          "category": "animal",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 4,
+          "fps": 8,
+          "priority": "phase-2",
+          "modular": true,
+          "filePattern": "animals/crane_v{variant}_{frame}.png",
+          "status": "missing-external",
+          "notes": "Decorative only; not simulated in Phase 1.2."
+        },
+        {
+          "id": "duck",
+          "name": "Duck",
+          "category": "animal",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 4,
+          "fps": 8,
+          "priority": "phase-2",
+          "modular": true,
+          "filePattern": "animals/duck_v{variant}_{frame}.png",
+          "status": "missing-external",
+          "notes": "Decorative only; not simulated in Phase 1.2."
+        },
+        {
+          "id": "cat",
+          "name": "Cat",
+          "category": "animal",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 4,
+          "fps": 8,
+          "priority": "phase-2",
+          "modular": true,
+          "filePattern": "animals/cat_v{variant}_{frame}.png",
+          "status": "missing-external",
+          "notes": "Decorative only; not simulated in Phase 1.2."
+        },
+        {
+          "id": "water_buffalo",
+          "name": "Water buffalo",
+          "category": "animal",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 4,
+          "fps": 8,
+          "priority": "phase-2",
+          "modular": true,
+          "filePattern": "animals/water_buffalo_v{variant}_{frame}.png",
+          "status": "missing-external",
+          "notes": "Decorative only; not simulated in Phase 1.2."
+        },
+        {
+          "id": "chicken",
+          "name": "Chicken",
+          "category": "animal",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 3,
+          "fps": 8,
+          "priority": "phase-2",
+          "modular": true,
+          "filePattern": "animals/chicken_v{variant}_{frame}.png",
+          "status": "missing-external",
+          "notes": "Decorative only; not simulated in Phase 1.2."
+        }
+      ]
+    },
+    {
+      "id": "effects",
+      "label": "Effects",
+      "items": [
+        {
+          "id": "petal",
+          "name": "Sakura petal",
+          "category": "effect",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "effects/petal_v{variant}_{frame}.png",
+          "status": "procedural-fallback",
+          "notes": "Kind: particle. Additive blending only where stated."
+        },
+        {
+          "id": "leaf",
+          "name": "Leaf",
+          "category": "effect",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 1,
+          "priority": "phase-2",
+          "modular": true,
+          "filePattern": "effects/leaf_v{variant}_{frame}.png",
+          "status": "missing-external",
+          "notes": "Kind: particle. Additive blending only where stated."
+        },
+        {
+          "id": "smoke",
+          "name": "Chimney smoke",
+          "category": "effect",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 4,
+          "priority": "phase-2",
+          "modular": true,
+          "filePattern": "effects/smoke_v{variant}_{frame}.png",
+          "status": "missing-external",
+          "notes": "Kind: loop. Additive blending only where stated."
+        },
+        {
+          "id": "dust",
+          "name": "Dust puff",
+          "category": "effect",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 4,
+          "priority": "phase-2",
+          "modular": true,
+          "filePattern": "effects/dust_v{variant}_{frame}.png",
+          "status": "missing-external",
+          "notes": "Kind: burst. Additive blending only where stated."
+        },
+        {
+          "id": "spark",
+          "name": "Upgrade spark",
+          "category": "effect",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 1,
+          "priority": "phase-2",
+          "modular": true,
+          "filePattern": "effects/spark_v{variant}_{frame}.png",
+          "status": "missing-external",
+          "notes": "Kind: particle. Additive blending only where stated."
+        },
+        {
+          "id": "firefly",
+          "name": "Firefly",
+          "category": "effect",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 1,
+          "priority": "phase-2",
+          "modular": true,
+          "filePattern": "effects/firefly_v{variant}_{frame}.png",
+          "status": "missing-external",
+          "notes": "Kind: particle. Additive blending only where stated."
+        },
+        {
+          "id": "rain",
+          "name": "Rain streak",
+          "category": "effect",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 1,
+          "priority": "phase-2",
+          "modular": true,
+          "filePattern": "effects/rain_v{variant}_{frame}.png",
+          "status": "missing-external",
+          "notes": "Kind: particle. Additive blending only where stated."
+        },
+        {
+          "id": "glow",
+          "name": "Lantern glow",
+          "category": "effect",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "effects/glow_v{variant}_{frame}.png",
+          "status": "procedural-fallback",
+          "notes": "Kind: additive. Additive blending only where stated."
+        },
+        {
+          "id": "construction",
+          "name": "Scaffold",
+          "category": "effect",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 1,
+          "priority": "phase-1.2",
+          "modular": true,
+          "filePattern": "effects/construction_v{variant}_{frame}.png",
+          "status": "missing-external",
+          "notes": "Kind: building-state. Additive blending only where stated."
+        },
+        {
+          "id": "festival",
+          "name": "Festival firework",
+          "category": "effect",
+          "footprint": {
+            "w": 1,
+            "h": 1
+          },
+          "levels": [
+            1
+          ],
+          "variants": 2,
+          "frames": 6,
+          "priority": "phase-2",
+          "modular": true,
+          "filePattern": "effects/festival_v{variant}_{frame}.png",
+          "status": "missing-external",
+          "notes": "Kind: burst. Additive blending only where stated."
+        }
+      ]
+    },
+    {
+      "id": "interface",
+      "label": "Interface",
+      "items": [
+        {
+          "id": "ui_panel",
+          "name": "Panel frame",
+          "category": "ui",
+          "footprint": {
+            "w": 0,
+            "h": 0
+          },
+          "levels": [
+            1
+          ],
+          "variants": 1,
+          "frames": 1,
+          "priority": "phase-2",
+          "modular": true,
+          "filePattern": "ui/ui_panel_v{variant}.svg",
+          "format": "SVG or PNG-24 with alpha",
+          "status": "procedural-fallback",
+          "notes": "9-slice"
+        },
+        {
+          "id": "ui_button",
+          "name": "Button states",
+          "category": "ui",
+          "footprint": {
+            "w": 0,
+            "h": 0
+          },
+          "levels": [
+            1
+          ],
+          "variants": 1,
+          "frames": 1,
+          "priority": "phase-2",
+          "modular": true,
+          "filePattern": "ui/ui_button_v{variant}.svg",
+          "format": "SVG or PNG-24 with alpha",
+          "status": "procedural-fallback",
+          "notes": "3 states"
+        },
+        {
+          "id": "ui_icon",
+          "name": "Resource and category icons",
+          "category": "ui",
+          "footprint": {
+            "w": 0,
+            "h": 0
+          },
+          "levels": [
+            1
+          ],
+          "variants": 1,
+          "frames": 1,
+          "priority": "phase-2",
+          "modular": true,
+          "filePattern": "ui/ui_icon_v{variant}.svg",
+          "format": "SVG or PNG-24 with alpha",
+          "status": "procedural-fallback",
+          "notes": "24×24 grid"
+        },
+        {
+          "id": "ui_ornament",
+          "name": "Imperial corner ornaments",
+          "category": "ui",
+          "footprint": {
+            "w": 0,
+            "h": 0
+          },
+          "levels": [
+            1
+          ],
+          "variants": 4,
+          "frames": 1,
+          "priority": "phase-2",
+          "modular": true,
+          "filePattern": "ui/ui_ornament_v{variant}.svg",
+          "format": "SVG or PNG-24 with alpha",
+          "status": "procedural-fallback",
+          "notes": "corner"
+        },
+        {
+          "id": "ui_portrait",
+          "name": "Citizen portraits",
+          "category": "ui",
+          "footprint": {
+            "w": 0,
+            "h": 0
+          },
+          "levels": [
+            1
+          ],
+          "variants": 10,
+          "frames": 1,
+          "priority": "phase-2",
+          "modular": true,
+          "filePattern": "ui/ui_portrait_v{variant}.svg",
+          "format": "SVG or PNG-24 with alpha",
+          "status": "procedural-fallback",
+          "notes": "64×64"
+        },
+        {
+          "id": "ui_thumb_frame",
+          "name": "Building thumbnail frame",
+          "category": "ui",
+          "footprint": {
+            "w": 0,
+            "h": 0
+          },
+          "levels": [
+            1
+          ],
+          "variants": 1,
+          "frames": 1,
+          "priority": "phase-2",
+          "modular": true,
+          "filePattern": "ui/ui_thumb_frame_v{variant}.svg",
+          "format": "SVG or PNG-24 with alpha",
+          "status": "procedural-fallback",
+          "notes": "9-slice"
+        }
+      ]
     }
-  ]
+  ],
+  "summary": {
+    "buildings": 11,
+    "buildingLevels": 83,
+    "categories": 11,
+    "totalItems": 69
+  }
 }

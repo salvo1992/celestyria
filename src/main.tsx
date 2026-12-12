@@ -6,6 +6,8 @@ import { focusTile, getActiveGame, projectTileToPage } from './game/rendering/sc
 import { BUILDINGS } from './game/config/buildings';
 import { checkPlacement } from './game/world/grid';
 import { BALANCE } from './game/config/balance';
+import { ART_SCALE, paintBuilding } from './game/rendering/art';
+import { TILE_H } from './game/world/grid';
 import type { BuildingTypeId } from './game/core/types';
 
 const container = document.getElementById('root');
@@ -73,6 +75,24 @@ if (import.meta.env.DEV) {
       const cy = target.y + def.size.h / 2;
       focusTile(cx, cy, 1.7);
       return { x: target.x, y: target.y, cx, cy };
+    },
+    /** Art kit: export a building render as a PNG data URL. */
+    exportArt: (type: BuildingTypeId, level = 1) => paintBuilding(type, level).canvas.toDataURL('image/png'),
+    /**
+     * Art kit sample: the same render, padded so the image bottom is the front
+     * corner of the footprint. Tested with pivot 0.5 / 1.0 and density 1.5.
+     */
+    exportAnchoredArt: (type: BuildingTypeId, level = 1) => {
+      const art = paintBuilding(type, level);
+      const def = BUILDINGS[type];
+      const extra = Math.max(0, ((def.size.w + def.size.h) * TILE_H) / 4 - 16) * ART_SCALE;
+      const canvas = document.createElement('canvas');
+      canvas.width = art.canvas.width;
+      canvas.height = art.canvas.height + extra;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return art.canvas.toDataURL('image/png');
+      ctx.drawImage(art.canvas, 0, 0);
+      return canvas.toDataURL('image/png');
     },
     findSpot: (type: BuildingTypeId) => {
       const game = useGameStore.getState().game;

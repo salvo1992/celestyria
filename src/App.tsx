@@ -4,6 +4,9 @@ import { MainMenu } from './ui/Menu';
 import { GameScreen } from './ui/GameScreen';
 import { SettingsModal, EventModal, ConfirmModal, OfflineModal } from './ui/Modals';
 import { NoticeLog, Toasts } from './ui/Toasts';
+import { AssetStudio } from './ui/AssetStudio';
+import { CatalogPage } from './dev/CatalogPage';
+import { ArtKitPage } from './dev/ArtKitPage';
 
 export default function App() {
   const screen = useGameStore((s) => s.screen);
@@ -26,9 +29,18 @@ export default function App() {
     document.documentElement.dataset.motion = settings.reduceMotion ? 'reduced' : 'normal';
   }, [settings]);
 
+  if (import.meta.env.DEV) {
+    const dev = new URLSearchParams(window.location.search).get('dev');
+    if (dev === 'catalog') return <CatalogPage />;
+    if (dev === 'artkit') return <ArtKitPage />;
+  }
+
   return (
     <div className="app">
       {screen === 'menu' ? <MainMenu /> : <GameScreen />}
+      {screen === 'game' && import.meta.env.DEV && (
+        <AssetStudio autoOpen={new URLSearchParams(window.location.search).get('dev') === 'studio'} />
+      )}
       <SettingsModal />
       <EventModal />
       <ConfirmModal />

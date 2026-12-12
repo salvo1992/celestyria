@@ -63,6 +63,9 @@ const it: Dict = {
   'hud.pause': 'Pausa',
   'hud.resume': 'Riprendi',
   'hud.actions': 'Azioni principali',
+  'hud.homePalace': 'Torna al palazzo',
+  'hud.zoomIn': 'Ingrandisci',
+  'hud.zoomOut': 'Riduci',
   'hud.workersShort': 'lavoratori',
 
   'city.capitalName': 'Valle di Giada',
@@ -524,6 +527,9 @@ const en: Dict = {
   'hud.pause': 'Pause',
   'hud.resume': 'Resume',
   'hud.actions': 'Main actions',
+  'hud.homePalace': 'Back to palace',
+  'hud.zoomIn': 'Zoom in',
+  'hud.zoomOut': 'Zoom out',
   'hud.workersShort': 'workers',
 
   'city.capitalName': 'Jade Valley',

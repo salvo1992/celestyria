@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "note": "Working integration example: a real external PNG loaded through the asset pack. Swap the file with final art.",
+  "images": [
+    {
+      "key": "sample_palace_l1",
+      "url": "sample/palace_l1.png"
+    }
+  ],
+  "bindings": [
+    {
+      "category": "building",
+      "id": "palace",
+      "level": 1,
+      "textureKey": "sample_palace_l1",
+      "sourceDensity": 1.5,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "label": "Sample palace L1"
+    }
+  ]
+}
