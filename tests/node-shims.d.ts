@@ -21,6 +21,8 @@ declare module 'node:child_process' {
 declare module 'node:fs' {
   export function readFileSync(file: string): Uint8Array;
   export function readFileSync(file: string, encoding: 'utf8'): string;
+  export function existsSync(file: string): boolean;
+  export function readdirSync(dir: string): string[];
 }
 
 declare module 'node:fs/promises' {

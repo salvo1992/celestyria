@@ -1,11 +1,55 @@
 # Test Report — Phase 1 (10 December 2026)
 
+## PACK 05A — nature and environment (12 December 2026)
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
+| Unit / simulation tests | `npm test` (Vitest 3.2) | **169 / 169 pass**, 16 files |
+| Production build | `npm run build` | Pass, 1,974 kB JS (490 kB gzip), 52 kB CSS |
+| Dev tools in the bundle | `grep -c "dev=city\|DemoCityPage\|FitPage" dist/assets/*.js` | 0 matches |
+| Merge dry-run | `node scripts/merge-asset-pack.mjs <pack> --dry-run` | 2 runtime slots, then 7 candidates, then 1 road material; 0 replaced, 0 errors |
+| Sprite measurement | `node scripts/measure-sprite.mjs public/assets/vegetation/*.png public/assets/rocks/*.png --compact` | 7 props, tip offset −26…+25 source px, corrected per binding |
+
+New test file `tests/naturePack.test.ts` (12 tests):
+
+- the 39 asset PNGs are on disk, in six folders, and the 41 building sprites are
+  untouched;
+- `terrain:grass` is one 192×96 tile at density 2, drawn once per tile;
+- `water:surface` is one sheet of 1152×96 with six 192×96 frames, 8 fps, loop,
+  and the six source frames are not registered as extra textures;
+- `road:straight` is one full tile, no directional autotile;
+- five plants and two rocks, each with the measured foot offset;
+- the second variants and the four shore decals are not bound;
+- the environment part of the pack stays under 5 MB of RGBA.
+
+Browser checks on the signed preview host:
+
+| Area | Check | Result |
+| --- | --- | --- |
+| Terrain | Meadow at 0.7 and 1.8 zoom | One continuous material, no chessboard, no holes |
+| Water | Two screenshots 140 ms apart, same view | 38 % of the water pixels changed: the 8 fps animation runs |
+| Water seams | 1.3 zoom close-up | Tile rims visible as a diamond grid (art limitation) |
+| Roads | Material on the demo network | Every road tile uses the material, border drawn above it |
+| Vegetation | Trees, bamboo, rocks next to the palace and the houses | Correct scale, foot on the ground, depth sort correct |
+| Zoom | 0.45 and 1.8 | Whole valley at 0.45, props sharp at 1.8 |
+| Mobile | 400×900 and 900×400 | City framed, HUD usable |
+| Memory | `__JADE__.assetReport()` | 36 textures, 42.16 MB, no duplicate, within budget |
+
+Not verified:
+
+- Frame rate with the new per-tile layers: no profiler measurement.
+- Touch input on a real phone: the browser was a desktop Chrome with a resized
+  viewport.
+- The unused materials (grass_dry, mud, forest, rock ground, stone and wood
+  roads) are not in the pack, so they were not tested in the scene.
+
 ## PACK 04 — markets and temples L1–L5 (12 December 2026)
 
 | Check | Command | Result |
 | --- | --- | --- |
 | TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
-| Unit / simulation tests | `npm test` (Vitest 3.2) | **158 / 158 pass**, 15 files |
+| Unit / simulation tests | `npm test` (Vitest 3.2) | **169 / 169 pass**, 16 files |
 | Production build | `npm run build` | Pass, 1,971 kB JS (489 kB gzip), 52 kB CSS |
 | Dev tools in the bundle | `grep -c "dev=city\|DemoCityPage\|FitPage" dist/assets/*.js` | 0 matches |
 | Merge dry-run | `node scripts/merge-asset-pack.mjs <pack> --dry-run` | 10 images and 10 bindings added, 0 replaced, 0 errors |
@@ -49,7 +93,7 @@ Not verified:
 | Check | Command | Result |
 | --- | --- | --- |
 | TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
-| Unit / simulation tests | `npm test` (Vitest 3.2) | **158 / 158 pass**, 15 files |
+| Unit / simulation tests | `npm test` (Vitest 3.2) | **169 / 169 pass**, 16 files |
 | Production build | `npm run build` | Pass, 1,971 kB JS (489 kB gzip), 52 kB CSS |
 | Dev tools in the bundle | `grep -c "dev=city\|DemoCityPage\|FitPage" dist/assets/*.js` | 0 matches |
 | Merge dry-run | `node scripts/merge-asset-pack.mjs <pack> --dry-run` | 20 images and 20 bindings added, 0 replaced, 0 errors |
@@ -92,7 +136,7 @@ Not verified:
 | Check | Command | Result |
 | --- | --- | --- |
 | TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
-| Unit / simulation tests | `npm test` (Vitest 3.2) | **158 / 158 pass**, 15 files |
+| Unit / simulation tests | `npm test` (Vitest 3.2) | **169 / 169 pass**, 16 files |
 | Production build | `npm run build` | Pass, 1,971 kB JS (489 kB gzip), 52 kB CSS |
 | Dev tools in the bundle | `grep -c "dev=city\|DemoCityPage\|FitPage\|ArtKitPage\|CatalogPage" dist/assets/*.js` | 0 matches |
 
@@ -142,7 +186,7 @@ Not verified:
 | Check | Command | Result |
 | --- | --- | --- |
 | TypeScript (strict) | `npm run typecheck` | Pass, 0 errors |
-| Unit / simulation tests | `npm test` (Vitest 3.2) | **158 / 158 pass**, 15 files |
+| Unit / simulation tests | `npm test` (Vitest 3.2) | **169 / 169 pass**, 16 files |
 | Production build | `npm run build` | Pass, `dist/` 1.97 MB JS (489 kB gzip), 52 kB CSS |
 | Dev server | `npm run dev` on `0.0.0.0:3003` | HTTP 200 with the preview host header |
 

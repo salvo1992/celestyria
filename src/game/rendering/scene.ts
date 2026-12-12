@@ -164,6 +164,13 @@ export class CityScene extends Phaser.Scene {
   private visualSeason: string = 'spring';
   private zoomLimits = { min: 0.45, max: 1.8 };
   private pendingTextures = new Set<string>();
+  /** Water tiles that share one animation timer. */
+  private waterTiles: Phaser.GameObjects.Sprite[] = [];
+  private waterFrames: string[] = [];
+  private waterFrameIndex = 0;
+  private waterTimer?: Phaser.Time.TimerEvent;
+  /** Road tiles drawn with the external material, rebuilt when the network changes. */
+  private roadTiles: Phaser.GameObjects.Image[] = [];
   /** Depth floor for a citizen standing on a door tile, by tile key. */
   private doorDepths = new Map<string, number>();
 
@@ -173,6 +180,11 @@ export class CityScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor('#1d3a4f');
+    // Bindings and the essential textures are already in memory, so the pack
+    // is applied before the terrain is drawn: grass, water, roads and scenery
+    // use the real art on the first frame, never one frame later.
+    const pack = cachedPack();
+    if (pack) applyPackFromCache(this, pack);
     this.ensureTextures();
     this.spawnBackdrop();
     this.drawTerrain();
@@ -206,11 +218,7 @@ export class CityScene extends Phaser.Scene {
     this.setupInput();
     this.setupSync();
     this.unsubscribeAssets = subscribeAssets(() => this.refreshExternalArt());
-    // Bindings and the essential textures are already in memory: the first
-    // frame of the city uses the real art, never the procedural stand-in.
-    const pack = cachedPack();
-    if (pack) applyPackFromCache(this, pack);
-    else {
+    if (!pack) {
       void fetchAssetPack().then((loaded) => {
         if (!loaded) return;
         applyPackFromCache(this, loaded);
@@ -576,44 +584,115 @@ export class CityScene extends Phaser.Scene {
     }
 
     // Optional external grass texture replaces the procedural grain.
+    // The delivered tile is a diamond with transparent corners, so it must be
+    // drawn once per tile: a rectangle lattice would leave holes and rebuild
+    // the chessboard. One shared texture keeps this to a single draw call.
     const grass = resolveAsset({ category: 'terrain', id: 'grass', season: this.visualSeason as Season });
-    const grain = this.add
-      .tileSprite(0, 0, 1900, 1400, grass ? grass.textureKey : 'grass_noise')
-      .setDepth(-9950)
-      .setAlpha(grass ? 1 : 0.5);
-    const maskShape = this.make.graphics({}, false);
-    const maskPts = [
-      gridToScreen(0, 0),
-      gridToScreen(MAP_SIZE, 0),
-      gridToScreen(MAP_SIZE, MAP_SIZE),
-      gridToScreen(0, MAP_SIZE),
-    ];
-    maskShape.fillStyle(0xffffff, 1);
-    maskShape.beginPath();
-    maskShape.moveTo(maskPts[0].x, maskPts[0].y);
-    maskPts.slice(1).forEach((pt) => maskShape.lineTo(pt.x, pt.y));
-    maskShape.closePath();
-    maskShape.fillPath();
-    grain.setMask(maskShape.createGeometryMask());
+    const grassReady = !!grass && this.textures.exists(grass.textureKey);
+    if (grassReady) {
+      for (let y = 0; y < MAP_SIZE; y += 1) {
+        for (let x = 0; x < MAP_SIZE; x += 1) {
+          if (terrainAt(x, y) === 'water') continue;
+          const c = gridToScreen(x + 0.5, y + 0.5);
+          this.add
+            .image(c.x, c.y, grass!.textureKey)
+            .setOrigin(0.5, 0.5)
+            .setScale(grass!.scale * grass!.visualScale)
+            .setDepth(-9950);
+        }
+      }
+      // The tile hides the fine blades drawn under it, so a thin layer of the
+      // same strokes goes on top: the meadow keeps its life without extra art.
+      this.paintGrassBlades(this.add.graphics().setDepth(-9940), 1500, 301);
+    } else {
+      const mapLeft = -MAP_SIZE * (TILE_W / 2);
+      const grain = this.add
+        .tileSprite(mapLeft, 0, MAP_SIZE * TILE_W, MAP_SIZE * TILE_H * 2, 'grass_noise')
+        .setOrigin(0, 0)
+        .setAlpha(0.5)
+        .setDepth(-9950);
+      const maskShape = this.make.graphics({}, false);
+      const maskPts = [
+        gridToScreen(0, 0),
+        gridToScreen(MAP_SIZE, 0),
+        gridToScreen(MAP_SIZE, MAP_SIZE),
+        gridToScreen(0, MAP_SIZE),
+      ];
+      maskShape.fillStyle(0xffffff, 1);
+      maskShape.beginPath();
+      maskShape.moveTo(maskPts[0].x, maskPts[0].y);
+      maskPts.slice(1).forEach((pt) => maskShape.lineTo(pt.x, pt.y));
+      maskShape.closePath();
+      maskShape.fillPath();
+      grain.setMask(maskShape.createGeometryMask());
+    }
 
-    // Optional external water surface, one sprite per water tile.
+    // Optional external water surface: one sprite per water tile, all sharing
+    // one timer, so six frames run at eight frames per second with no drift.
     const water = resolveAsset({ category: 'water', id: 'surface', season: this.visualSeason as Season });
-    if (water) {
+    if (water && this.textures.exists(water.textureKey)) {
+      const frames = water.frames && water.frames.length > 1 ? water.frames : [];
+      const first = frames[0] ?? water.frame;
       for (let y = 0; y < MAP_SIZE; y += 1) {
         for (let x = 0; x < MAP_SIZE; x += 1) {
           if (terrainAt(x, y) !== 'water') continue;
           const c = gridToScreen(x + 0.5, y + 0.5);
-          this.add
-            .image(c.x, c.y, water.textureKey, water.frame)
-            .setOrigin(0.5, 0.5)
-            .setScale(water.scale)
-            .setDepth(-9900);
+          // One tile per water tile, at the exact density scale. The delivered
+          // tile carries a thin rim: it is part of the art, not a seam of ours.
+          this.waterTiles.push(
+            this.add
+              .sprite(c.x, c.y, water.textureKey, first)
+              .setOrigin(0.5, 0.5)
+              .setScale(water.scale * water.visualScale)
+              .setDepth(-9900),
+          );
         }
       }
+      if (frames.length > 1) this.startWaterAnimation(frames, water.fps ?? 8, water.loop !== false);
     }
 
     this.gridOverlay = this.add.graphics().setDepth(7900);
     this.spawnGroundDetail();
+  }
+
+  /** Fine grass strokes over the meadow, deterministic and cheap. */
+  private paintGrassBlades(g: Phaser.GameObjects.Graphics, count: number, salt: number): void {
+    const bladeColors = [0x5d9c44, 0x6cae4f, 0x7cbd5b, 0x89c96a, 0x4f8a3a, 0xa7bf62];
+    for (let i = 0; i < count; i += 1) {
+      const tx = hash2(i, salt) * MAP_SIZE;
+      const ty = hash2(i, salt + 1) * MAP_SIZE;
+      if (terrainAt(Math.floor(tx), Math.floor(ty)) === 'water') continue;
+      const c = gridToScreen(tx, ty);
+      const lean = (hash2(i, salt + 2) - 0.5) * 3;
+      const len = 1.6 + hash2(i, salt + 3) * 2.6;
+      g.lineStyle(1, bladeColors[i % bladeColors.length], 0.14 + hash2(i, salt + 4) * 0.2);
+      g.beginPath();
+      g.moveTo(c.x, c.y);
+      g.lineTo(c.x + lean, c.y - len);
+      g.strokePath();
+    }
+  }
+
+  /**
+   * One timer for every water tile. Six frames at 8 fps: setting the frame on
+   * shared sprites is cheaper than one animation object per tile and keeps the
+   * whole river in step.
+   */
+  private startWaterAnimation(frames: string[], fps: number, loop: boolean): void {
+    this.waterFrames = frames;
+    this.waterFrameIndex = 0;
+    this.waterTimer?.remove(false);
+    const delay = Math.max(40, Math.round(1000 / Math.max(1, fps)));
+    this.waterTimer = this.time.addEvent({
+      delay,
+      loop,
+      callback: () => {
+        if (!this.waterFrames.length) return;
+        this.waterFrameIndex = (this.waterFrameIndex + 1) % this.waterFrames.length;
+        const frame = this.waterFrames[this.waterFrameIndex];
+        for (const sprite of this.waterTiles) sprite.setFrame(frame);
+      },
+    });
   }
 
   /** Grass tufts, flowers, stones and reeds drawn as sprites over the meadow. */
@@ -673,6 +752,21 @@ export class CityScene extends Phaser.Scene {
         const ty = cy + (hash2(c, 70 + i) - 0.5) * 3.6;
         if (terrainAt(Math.floor(tx), Math.floor(ty)) === 'water') continue;
         const roll = hash2(c, 80 + i);
+        const center = gridToScreen(tx, ty);
+        // External nature art replaces the procedural prop for the same role.
+        // A missing binding, or a texture that is not loaded, keeps the painter.
+        const external = this.externalScenery(baseKind, nearWater, roll, c, i);
+        if (external) {
+          const img = this.add
+            .image(center.x + external.offset.x, center.y + external.offset.y, external.textureKey)
+            .setOrigin(0.5, 1)
+            .setScale(external.scale * (0.94 + hash2(c, 96 + i) * 0.12))
+            .setDepth(center.y);
+          if (hash2(c, 97 + i) > 0.5) img.setFlipX(true);
+          this.decorations.push({ image: img, phase: hash2(c, 98 + i) * 6.28, sway: external.sway });
+          placed += 1;
+          continue;
+        }
         let key: string;
         if (baseKind === 'rock') {
           key = `stone_${Math.floor(roll * 5)}`;
@@ -687,7 +781,6 @@ export class CityScene extends Phaser.Scene {
         } else {
           key = `bush_${Math.floor(hash2(c, 95) * 5)}`;
         }
-        const center = gridToScreen(tx, ty);
         const isTree = key.startsWith('tree_');
         const scale = (isTree ? 0.95 : 0.7) + hash2(c, 96 + i) * (isTree ? 0.42 : 0.35);
         const img = this.add
@@ -700,6 +793,41 @@ export class CityScene extends Phaser.Scene {
         placed += 1;
       }
     }
+  }
+
+  /**
+   * Which external sprite stands in for one scenery prop, or null to keep the
+   * procedural painter. The role comes from the existing placement rules, so
+   * the distribution of sakura, pine, bamboo and bushes does not change.
+   */
+  private externalScenery(
+    baseKind: string,
+    nearWater: boolean,
+    roll: number,
+    c: number,
+    i: number,
+  ): { textureKey: string; scale: number; offset: { x: number; y: number }; sway: boolean } | null {
+    const pick = (category: 'vegetation' | 'rock', id: string) => {
+      const resolved = resolveAsset({ category, id });
+      if (!resolved || !this.textures.exists(resolved.textureKey)) return null;
+      return {
+        textureKey: resolved.textureKey,
+        scale: resolved.scale * resolved.visualScale,
+        offset: { x: resolved.offset.x, y: resolved.offset.y },
+        sway: false,
+      };
+    };
+    if (baseKind === 'rock') {
+      return pick('rock', hash2(c, 91) > 0.5 ? 'rock_cluster' : 'rock_moss');
+    }
+    let id = 'bush';
+    if (nearWater) id = roll > 0.62 ? 'tree_sakura' : 'tree_bamboo';
+    else if (roll > 0.72) id = 'tree_sakura';
+    else if (roll > 0.4) id = 'tree_pine';
+    else if (roll > 0.18) id = 'tree_common';
+    const found = pick('vegetation', id);
+    if (found) found.sway = id !== 'bush' && hash2(c, 92 + i) > 0.25;
+    return found;
   }
 
   private spawnWaterLife(): void {
@@ -1499,30 +1627,58 @@ export class CityScene extends Phaser.Scene {
     this.roadSignature = signature;
     const g = this.roadsGfx;
     g.clear();
+    // Road tiles drawn with the external material. The material is a full
+    // diamond tile, not a directional autotile: one image per road tile keeps
+    // the existing network shape and the existing tile masks.
+    this.roadTiles.forEach((tile) => tile.destroy());
+    this.roadTiles = [];
     if (!state.roads.length) return;
     const roads = new Set(state.roads);
+    const material = resolveAsset({ category: 'road', id: 'straight' });
+    const useMaterial = !!material && this.textures.exists(material.textureKey);
     for (const key of state.roads) {
       const [x, y] = key.split(',').map(Number);
       if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
       const pts = this.tilePoly(x, y);
       const center = gridToScreen(x + 0.5, y + 0.5);
-      g.fillStyle(0xbfa179, 0.95);
-      g.beginPath();
-      g.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i += 1) g.lineTo(pts[i].x, pts[i].y);
-      g.closePath();
-      g.fillPath();
-      // Lighter centre: a worn path, not a flat tile.
-      g.fillStyle(0xd6bd95, 0.55);
-      g.beginPath();
-      pts.forEach((point, index) => {
-        const px = point.x + (center.x - point.x) * 0.22;
-        const py = point.y + (center.y - point.y) * 0.22;
-        if (index === 0) g.moveTo(px, py);
-        else g.lineTo(px, py);
-      });
-      g.closePath();
-      g.fillPath();
+      if (useMaterial) {
+        this.roadTiles.push(
+          this.add
+            .image(center.x, center.y, material!.textureKey)
+            .setOrigin(0.5, 0.5)
+            .setScale(material!.scale * material!.visualScale)
+            .setDepth(-8950),
+        );
+        // A faint worn centre keeps the surface from reading as flat paint.
+        g.fillStyle(0xd9c7a2, 0.16);
+        g.beginPath();
+        pts.forEach((point, index) => {
+          const px = point.x + (center.x - point.x) * 0.3;
+          const py = point.y + (center.y - point.y) * 0.3;
+          if (index === 0) g.moveTo(px, py);
+          else g.lineTo(px, py);
+        });
+        g.closePath();
+        g.fillPath();
+      } else {
+        g.fillStyle(0xbfa179, 0.95);
+        g.beginPath();
+        g.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i += 1) g.lineTo(pts[i].x, pts[i].y);
+        g.closePath();
+        g.fillPath();
+        // Lighter centre: a worn path, not a flat tile.
+        g.fillStyle(0xd6bd95, 0.55);
+        g.beginPath();
+        pts.forEach((point, index) => {
+          const px = point.x + (center.x - point.x) * 0.22;
+          const py = point.y + (center.y - point.y) * 0.22;
+          if (index === 0) g.moveTo(px, py);
+          else g.lineTo(px, py);
+        });
+        g.closePath();
+        g.fillPath();
+      }
       // Only the border between road and grass is drawn.
       const sides: [number, number, number][] = [
         [x + 1, y, 1],
@@ -1530,7 +1686,7 @@ export class CityScene extends Phaser.Scene {
         [x - 1, y, 3],
         [x, y - 1, 0],
       ];
-      g.lineStyle(1.6, 0x8d7048, 0.55);
+      g.lineStyle(1.6, 0x8d7048, 0.7);
       for (const [nx, ny, side] of sides) {
         if (roads.has(`${nx},${ny}`)) continue;
         const a = pts[side];

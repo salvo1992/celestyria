@@ -235,6 +235,39 @@ The market L2 is the only binding that needed a visible correction: its bottom
 tip is 11 source px off centre. The market has no explicit platform, so check
 its base row, not its silhouette, in `/?dev=fit`.
 
+## Delivered pack: nature and environment (PACK 05A)
+
+39 PNGs in six folders. Ten slots are bound; the rest stay on disk.
+
+| Slot | File | Use in the engine |
+| --- | --- | --- |
+| `terrain:grass` | `terrain/grass_v1.png` (192×96) | One image per land tile, density 2 |
+| `water:surface` | `water/water_surface_v1_sheet.png` (1152×96) | Six 192×96 frames, 8 fps, one timer |
+| `road:straight` | `roads/road_dirt_v1.png` (192×96) | One diamond per road tile |
+| `vegetation:tree_sakura` | `vegetation/tree_sakura_v1.png` | Scenery prop, foot on the anchor |
+| `vegetation:tree_pine` | `vegetation/tree_pine_v1.png` | Same |
+| `vegetation:tree_bamboo` | `vegetation/tree_bamboo_v1.png` | Same |
+| `vegetation:tree_common` | `vegetation/tree_common_v1.png` | Same |
+| `vegetation:bush` | `vegetation/bush_v1.png` | Same |
+| `rock:rock_cluster` | `rocks/rock_cluster_v1.png` | Rock terrain |
+| `rock:rock_moss` | `rocks/rock_moss_v1.png` | Rock terrain |
+
+Measured foot offsets (world px, origin 0.5 / 1): sakura −10.2/4, bamboo 0.5/4,
+pine −12.5/5, common 1.8/4, bush −1/4, rock_cluster 13/4, rock_moss 0.5/4.5.
+
+Rules the engine applies:
+
+- An environment texture is essential: `essentialAssets` loads it with the
+  buildings of the save, one file per slot. The water sheet is one file, not six.
+- The pack is applied at the start of `create()`, before the terrain is drawn.
+- Diamond tiles are drawn once per tile. A rectangle lattice would leave holes.
+- The water frames share one timer: `fps` and `loop` come from the binding.
+- A missing binding or a missing texture keeps the procedural painter.
+
+Not bound on purpose: the second variants, grass_dry, mud, forest floor, rock
+ground, stone and wood roads and the four shore decals (1×1 studies, not the 2×2
+`water_shore` set).
+
 ## Variants (Phase 1.3.3)
 
 A level can have several art files. Add `"variant": 2` (or 3, 4 …) to the

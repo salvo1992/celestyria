@@ -170,6 +170,29 @@ final art. What is measured and what is still imperfect:
 - **The dev fit page is a measurement tool**, not a game screen. It loads the
   pack directly and is excluded from production builds.
 
+## PACK 05A status — nature and environment
+
+- **The water tile has a rim.** The river is one tile per water tile, which is
+  the correct geometry, but each delivered tile carries a thin dark edge. At
+  zoom 1.3 and above the river shows a diamond grid. The engine does not paint
+  over the art: a seamless tile is needed from the artist.
+- **The road material is flat.** It is a full tile without gravel detail or
+  directional joints. It is used with the existing masks, one diamond per road
+  tile. A faint worn centre is drawn above it so it does not read as paint.
+- **The grass tile is a diamond.** It cannot be used as a repeating rectangle:
+  the corners are transparent and a rectangle lattice rebuilds the chessboard.
+  One image per land tile is the correct use. The count is about 1,380 images,
+  all sharing one texture.
+- **Trees carry a small painted ground patch.** At 1.8 zoom a slight square of
+  different green shows under the trunk of the sakura and the pines. It is part
+  of the art, not a seam.
+- **The delivered material files are only partly bound.** Second variants,
+  grass_dry, mud, forest floor, rock ground, stone and wood roads and the four
+  shore decals are on disk but not in the pack. The shore decals are 1×1 studies,
+  not the 2×2 `water_shore` set, so they were not activated.
+- **No wind animation and no seasonal art.** Trees are static sprites with the
+  small procedural sway of the engine.
+
 ## PACK 04 status — markets and temples L1–L5
 
 - **The market has no explicit platform.** Its base is the plinth of the stalls,

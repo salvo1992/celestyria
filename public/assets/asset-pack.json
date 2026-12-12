@@ -164,6 +164,48 @@
     {
       "key": "temple_l5",
       "url": "buildings/temple_l5_v1.png"
+    },
+    {
+      "key": "env_grass_v1",
+      "url": "terrain/grass_v1.png"
+    },
+    {
+      "key": "env_water_surface_v1_sheet",
+      "url": "water/water_surface_v1_sheet.png",
+      "frameWidth": 192,
+      "frameHeight": 96
+    },
+    {
+      "key": "env_tree_sakura_v1",
+      "url": "vegetation/tree_sakura_v1.png"
+    },
+    {
+      "key": "env_tree_bamboo_v1",
+      "url": "vegetation/tree_bamboo_v1.png"
+    },
+    {
+      "key": "env_tree_pine_v1",
+      "url": "vegetation/tree_pine_v1.png"
+    },
+    {
+      "key": "env_tree_common_v1",
+      "url": "vegetation/tree_common_v1.png"
+    },
+    {
+      "key": "env_bush_v1",
+      "url": "vegetation/bush_v1.png"
+    },
+    {
+      "key": "env_rock_cluster_v1",
+      "url": "rocks/rock_cluster_v1.png"
+    },
+    {
+      "key": "env_rock_moss_v1",
+      "url": "rocks/rock_moss_v1.png"
+    },
+    {
+      "key": "env_road_dirt_v1",
+      "url": "roads/road_dirt_v1.png"
     }
   ],
   "bindings": [
@@ -829,6 +871,162 @@
         "y": 4
       },
       "label": "temple L5"
+    },
+    {
+      "category": "terrain",
+      "id": "grass",
+      "textureKey": "env_grass_v1",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "label": "Grass tile (periodic)"
+    },
+    {
+      "category": "water",
+      "id": "surface",
+      "textureKey": "env_water_surface_v1_sheet",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "frames": [
+        "*"
+      ],
+      "fps": 8,
+      "loop": true,
+      "label": "Water surface (6 frames, 8 fps)"
+    },
+    {
+      "category": "vegetation",
+      "id": "tree_sakura",
+      "textureKey": "env_tree_sakura_v1",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -10.2,
+        "y": 4
+      },
+      "label": "Nature: tree_sakura"
+    },
+    {
+      "category": "vegetation",
+      "id": "tree_bamboo",
+      "textureKey": "env_tree_bamboo_v1",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0.5,
+        "y": 4
+      },
+      "label": "Nature: tree_bamboo"
+    },
+    {
+      "category": "vegetation",
+      "id": "tree_pine",
+      "textureKey": "env_tree_pine_v1",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -12.5,
+        "y": 5
+      },
+      "label": "Nature: tree_pine"
+    },
+    {
+      "category": "vegetation",
+      "id": "tree_common",
+      "textureKey": "env_tree_common_v1",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 1.8,
+        "y": 4
+      },
+      "label": "Nature: tree_common"
+    },
+    {
+      "category": "vegetation",
+      "id": "bush",
+      "textureKey": "env_bush_v1",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": -1,
+        "y": 4
+      },
+      "label": "Nature: bush"
+    },
+    {
+      "category": "rock",
+      "id": "rock_cluster",
+      "textureKey": "env_rock_cluster_v1",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 13,
+        "y": 4
+      },
+      "label": "Nature: rock_cluster"
+    },
+    {
+      "category": "rock",
+      "id": "rock_moss",
+      "textureKey": "env_rock_moss_v1",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0.5,
+        "y": 4.5
+      },
+      "label": "Nature: rock_moss"
+    },
+    {
+      "category": "road",
+      "id": "straight",
+      "variant": 1,
+      "textureKey": "env_road_dirt_v1",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "label": "Dirt road surface (masked fill)"
     }
   ]
 }

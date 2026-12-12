@@ -120,8 +120,14 @@ describe('production pack L1-L5', () => {
     expect(pack.bindings.filter((binding) => binding.id === 'house')).toHaveLength(6);
     expect(pack.bindings.filter((binding) => binding.id === 'market')).toHaveLength(5);
     expect(pack.bindings.filter((binding) => binding.id === 'temple')).toHaveLength(5);
-    expect(pack.bindings).toHaveLength(41);
-    expect(pack.images).toHaveLength(41);
+    expect(pack.bindings).toHaveLength(51);
+    expect(pack.images).toHaveLength(51);
+    // The environment pack adds one slot per category, not a file per tile.
+    expect(pack.bindings.filter((binding) => binding.category === 'terrain')).toHaveLength(1);
+    expect(pack.bindings.filter((binding) => binding.category === 'water')).toHaveLength(1);
+    expect(pack.bindings.filter((binding) => binding.category === 'vegetation')).toHaveLength(5);
+    expect(pack.bindings.filter((binding) => binding.category === 'rock')).toHaveLength(2);
+    expect(pack.bindings.filter((binding) => binding.category === 'road')).toHaveLength(1);
   });
 
   it('keeps the 20 production textures inside their own budget', () => {

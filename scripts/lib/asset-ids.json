@@ -14,12 +14,44 @@
     "castle",
     "zen_garden"
   ],
-  "vegetation": ["tree_sakura", "tree_pine", "tree_bamboo", "tree_common", "bush", "flower", "tuft", "reed"],
-  "rock": ["stone", "boulder"],
-  "terrain": ["grass", "dirt", "sand", "rock"],
-  "road": ["straight", "corner", "tee", "cross", "end"],
-  "bridge": ["wood", "stone"],
-  "water": ["surface", "shore", "fall"],
+  "vegetation": [
+    "tree_sakura",
+    "tree_pine",
+    "tree_bamboo",
+    "tree_common",
+    "bush",
+    "flower",
+    "tuft",
+    "reed"
+  ],
+  "rock": [
+    "stone",
+    "boulder",
+    "rock_cluster",
+    "rock_moss"
+  ],
+  "terrain": [
+    "grass",
+    "dirt",
+    "sand",
+    "rock"
+  ],
+  "road": [
+    "straight",
+    "corner",
+    "tee",
+    "cross",
+    "end"
+  ],
+  "bridge": [
+    "wood",
+    "stone"
+  ],
+  "water": [
+    "surface",
+    "shore",
+    "fall"
+  ],
   "character": [
     "farmer",
     "farmerWoman",
@@ -33,9 +65,31 @@
     "guard",
     "worker"
   ],
-  "animal": ["carp", "duck", "ox", "cat"],
-  "effect": ["smoke", "petal", "dust", "sparkle"],
-  "decoration": ["lantern", "stone", "banner", "well", "bench"],
-  "shadow": ["building", "character"],
-  "ui": ["icon", "frame"]
+  "animal": [
+    "carp",
+    "duck",
+    "ox",
+    "cat"
+  ],
+  "effect": [
+    "smoke",
+    "petal",
+    "dust",
+    "sparkle"
+  ],
+  "decoration": [
+    "lantern",
+    "stone",
+    "banner",
+    "well",
+    "bench"
+  ],
+  "shadow": [
+    "building",
+    "character"
+  ],
+  "ui": [
+    "icon",
+    "frame"
+  ]
 }

@@ -126,6 +126,12 @@ entries are untouched.
 | `public/assets/buildings/house_l1_v2.png` | Second art of house level 1, bound as variant 2 | Same | Same |
 | `public/assets/buildings/{paddy,lumber,quarry,warehouse}_l1..l5_v1.png` | 20 production sprites, PACK 03, bound L1–L5 | Same | Same |
 | `public/assets/buildings/{market,temple}_l1..l5_v1.png` | 10 civic sprites, PACK 04, bound L1–L5 | Same | Same |
+| `public/assets/vegetation/*.png` | 10 plants and bushes, PACK 05A, 5 bound | Same | Same |
+| `public/assets/rocks/*.png` | 2 rock sprites, PACK 05A, both bound | Same | Same |
+| `public/assets/terrain/*.png` | 10 terrain tiles, PACK 05A, grass bound | Same | Same |
+| `public/assets/roads/*.png` | 6 road materials, PACK 05A, dirt bound | Same | Same |
+| `public/assets/water/*.png` | 6 water frames and one sheet, PACK 05A, sheet bound | Same | Same |
+| `public/assets/extras/*.png` | 4 experimental shore decals, PACK 05A, not bound | Same | Same |
 
 Producer note, kept in substance:
 

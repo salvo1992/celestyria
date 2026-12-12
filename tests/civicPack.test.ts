@@ -116,7 +116,7 @@ describe('civic pack L1-L5', () => {
     for (const id of ['paddy', 'lumber', 'quarry', 'warehouse']) {
       expect(pack.bindings.filter((binding) => binding.id === id), id).toHaveLength(5);
     }
-    expect(pack.bindings).toHaveLength(41);
+    expect(pack.bindings).toHaveLength(51);
   });
 
   it('reports the decoded texture weight of the whole pack', () => {

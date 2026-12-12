@@ -3,6 +3,61 @@
 All notable changes to Jade Dynasties are documented here.
 Format based on Keep a Changelog; project versions follow the development phase.
 
+## [0.1.8] — 2026-12-12 — PACK 05A: nature and environment materials
+
+### Added
+
+- **39 environment PNGs** in `public/assets/{vegetation,rocks,terrain,roads,water,extras}`.
+  The pack now holds 51 images and 51 bindings; the 41 building bindings are
+  unchanged.
+- **Ten environment slots in use**: `terrain:grass`, `water:surface` (one sheet,
+  six frames at 8 fps), `road:straight` (dirt material), five vegetation ids and
+  two rock ids. The foot of every tree and rock is placed on its measured anchor
+  (offset X from −12.5 to +13 world px, offset Y 4–4.5).
+- **Animated water**: the six frames of the sheet run on one timer at 8 fps, so
+  the river stays in step and no duplicate texture is uploaded.
+- **Environment textures are now essential**: grass, water, roads and scenery are
+  on screen from the first frame, so `essentialAssets` loads them with the
+  buildings of the save. Nine extra files, one per slot.
+- `tests/naturePack.test.ts` (12 tests): the 39 files, the two runtime slots, the
+  water sheet geometry, the road material, the measured anchors, the footprints,
+  the unused variants and shore decals, and the weight of the pack.
+
+### Changed
+
+- **The pack is applied before the terrain is drawn.** Bindings and textures are
+  already in memory, so grass, water, roads and trees use the real art on the
+  first frame instead of one frame later.
+- **Grass is one tile per land tile.** A rectangle lattice of a diamond tile
+  leaves holes and rebuilds the chessboard; per-tile diamonds interlock instead.
+  A thin layer of the original grass strokes stays on top of the material, so the
+  meadow does not become flat.
+- **Road material replaces the flat fill**, one diamond per road tile, so the
+  existing network shape and the existing tile masks still decide the layout. A
+  faint worn centre keeps the surface from reading as flat paint.
+- Texture budget and demo checks re-run; version 0.1.8.
+
+### Verified
+
+- Typecheck, **169 tests in 16 files** and the production build pass.
+- Real browser: day, night, 0.45 and 1.8 zoom, desktop, portrait and landscape,
+  water frames changing between screenshots (38 % of the water pixels in two
+  frames 140 ms apart), roads, vegetation next to the buildings.
+- Texture memory: 36 textures and 42.16 MB in the demo city, no duplicate. The
+  ten environment textures add about 3 MB.
+
+### Not achieved
+
+- **The water tile has a rim.** One tile per water tile is correct, but at zoom
+  1.3 and above the river shows a diamond grid. A seamless tile from the artist
+  is needed; the engine does not paint over the delivered art.
+- **The road material is flat.** It carries no gravel detail and no directional
+  joints: it is a full tile used with the existing masks.
+- **Unused files stay on disk, not in the pack**: the second variants, grass_dry,
+  mud, forest floor, rock ground, stone and wood roads, and the four experimental
+  shore decals. They are kept for a later integration.
+- No wind animation on the trees, no seasonal variants, no FPS measurement.
+
 ## [0.1.7] — 2026-12-12 — PACK 04: markets and temples L1–L5
 
 ### Added

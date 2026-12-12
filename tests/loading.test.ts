@@ -46,7 +46,21 @@ describe('essential preload', () => {
     for (let level = 6; level <= 10; level += 1) {
       expect(keys).not.toContain(`palace_l${level}`);
     }
-    expect(keys.every((key) => key.startsWith('palace_') || key.startsWith('house_'))).toBe(true);
+    // Only the buildings of the save, plus the environment the map draws on
+    // its first frame (grass, water, roads, scenery). Nothing else.
+    const buildings = keys.filter((key) => !key.startsWith('env_'));
+    expect(buildings.every((key) => key.startsWith('palace_') || key.startsWith('house_'))).toBe(true);
+    expect(keys).toContain('env_grass_v1');
+    expect(keys).toContain('env_water_surface_v1_sheet');
+    expect(keys.filter((key) => key.startsWith('env_')).length).toBeGreaterThanOrEqual(9);
+  });
+
+  it('loads environment textures once each, not one per frame or per tile', () => {
+    const keys = essentialAssets(pack, starter()).map((asset) => asset.textureKey);
+    expect(new Set(keys).size).toBe(keys.length);
+    // The six water frames share one sheet: no water_surface_v1_0 … _5 texture.
+    expect(keys.some((key) => /water_surface_v1_\d$/.test(key))).toBe(false);
+    expect(keys.filter((key) => key.includes('water')).length).toBe(1);
   });
 
   it('loads every variant of a level, so the first frame matches the save', () => {

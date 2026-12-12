@@ -34,6 +34,12 @@ export interface EssentialAsset {
 
 const PACK_URL = 'assets/asset-pack.json';
 
+/**
+ * Categories the map draws on its first frame, so their art is essential.
+ * A city with no tree still shows grass, water and roads.
+ */
+export const ENVIRONMENT_CATEGORIES = ['terrain', 'water', 'road', 'vegetation', 'rock'] as const;
+
 let packCache: AssetPackData | null = null;
 let packError: string | null = null;
 const imageCache = new Map<string, HTMLImageElement>();
@@ -121,12 +127,23 @@ export function essentialAssets(
   const images = new Map(pack.images.map((image) => [image.key, image]));
   const out = new Map<string, EssentialAsset>();
   for (const binding of pack.bindings) {
-    if (binding.category !== 'building') continue;
-    const level = binding.level ?? 1;
-    if (!wanted.has(`${binding.id}:${level}`)) continue;
     const image = images.get(binding.textureKey);
     if (!image) continue;
     if (out.has(binding.textureKey)) continue;
+    if ((ENVIRONMENT_CATEGORIES as readonly string[]).includes(binding.category)) {
+      // The terrain, the water, the roads and the scenery are on screen from
+      // the first frame, so their textures are essential. One file per slot:
+      // the water sheet carries its six frames, not six textures.
+      out.set(binding.textureKey, {
+        textureKey: binding.textureKey,
+        url: image.url,
+        label: binding.label ?? `${binding.category} ${binding.id}`,
+      });
+      continue;
+    }
+    if (binding.category !== 'building') continue;
+    const level = binding.level ?? 1;
+    if (!wanted.has(`${binding.id}:${level}`)) continue;
     out.set(binding.textureKey, {
       textureKey: binding.textureKey,
       url: image.url,

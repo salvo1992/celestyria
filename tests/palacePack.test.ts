@@ -33,13 +33,19 @@ describe('palace pilot pack', () => {
     expect(levels).toEqual([1, 2, 3, 4, 5]);
   });
 
-  it('uses the engine pivot and source density on every binding', () => {
-    for (const binding of pack.bindings) {
+  it('uses the engine pivot and source density on every building binding', () => {
+    for (const binding of pack.bindings.filter((entry) => entry.category === 'building')) {
       expect(binding.sourceDensity).toBe(2);
       expect(binding.origin).toEqual({ x: 0.5, y: 1 });
       expect(typeof binding.offset?.x).toBe('number');
       expect(typeof binding.offset?.y).toBe('number');
-      expect(pack.images.some((image) => image.key === binding.textureKey)).toBe(true);
+    }
+    // A tile surface is centred, not anchored at the foot.
+    for (const binding of pack.bindings.filter((entry) => entry.category === 'road' || entry.category === 'terrain')) {
+      expect(binding.origin).toEqual({ x: 0.5, y: 0.5 });
+    }
+    for (const binding of pack.bindings) {
+      expect(pack.images.some((image) => image.key === binding.textureKey), binding.textureKey).toBe(true);
     }
   });
 

@@ -228,3 +228,23 @@ Ten civic sprites, merged into the same pack (41 images, 41 bindings):
 - Civic showcase with every level: `/?dev=city&layout=civic`.
 - The whole pack decodes to 59.7 MB, inside the 64 MB budget. A normal city
   loads 39 MB because only the buildings in the save are preloaded.
+
+## PACK 05A — nature and environment
+
+39 PNGs in six folders. Ten slots are in use, each with its own adapter:
+
+- **Grass**: `terrain/grass_v1.png`, one 192×96 tile drawn once per land tile.
+  A diamond tile cannot repeat as a rectangle: that rebuilds the chessboard.
+- **Water**: `water/water_surface_v1_sheet.png`, six frames at 8 fps on one
+  timer. The six source frames are shipped, only the sheet is uploaded.
+- **Roads**: `roads/road_dirt_v1.png`, one diamond per road tile. The material
+  is a full tile, not a directional autotile, so the existing network decides the
+  shape.
+- **Vegetation and rocks**: cherry, bamboo, pine, common tree, bush, two rocks.
+  Each foot is on its measured anchor, and a missing type keeps the procedural
+  painter.
+- Environment textures are essential: they load with the buildings of the save.
+- Not bound: second variants, dry grass, mud, forest floor, rock ground, stone
+  and wood roads, and the four 1×1 shore decals.
+- Limits: the water tile has a rim, so at zoom 1.3+ the river shows a diamond
+  grid; the road material is flat. See `docs/KNOWN_ISSUES.md`.
