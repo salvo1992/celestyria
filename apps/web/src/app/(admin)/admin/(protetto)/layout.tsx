@@ -28,13 +28,13 @@ export default async function AdminProtectedLayout({ children }: { children: Rea
           <p className="font-titoli text-[1.05rem] tracking-[0.2em]">CELESTYRIA</p>
           <p className="mt-1 text-[0.5625rem] uppercase tracking-[0.28em] text-oro">Amministrazione</p>
         </div>
-        <nav aria-label="Amministrazione" className="px-2 pb-4">
-          <ul className="space-y-0.5">
+        <nav aria-label="Amministrazione" className="px-2 pb-3">
+          <ul className="flex gap-1 overflow-x-auto pb-1 lg:block lg:space-y-0.5 lg:overflow-visible lg:pb-0">
             {nav.map((item) => (
-              <li key={item.href}>
+              <li key={item.href} className="shrink-0">
                 <Link
                   href={item.href}
-                  className="block rounded-sm px-3 py-2 text-[0.8125rem] text-avorio/80 transition-colors hover:bg-avorio/10 hover:text-avorio"
+                  className="block whitespace-nowrap rounded-sm px-3 py-2 text-[0.8125rem] text-avorio/80 transition-colors hover:bg-avorio/10 hover:text-avorio"
                 >
                   {item.label}
                 </Link>
@@ -42,16 +42,16 @@ export default async function AdminProtectedLayout({ children }: { children: Rea
             ))}
           </ul>
         </nav>
-        <div className="border-t border-avorio/15 px-5 py-4 text-[0.6875rem] text-avorio/60">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-avorio/15 px-5 py-3 text-[0.6875rem] text-avorio/60 lg:block lg:py-4">
           <p className="text-avorio/90">{user.displayName}</p>
           <p>{user.email}</p>
-          <p className="mt-1 text-oro">{user.roles.map((role) => USER_ROLE_LABELS_IT[role]).join(' · ')}</p>
-          <form action={signOut} className="mt-3">
+          <p className="text-oro lg:mt-1">{user.roles.map((role) => USER_ROLE_LABELS_IT[role]).join(' · ')}</p>
+          <form action={signOut} className="lg:mt-3">
             <button type="submit" className="text-[0.6875rem] uppercase tracking-[0.14em] text-avorio/70 hover:text-oro">
               Esci
             </button>
           </form>
-          <Link href="/" className="mt-3 block text-[0.6875rem] uppercase tracking-[0.14em] text-avorio/70 hover:text-oro">
+          <Link href="/" className="text-[0.6875rem] uppercase tracking-[0.14em] text-avorio/70 hover:text-oro lg:mt-3 lg:block">
             Vai al sito
           </Link>
         </div>
