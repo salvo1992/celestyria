@@ -40,6 +40,13 @@ change; the runtime pack stays at 65 images / 65 bindings.
 - The Alpha build keeps the same art, the same 64 MB texture budget and the same
   test count (316).
 
+### Build
+
+- Alpha APK `jade-dynasties-android-alpha-002.apk`: 31,093,310 bytes, SHA-256
+  `935e55dfe547ede88f476902401d8456ed1c2fca19ed4d7e9b6c1475856c51f8`,
+  versionCode 2, versionName `0.1.17-alpha.1`, commit `19ea0a4`, signed with the
+  same test key as the first build.
+
 ## [0.1.16-alpha.1] — 2026-12-13 — Phase 1.3.10: PACK 07C2 quarries and Android Alpha
 
 Five reserved quarry levels join the art reserve and the project gets its first

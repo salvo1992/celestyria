@@ -1,5 +1,34 @@
 # Test Report — Phase 1 (10 December 2026)
 
+## Phase 1.3.11 — touch feel and frame cost (13 December 2026)
+
+| Check | Command / input | Result |
+| --- | --- | --- |
+| TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
+| Unit / simulation tests | `npx vitest run` | **316 / 316 pass**, 25 files |
+| Alpha build | `npm run build:alpha` | Pass, 2,016.05 kB JS (503.12 kB gzip), 60.17 kB CSS |
+| Dev sandboxes in the bundle | `grep -c "Cave avanzate"` in the packaged bundle | 0 matches |
+| One-finger pan, no mode | Touch drag 80 × 48 px at zoom 0.5 | Camera moved −160 / +96 world px, exactly the finger delta |
+| One-finger pan, build mode | Touch drag 48 × 30 px with House selected | Camera moved, 0 buildings placed by the drag |
+| Placement ghost, no touch | Enter House mode | Ghost visible at alpha 0.78 in the middle of the view |
+| Placement ghost, tap | Tap 56 px below tile 12,12 | House placed on 12,12, build mode kept for the next one |
+| Ghost over the city | Tap in a grove, out of the build zone | Red ghost (depth 9500) drawn above the trees, `error.outOfBounds` toast |
+| Scene objects | `__JADE__.perf()` on the same save | 1,951 → 568 objects |
+| Frame rate, cloud browser | `__JADE__.perf().fps`, 432 × 847 | 7.5 → 9.5 FPS in the software-rendered cloud browser; not a phone figure |
+| Meadow | Screenshots at zoom 0.9 and 1.8 | One continuous surface, no seam, no chessboard |
+| River and bank | Screenshot at zoom 0.9 | Water material and shoreline unchanged |
+| Night | `__JADE__.setClock(0.56)` | Night veil dark and readable without `mix-blend-mode` |
+| APK build | `./gradlew assembleRelease` | `BUILD SUCCESSFUL`, 227 tasks |
+| APK signature | `apksigner verify --print-certs` | Verified, same certificate, SHA-256 `2c4b8f12b44547e9…c2126745a` |
+| APK manifest | `aapt dump badging` | `com.thevikingoftheweb.jadedynasties`, versionCode 2, versionName 0.1.17-alpha.1, sdk 23, target 35 |
+| APK size and hash | `sha256sum` | 31,093,310 bytes, `935e55dfe547ede88f476902401d8456ed1c2fca19ed4d7e9b6c1475856c51f8` |
+| APK content | `unzip -p …/index-*.js` | contains commit `19ea0a4`, 0 sandbox strings |
+
+Not verified here: installation and launch on a real phone, real FPS, RAM,
+battery, heat, notch, rotation, audio focus and the back button. Touch input was
+driven through the browser's touch emulation, not with a finger on hardware.
+
+
 ## Phase 1.3.10 — PACK 07C2 quarries and Android Alpha (13 December 2026)
 
 | Check | Command | Result |
