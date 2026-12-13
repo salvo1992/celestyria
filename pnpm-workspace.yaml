@@ -1,0 +1,9 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Native build scripts we allow (esbuild for tsx/vitest, sharp for image assets).
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+dangerouslyAllowAllBuilds: true

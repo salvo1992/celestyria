@@ -1,0 +1,36 @@
+node_modules/
+.pnpm-store/
+.next/
+out/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment — never commit secrets
+.env
+.env.*
+!.env.example
+
+# Local data (embedded PostgreSQL dev data)
+.data/
+*.db
+*.db-journal
+
+# Mobile build output
+apps/mobile/android/
+apps/mobile/ios/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Exports
+exports/*.zip
+exports/*.bundle

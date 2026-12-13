@@ -1,0 +1,57 @@
+/* CELESTYRIA design tokens — generated values mirror src/index.ts.
+   Imported before the Tailwind layer so utilities can read the variables. */
+:root {
+  --c-glicine: #b8a1d9;
+  --c-glicine-chiaro: #e8dff2;
+  --c-avorio: #faf5e9;
+  --c-avorio-profondo: #f2eadc;
+  --c-avorio-scuro: #e7dcc8;
+  --c-verde-bosco: #203d32;
+  --c-verde-notte: #152a22;
+  --c-verde-salvia: #859b87;
+  --c-oro: #c7a66b;
+  --c-oro-scuro: #a98647;
+  --c-argento: #c2c8d0;
+  --c-blu-lunare: #526b8b;
+  --c-testo: #292d29;
+  --c-testo-soft: #4a514a;
+  --c-testo-muto: #6e746c;
+  --c-carta: #fffcf4;
+  --c-perla: #f7f3ea;
+  --c-errore: #8c3a3a;
+  --c-successo: #3b6b4f;
+  --c-focus: #526b8b;
+  --f-titoli: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --f-testi: 'Manrope', 'DM Sans', system-ui, -apple-system, sans-serif;
+  --f-calligrafico: 'Great Vibes', 'Segoe Script', cursive;
+  --sh-soffice: 0 18px 40px -28px rgba(32, 61, 50, 0.45);
+  --sh-media: 0 28px 60px -34px rgba(32, 61, 50, 0.5);
+  --sh-alta: 0 40px 90px -40px rgba(21, 42, 34, 0.55);
+  --sh-bagliore: 0 0 60px -12px rgba(199, 166, 107, 0.45);
+  --e-standard: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --e-entrata: cubic-bezier(0.16, 1, 0.3, 1);
+  --d-rapida: 160ms;
+  --d-base: 260ms;
+  --d-lenta: 520ms;
+
+  /* RGB channels for Tailwind colour utilities with opacity modifiers. */
+  --rgb-glicine: 184 161 217;
+  --rgb-glicine-chiaro: 232 223 242;
+  --rgb-avorio: 250 245 233;
+  --rgb-avorio-profondo: 242 234 220;
+  --rgb-avorio-scuro: 231 220 200;
+  --rgb-verde-bosco: 32 61 50;
+  --rgb-verde-notte: 21 42 34;
+  --rgb-verde-salvia: 133 155 135;
+  --rgb-oro: 199 166 107;
+  --rgb-oro-scuro: 169 134 71;
+  --rgb-argento: 194 200 208;
+  --rgb-blu-lunare: 82 107 139;
+  --rgb-testo: 41 45 41;
+  --rgb-testo-soft: 74 81 74;
+  --rgb-testo-muto: 110 116 108;
+  --rgb-carta: 255 252 244;
+  --rgb-perla: 247 243 234;
+  --rgb-errore: 140 58 58;
+  --rgb-successo: 59 107 79;
+}

@@ -1,0 +1,36 @@
+{
+  "name": "celestyria",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CELESTYRIA — Cera delle Meraviglie. Atelier digitale per candele artigianali, artistiche e personalizzate.",
+  "author": "The Viking of the Web",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @celestyria/web dev",
+    "build": "pnpm --filter @celestyria/web build",
+    "start": "pnpm --filter @celestyria/web start",
+    "lint": "pnpm --filter @celestyria/web lint",
+    "typecheck": "pnpm --filter @celestyria/web typecheck",
+    "test": "pnpm --filter @celestyria/web test",
+    "test:e2e": "pnpm --filter @celestyria/web test:e2e",
+    "db:migrate": "pnpm --filter @celestyria/database migrate",
+    "db:seed": "pnpm --filter @celestyria/database seed",
+    "db:reset": "pnpm --filter @celestyria/database reset",
+    "assets:icons": "pnpm --filter @celestyria/web assets:icons",
+    "git:bundle": "bash scripts/make-bundle.sh"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp"
+    ]
+  }
+}
