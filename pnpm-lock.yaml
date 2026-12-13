@@ -243,6 +243,9 @@ importers:
       '@celestyria/validation':
         specifier: workspace:*
         version: link:../../packages/validation
+      '@electric-sql/pglite':
+        specifier: ^0.2.17
+        version: 0.2.17
       bcryptjs:
         specifier: ^2.4.3
         version: 2.4.3
@@ -261,6 +264,9 @@ importers:
       pdf-lib:
         specifier: ^1.17.1
         version: 1.17.1
+      postgres:
+        specifier: ^3.4.5
+        version: 3.4.11
       react:
         specifier: ^19.0.0
         version: 19.3.1

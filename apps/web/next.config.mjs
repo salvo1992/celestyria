@@ -3,6 +3,17 @@
  * TLS-terminating proxy (preview, staging) those differ, so the extra hosts are
  * listed explicitly. Never use a wildcard.
  */
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+/**
+ * The database package is a workspace package outside apps/web. Without an
+ * explicit tracing root, Next collects only its package.json and leaves
+ * dist/*.js out, so the deployed function cannot import it and every route
+ * returns 500.
+ */
+const monorepoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+
 const extraOrigins = (process.env.ALLOWED_ORIGINS ?? '')
   .split(',')
   .map((value) => value.trim())
@@ -25,15 +36,24 @@ const nextConfig = {
     },
   },
   poweredByHeader: false,
+  outputFileTracingRoot: monorepoRoot,
+  outputFileTracingIncludes: {
+    '/**/*': [
+      '../../packages/database/dist/**/*',
+      '../../packages/database/package.json',
+    ],
+  },
   transpilePackages: [
+    '@celestyria/database',
     '@celestyria/design-tokens',
     '@celestyria/i18n',
     '@celestyria/shared-types',
     '@celestyria/validation',
   ],
-  // The database package is compiled to ESM (packages/database/dist) so that
-  // PGlite / postgres stay real Node modules and are not bundled by webpack.
-  serverExternalPackages: ['@celestyria/database', '@electric-sql/pglite', 'postgres'],
+  // PGlite and postgres must stay real Node modules: bundling breaks their
+  // filesystem and socket access. They are direct dependencies of apps/web so
+  // the deployment traces them into the function bundle.
+  serverExternalPackages: ['@electric-sql/pglite', 'postgres'],
   eslint: {
     ignoreDuringBuilds: false,
   },
