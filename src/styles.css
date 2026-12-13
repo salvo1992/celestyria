@@ -3745,3 +3745,80 @@ select {
   color: #ffe7a8;
   font-size: 0.68rem;
 }
+
+/* Dev page: reserved rice paddies L6-L10 and the ten-level sandbox (PACK 07B2). */
+.pad-cell {
+  cursor: pointer;
+}
+
+.pad-cell.is-selected {
+  border-color: rgba(255, 200, 61, 0.85);
+  box-shadow: 0 0 0 1px rgba(255, 200, 61, 0.35), 0 0 18px rgba(255, 200, 61, 0.18);
+}
+
+.pad-cell:focus-visible {
+  outline: 2px solid #ffc83d;
+  outline-offset: 2px;
+}
+
+.pad-road {
+  fill: rgba(198, 168, 116, 0.38);
+  stroke: rgba(74, 58, 34, 0.45);
+  stroke-width: 1;
+}
+
+.pad-cluster {
+  background: linear-gradient(180deg, #3d7d50 0%, #4b8d5a 55%, #3a7047 100%);
+}
+
+.pad-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 26px 16px;
+  max-width: 1180px;
+}
+
+.pad-stage-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 9px;
+  border: 1px dashed rgba(255, 200, 61, 0.38);
+  border-radius: 999px;
+  color: #dfe9e5;
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+}
+
+.pad-stage-chip em {
+  font-style: normal;
+  color: #8fa9ae;
+  font-size: 0.68rem;
+}
+
+.pad-legend {
+  padding: 12px 0 0;
+}
+
+@media (max-width: 720px) {
+  .pad-root .pal-grid {
+    padding: 0 14px 28px;
+    gap: 12px;
+  }
+
+  .pad-stages {
+    padding: 0 14px 12px;
+  }
+
+  .pad-root .res-hierarchy {
+    padding: 16px 14px 32px;
+  }
+
+  .pad-root .dev-header,
+  .pad-root .dev-controls,
+  .pad-root .dev-note {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}

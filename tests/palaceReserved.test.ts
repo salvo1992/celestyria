@@ -106,10 +106,10 @@ describe('PACK 07A — reserved pack', () => {
     const reservedPath = path.join(ASSETS, 'asset-pack.reserved.json');
     expect(existsSync(reservedPath)).toBe(true);
     expect(existsSync(path.join(ASSETS, 'asset-pack.json'))).toBe(true);
-    // The runtime pack must not be merged. Since PACK 07B1 the reserved file
-    // holds the five palaces and the five reserved houses: 10 + 10.
-    expect(reserved.images).toHaveLength(10);
-    expect(reserved.bindings).toHaveLength(10);
+    // The runtime pack must not be merged. Since PACK 07B2 the reserved file
+    // holds the five palaces, the five houses and the five paddies: 15 + 15.
+    expect(reserved.images).toHaveLength(15);
+    expect(reserved.bindings).toHaveLength(15);
   });
 
   it('binds palace levels 6 to 10 on the engine pivot', () => {

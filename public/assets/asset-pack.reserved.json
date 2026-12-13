@@ -40,6 +40,26 @@
     {
       "key": "house_l10",
       "url": "buildings/house_l10_v1.png"
+    },
+    {
+      "key": "paddy_l6",
+      "url": "buildings/paddy_l6_v1.png"
+    },
+    {
+      "key": "paddy_l7",
+      "url": "buildings/paddy_l7_v1.png"
+    },
+    {
+      "key": "paddy_l8",
+      "url": "buildings/paddy_l8_v1.png"
+    },
+    {
+      "key": "paddy_l9",
+      "url": "buildings/paddy_l9_v1.png"
+    },
+    {
+      "key": "paddy_l10",
+      "url": "buildings/paddy_l10_v1.png"
     }
   ],
   "bindings": [
@@ -191,6 +211,81 @@
       "offset": {
         "x": 0,
         "y": 4.5
+      }
+    },
+    {
+      "category": "building",
+      "id": "paddy",
+      "level": 6,
+      "textureKey": "paddy_l6",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 4
+      }
+    },
+    {
+      "category": "building",
+      "id": "paddy",
+      "level": 7,
+      "textureKey": "paddy_l7",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 4
+      }
+    },
+    {
+      "category": "building",
+      "id": "paddy",
+      "level": 8,
+      "textureKey": "paddy_l8",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 4
+      }
+    },
+    {
+      "category": "building",
+      "id": "paddy",
+      "level": 9,
+      "textureKey": "paddy_l9",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 4
+      }
+    },
+    {
+      "category": "building",
+      "id": "paddy",
+      "level": 10,
+      "textureKey": "paddy_l10",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 4
       }
     }
   ]

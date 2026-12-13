@@ -1,5 +1,56 @@
 # Test Report — Phase 1 (10 December 2026)
 
+## PACK 07B2 — reserved rice paddies L6–L10 (13 December 2026)
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
+| Unit / simulation tests | `npx vitest run` | **250 / 250 pass**, 21 files |
+| Production build | `npm run build` | Pass, 1,988 kB JS (495 kB gzip), 59.5 kB CSS |
+| Dev pages in the bundle | `grep -c "PaddySandboxPage\|ResidenceSandboxPage\|dev=paddies" dist/assets/*.js` | 0 matches |
+| Reserved names in the bundle | `grep -o "paddy_l[6-9]_v1\|paddy_l10_v1" dist/assets/*.js` | 0 matches |
+| Base measurement | `scripts/measure-sprite.mjs` on the five files | bbox 384 × 229–252 source px, widest row centred on 239.5 of 480, bottom gap 8 px |
+| Reserved memory | `reservedPaddyMemory()` | 5 × 480 × 384 × 4 = 3.52 MB, inside 64 MB |
+| Reserved pack memory | paddies + houses + palaces | 22.3 MB, inside 64 MB |
+| City memory | `__JADE__.assetReport()` | 43 textures, 26.25 MB decoded, 34.91 MB peak, no duplicate |
+| Reserved requests in the city | `performance.getEntriesByType('resource')` on `/?dev=city` | none; `paddy_l1`, `paddy_l3`, `paddy_l5` only |
+| Runtime pack | `asset-pack.json` | still 65 images / 65 bindings, paddy levels 1–5 only |
+
+New test file `tests/paddyReserved.test.ts` (16 tests):
+
+- the runtime pack keeps 65 images and 65 bindings, the paddy stays L1–L5,
+  `maxLevel` stays 5, and no reserved paddy appears in it;
+- the reserved pack holds 15 images and 15 bindings, palaces first, then houses,
+  then paddies; the palace and house entries and files are unchanged;
+- the paddies are bound at levels 6–10 on the engine pivot, density 2, no
+  `visualScale`, offset 0 / 4;
+- each file is 480×384 RGBA, transparent in the corner, with the delivered
+  SHA-256, its declared bbox, a silhouette exactly one 2×2 diagonal wide
+  (384 px) centred within 1.5 px, and the measured vertical gap;
+- the kit height excess is reported and the art is never squeezed: every world
+  height is the opaque height at density 2, and the tallest field (252 source
+  px) stays below the live paddy L1 (269 px) and L5 (345 px);
+- the growth plan lists four stages for five levels (20 keys), ships no art, and
+  none of those keys appears in either pack;
+- no reserved paddy is preloaded by `essentialAssets()` for a city, and level 6
+  cannot be resolved until a binding is registered.
+
+Updated tests: `palaceReserved` and `houseReserved` expect the merged 15/15
+reserved pack; `naturePack` and `decorPack` count 60 PNGs in `buildings/`.
+
+What was checked by eye, in `screenshots/`: the ten paddies on their 2×2 plots
+at zoom 1, paddy L10 at 1.8, four adjacent fields with the outer access road and
+workers in front of and behind them, the height strip against paddy L5, house L5,
+house L10 and palace L1, the night filter, a clicked selection, a 400×900 layout
+with no horizontal overflow, and the four reserved houses with one free tile
+between them.
+
+**Limits.** The crop colours are painted into the art, not a simulation state.
+The stone border rises above the plot diamond, and the waterfall tip is the
+lowest pixel, so the platform ends about 5 world px above the plot corner. The
+sandbox lighting is a CSS filter. Sharpness at 1.8 was judged on real
+screenshots, not measured with a metric.
+
 ## PACK 07B1 — reserved houses L6–L10 (13 December 2026)
 
 | Check | Command | Result |

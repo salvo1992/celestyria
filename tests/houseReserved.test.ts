@@ -27,8 +27,8 @@ import { cityFixture } from './helpers';
  * PACK 07B1: advanced houses L6-L10.
  *
  * The five houses are reserved for Phase 2. The test proves that the files and
- * both reserved packs are complete, that the houses sit on the 2x2 plot, and
- * that the runtime pack is untouched (65 images, 65 bindings, house 1-5). The
+ * the reserved pack are complete, that the houses sit on the 2x2 plot, and that
+ * the runtime pack is untouched (65 images, 65 bindings, house 1-5). The
  * neighbours, the visual hierarchy, the selection, the lighting and the
  * sharpness are checked in the browser at `?dev=houses`.
  */
@@ -93,9 +93,9 @@ describe('PACK 07B1 — runtime pack and palaces are untouched', () => {
 });
 
 describe('PACK 07B1 — merged reserved pack', () => {
-  it('ships 10 images and 10 bindings, palaces first', () => {
-    expect(reserved.images).toHaveLength(10);
-    expect(reserved.bindings).toHaveLength(10);
+  it('ships 15 images and 15 bindings, palaces then houses then paddies', () => {
+    expect(reserved.images).toHaveLength(15);
+    expect(reserved.bindings).toHaveLength(15);
     expect(reserved.bindings.map((binding) => `${binding.id}${binding.level}`)).toEqual([
       'palace6',
       'palace7',
@@ -107,6 +107,11 @@ describe('PACK 07B1 — merged reserved pack', () => {
       'house8',
       'house9',
       'house10',
+      'paddy6',
+      'paddy7',
+      'paddy8',
+      'paddy9',
+      'paddy10',
     ]);
   });
 

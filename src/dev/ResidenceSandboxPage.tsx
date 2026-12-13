@@ -282,6 +282,7 @@ function NeighbourStage({
   onSelect,
   showPlot,
   showCitizens,
+  path,
 }: {
   sprites: Sprite[];
   zoom: number;
@@ -289,16 +290,23 @@ function NeighbourStage({
   onSelect: (key: string) => void;
   showPlot: boolean;
   showCitizens: boolean;
+  path: boolean;
 }) {
+  // One free tile between the plots separates the houses without touching
+  // their footprint, their collisions, their scale or their art. The base of
+  // each house fills 96 % of its plot, so a decorative path inside that tile
+  // stays under the sprite: the gap itself is the separation.
+  const step = path ? 3 : 2;
+  const gap = step - 2;
   const spots = [
     { x: 0, y: 0 },
-    { x: 2, y: 0 },
-    { x: 0, y: 2 },
-    { x: 2, y: 2 },
+    { x: step, y: 0 },
+    { x: 0, y: step },
+    { x: step, y: step },
   ];
-  const width = Math.round(400 * zoom + 80);
-  const height = Math.round(280 * zoom + 110);
-  const anchor = { x: width / 2, y: height - 96 * zoom - 46 };
+  const width = Math.round((400 + gap * 96) * zoom + 80);
+  const height = Math.round((280 + gap * 48) * zoom + 110);
+  const anchor = { x: width / 2, y: height - (96 + gap * 48) * zoom - 46 };
 
   const plotPath = (gx: number, gy: number) => {
     const w = HOUSE_FOOTPRINT.w;
@@ -456,6 +464,7 @@ export function ResidenceSandboxPage() {
   const [showPlot, setShowPlot] = useState(true);
   const [showCitizens, setShowCitizens] = useState(true);
   const [showRuler, setShowRuler] = useState(true);
+  const [showPath, setShowPath] = useState(false);
   const [selected, setSelected] = useState<string>('reserved-10');
 
   useEffect(() => {
@@ -608,6 +617,10 @@ export function ResidenceSandboxPage() {
           <input type="checkbox" checked={showRuler} onChange={(event) => setShowRuler(event.target.checked)} />
           Altezza
         </label>
+        <label className="dev-check">
+          <input type="checkbox" checked={showPath} onChange={(event) => setShowPath(event.target.checked)} />
+          Distanza tra le case
+        </label>
       </div>
 
       <p className="dev-note">
@@ -639,7 +652,9 @@ export function ResidenceSandboxPage() {
         <>
           <p className="dev-note">
             Quattro case L7–L10 affiancate sui loro plot 2×2: le basi si toccano, le silhouette non si compenetrano.
-            Clicca una casa per selezionarla.
+            Con «Distanza tra le case» resta un tile libero tra i plot: le case si leggono separate senza cambiare
+            footprint, collisioni o scala degli sprite. Un sentiero in quello spazio non si vede, perché la base di
+            ogni casa occupa il 96 % del plot. Clicca una casa per selezionarla.
           </p>
           <div className="pal-grid">
             <NeighbourStage
@@ -649,6 +664,7 @@ export function ResidenceSandboxPage() {
               onSelect={setSelected}
               showPlot={showPlot}
               showCitizens={showCitizens}
+              path={showPath}
             />
           </div>
         </>

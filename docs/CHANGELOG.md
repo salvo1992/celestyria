@@ -3,6 +3,79 @@
 All notable changes to Jade Dynasties are documented here.
 Format based on Keep a Changelog; project versions follow the development phase.
 
+## [0.1.14] — 2026-12-13 — PACK 07B2: reserved rice paddies L6–L10
+
+Five advanced rice paddies ship with the game for Phase 2 and stay out of the
+running city. No change to the economy, production, the progression, the grid,
+the save format or the existing art.
+
+### Added
+
+- **Five paddy sprites L6–L10** (`paddy_l6_v1.png` … `paddy_l10_v1.png`),
+  480×384 RGBA, density 2, pivot 0.5 / 1, footprint 2×2. The canvas matches the
+  L1–L5 paddies, so the engine path is unchanged and no sprite is resized.
+- **`src/game/rendering/paddyReserved.ts`**: the five reserved levels with their
+  measured offsets, visible extents, world heights, hashes, the decoded-memory
+  report, `isReservedPaddyLevel()`, `reservedPaddy()`, and the growth-stage plan
+  (`PADDY_GROWTH_STAGES`, `growthStageTextureKey()`, `growthStagePlan()`). The
+  plan binds and loads nothing: no stage file exists yet.
+- **The reserved pack now holds 15 images and 15 bindings**: the five palaces of
+  PACK 07A, the five houses of PACK 07B1, then the five paddies. The runtime
+  pack is untouched at 65/65 and `BUILDINGS.paddy.maxLevel` stays 5.
+- **`/?dev=paddies`**: sandbox with paddies L1–L10 on the real 2×2 plot at zoom
+  0.45–1.8, a click selection, a day/dusk/night switch, citizens in front of and
+  behind the field, the worker access path, four adjacent fields with the outer
+  access road, a height strip with paddy L5, house L5, house L10 and palace L1,
+  and the four planned growth stages marked “nessun asset”. It is the only page
+  that loads the reserved paddy files.
+- **`/?dev=houses`, new “Distanza tra le case” switch**: the four reserved houses
+  L7–L10 with one free tile between the plots, to judge the separation seen in
+  the 07B1 report.
+- **`tests/paddyReserved.test.ts`** (16 tests).
+
+### Changed
+
+- **Delivered offsets confirmed by measurement.** The alpha box of every file is
+  exactly 384 source px wide — the west-east diagonal of the 2×2 plot — and its
+  widest row is centred on the 480 px canvas (239.5), so the horizontal offset is
+  0. The vertical offset is the delivered 8 px transparent gap, i.e. 4 world px,
+  the same value as the live L1–L5 bindings. The bottom tip is not the pivot: the
+  waterfall in front of the field moves it 1–7 source px.
+- `tests/palaceReserved.test.ts` and `tests/houseReserved.test.ts` now expect the
+  merged 15/15 reserved pack; `naturePack` and `decorPack` count 60 PNGs in
+  `buildings/`, because the five reserved paddies ship there without a binding.
+
+### Verified
+
+- Typecheck, **250 tests in 21 files** and the production build pass
+  (1,988 kB JS / 495 kB gzip, 59.5 kB CSS). The dev pages are absent from the
+  bundle, and the reserved paddy names do not appear in it either.
+- The city never requests a reserved paddy or the reserved pack: on `/?dev=city`
+  the reserved requests are zero and only `paddy_l1`, `paddy_l3` and `paddy_l5`
+  are fetched. The reserved pack stays at `assets/asset-pack.reserved.json`.
+- Memory: the five reserved paddies decode to **3.52 MB**, the whole reserved
+  pack to **22.3 MB**, against the 64 MB budget. The city ledger is unchanged:
+  43 textures, 26.25 MB decoded, 34.91 MB peak, no duplicate.
+- Screenshots: the ten paddies on their plots, paddy L10 at zoom 1.8, four
+  adjacent fields with the access road, the height strip, night, a selected
+  field and a 400×900 layout, plus the house neighbours with and without the
+  one-tile distance.
+
+### Limits
+
+- The crop colours are painted into the sprite. They are not the growth state of
+  the simulation, and there is no sowing, growth, ripening or harvest animation.
+  The four stage keys are only a plan.
+- The stone border is painted with height: it rises above the plot diamond, so
+  at 1.8 the diamond runs along the foot of the wall, not along its top.
+- The waterfall tip reaches the plot corner; the platform itself ends about
+  5 world px above it.
+- Four adjacent fields read as one farm, which is correct for fields; their own
+  stone borders keep the plots readable.
+- The sandbox lighting is a CSS filter over the art, not a lighting engine, and
+  no night or seasonal sprite exists.
+- Levels 6–10 are still locked in play.
+
 ## [0.1.13] — 2026-12-13 — PACK 07B1: reserved houses L6–L10
 
 Five advanced houses ship with the game for Phase 2 and stay out of the running

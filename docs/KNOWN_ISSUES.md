@@ -39,8 +39,27 @@
 - **The sandbox lighting is a CSS filter**, not a lighting engine: `/?dev=houses`
   darkens or warms the art to test readability. No night or seasonal sprite
   exists for these levels.
-- **No rice-paddy art arrived with PACK 07B1.** The archive declares it: the
-  generation returned no separable sprite, so none was invented.
+- **The reserved houses still read as neighbours, not as one compound, only
+  when a tile is free.** With one free tile between the plots the four houses
+  separate clearly and no art changes; a path inside that tile is invisible,
+  because each house base fills 96 % of its 2×2 plot. Touching plots still read
+  as one compound. See the “Distanza tra le case” switch in `/?dev=houses`.
+- **The reserved paddies L6–L10 are static images.** The colour of the crop is
+  painted into the sprite; it is not the growth state of the simulation. Sowing,
+  growth, ripening and harvest are planned as separate stage textures
+  (`paddy_l6_sown` … `paddy_l10_harvest`), but no stage file exists, so nothing
+  is bound or animated.
+- **The reserved paddy base is approximate.** The alpha box is exactly the 2×2
+  diagonal (384 px) and centred, but the stone border is painted with height and
+  the waterfall pushes the bottom tip 1–7 px to the right. At 1.8 the plot
+  diamond runs along the foot of the wall, and the platform ends about 5 world px
+  above the plot corner. The art is not squeezed or trimmed.
+- **The reserved paddies exceed the indicative kit height** by 37–60 source px
+  (229–252 px against 192 px), but stay below the live paddy L5 (345 px), so they
+  occlude less than the running levels. No vertical compression.
+- **No rice-paddy art arrived with PACK 07B1.** The archive declared it and the
+  generation returned no separable sprite, so none was invented then. PACK 07B2
+  delivers the five levels separately.
 - **No true ambient occlusion or dynamic shadows.** Contact shadows and face
   shading are painted per sprite; the night is a screen veil plus glows.
 - **The water is one masked surface, but the mask is still tile-shaped.** The

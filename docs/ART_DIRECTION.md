@@ -168,9 +168,13 @@ its own interactive object with a grid footprint, depth and simulation.
 
 PACK 07A adds the five reserved palaces L6–L10, verified in `/?dev=palaces`.
 PACK 07B1 adds the five reserved houses L6–L10, verified in `/?dev=houses`,
-where they stand on the 2×2 plot next to palaces L1 and L6–L10. Together they
-cover the "monumental architecture" and "specialised quarters" goals: the ten
-levels of a family now have real art, and the palace keeps the dominant
-silhouette (house L10 is 169 world px high, palace L1 is 286 and palace L10 is
-367). Nothing else in this section is implemented yet, and no advanced level is
-unlocked in play.
+where they stand on the 2×2 plot next to palaces L1 and L6–L10. PACK 07B2 adds
+the five reserved paddies L6–L10, verified in `/?dev=paddies`: flat fields with
+stone borders, canals, a water wheel and a spillway, 229–252 source px high so
+they occlude less than the running paddy L5 (345 px). Their crop colour is paint,
+not simulation, and the four growth stages are only planned as separate keys
+with no art yet. Together the packs cover the "monumental architecture",
+"specialised quarters" and "irrigated fields" goals: the ten levels of these
+families now have real art, and the palace keeps the dominant silhouette (house
+L10 is 169 world px high, palace L1 is 286 and palace L10 is 367). Nothing else
+in this section is implemented yet, and no advanced level is unlocked in play.

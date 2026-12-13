@@ -253,3 +253,35 @@ Project position:
 - No rice-paddy art is added, because the archive declares none.
 - The five files decode to 3.55 MB if they are all loaded at once; the city
   loads none of them.
+
+## PACK 07B2 — Reserved rice paddies L6–L10 (delivered, not bound)
+
+Five advanced rice paddies delivered for Phase 2, on the same 480×384 canvas as
+the L1–L5 paddies. They are **not** in the runtime pack: their bindings live in
+`public/assets/asset-pack.reserved.json`, together with the 07A palaces and the
+07B1 houses (15 images, 15 bindings).
+
+| File | Content | Origin | Licence |
+| --- | --- | --- | --- |
+| `public/assets/buildings/paddy_l6_v1.png` | Paddy level 6, 480×384 RGBA | OpenAI ImageGen for Jade Dynasties, cut, cleaned and resized uniformly | © The Viking of the Web; see the note below |
+| `public/assets/buildings/paddy_l7_v1.png` | Paddy level 7 | Same | Same |
+| `public/assets/buildings/paddy_l8_v1.png` | Paddy level 8 | Same | Same |
+| `public/assets/buildings/paddy_l9_v1.png` | Paddy level 9 | Same | Same |
+| `public/assets/buildings/paddy_l10_v1.png` | Paddy level 10 | Same | Same |
+
+PACK 07B2 producer note, kept in substance:
+
+> Five images generated with OpenAI ImageGen for Jade Dynasties, cut, cleaned and
+> resized uniformly. No asset from a third-party videogame was imported. The
+> comparative preview includes the earlier paddies of PACK 03. No exclusivity or
+> registrability is claimed.
+
+Project position:
+
+- Reserved pilot art, not final approved art. It appears only in `/?dev=paddies`.
+- The crop colour is part of the art; it is not the growth state of the
+  simulation, and no stage art ships.
+- The fields are lower than the running paddy L5, on purpose, to reduce
+  occlusion.
+- The five files decode to 3.52 MB if they are all loaded at once; the city loads
+  none of them.

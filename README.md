@@ -338,6 +338,34 @@ out of the runtime pack: no binding, no preload, no upgrade path.
 ![Four reserved houses edge to edge](screenshots/177-houses-neighbours.png)
 ![House L10 next to the palaces](screenshots/178-houses-vs-palaces.png)
 
+## PACK 07B2 — reserved rice paddies L6–L10
+
+Five advanced rice paddies delivered for Phase 2. Like the reserved palaces and
+houses they stay out of the runtime pack: no binding, no preload, no upgrade
+path, and production is unchanged.
+
+- **Files**: `public/assets/buildings/paddy_l6_v1.png` … `paddy_l10_v1.png`,
+  480×384 RGBA at density 2, the same canvas as paddies L1–L5, footprint 2×2.
+- **Merged reserved pack**: `asset-pack.reserved.json` now holds 15 images and
+  15 bindings (five palaces + five houses + five paddies). The runtime pack is
+  still 65/65 and `BUILDINGS.paddy.maxLevel` is still 5.
+- **Verified offsets**: the alpha box is exactly the 384 px plot diagonal and its
+  widest row is centred, so the horizontal offset is 0; the vertical offset is
+  the measured 8 px gap under the base, i.e. 4 world px, as on L1–L5. No resize.
+- **Lower than L5**: the fields are 229–252 source px high against 345 px of the
+  running paddy L5, so they occlude less. Four adjacent fields read as one farm.
+- **`/?dev=paddies`**: paddies L1–L10 on the real plot, four adjacent fields with
+  the access road and its workers, a height strip against paddy L5, house L5,
+  house L10 and palace L1, a click selection and day/dusk/night. 3.52 MB for the
+  five files, 22.3 MB for the whole reserved pack.
+- **Growth stages are only planned.** `paddy_l6_sown` … `paddy_l10_harvest` are
+  declared in `paddyReserved.ts`; no stage art exists, so nothing is bound or
+  animated. The crop colour in the sprite is art, not a simulation state.
+
+![The ten paddy levels in the sandbox](screenshots/182-paddies-grid-day.png)
+![Four adjacent reserved fields with the access road](screenshots/184-paddies-neighbours.png)
+![Paddy heights against houses and the palace](screenshots/185-paddies-proportions.png)
+
 ## Environmental pass: water, shores, roads, city, backdrop
 
 A visual pass over the world after PACK 05B. The logical grid, the economy, the

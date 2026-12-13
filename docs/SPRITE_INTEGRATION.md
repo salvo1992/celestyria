@@ -391,12 +391,12 @@ Rules the engine applies:
   runs the release step now and reports the result.
 - The import script and its rules are described in `docs/ASSET_PIPELINE.md`.
 
-## Reserved packs (PACK 07A and 07B1)
+## Reserved packs (PACK 07A, 07B1 and 07B2)
 
 A pack can ship with the game and stay out of the running city. PACK 07A uses a
 second file, `public/assets/asset-pack.reserved.json`, in the same runtime
-format. PACK 07B1 adds five houses to the same file: 10 images, 10 bindings. It
-is **not** merged into `asset-pack.json`:
+format. PACK 07B1 adds five houses and PACK 07B2 adds five paddies to the same
+file: 15 images, 15 bindings. It is **not** merged into `asset-pack.json`:
 
 - no binding means `resolveAsset()` returns null, so the procedural palace and
   house stay the fallback for levels 6–10;
@@ -405,9 +405,11 @@ is **not** merged into `asset-pack.json`:
 - `BUILDINGS.palace.maxLevel` and `BUILDINGS.house.maxLevel` are still 5, so no
   save can reach the reserved art through an upgrade;
 - `/?dev=palaces` loads the palaces, `/?dev=houses` loads the houses and the
-  palace comparison. Each page reads its offsets from
-  `src/game/rendering/palaceReserved.ts` and
-  `src/game/rendering/houseReserved.ts`.
+  palace comparison, `/?dev=paddies` loads the paddies with the field cluster.
+  Each page reads its offsets from
+  `src/game/rendering/palaceReserved.ts`,
+  `src/game/rendering/houseReserved.ts` and
+  `src/game/rendering/paddyReserved.ts`.
 
 When Phase 2 unlocks the levels, merge the reserved file into the runtime pack
 with `node scripts/merge-asset-pack.mjs public/assets/asset-pack.reserved.json
@@ -448,3 +450,30 @@ is 368–370 px wide and centred on the 416 px canvas. The rule is therefore:
 
 `tests/houseReserved.test.ts` re-measures the bbox, the centre and the gap, so a
 replacement file with a different base fails before a build.
+
+### Anchoring a paddy on a 2x2 plot
+
+The five reserved paddies normalise the field to the plot: their alpha box is
+exactly 384 source px wide, the west-east diagonal of the 2x2 plot at density 2,
+and the widest row of the field sits on the canvas centre (239.5 of 480).
+
+- horizontal offset 0: the platform is centred; the bottom tip is not the pivot,
+  because the waterfall in front of the field moves it 1-7 source px to the
+  right;
+- vertical offset 4: the delivered transparent gap under the art is 8 source px,
+  the same 4 world px as the live paddy L1-L5 bindings;
+- no `visualScale` and no resize. The fields are 229-252 source px high, above
+  the indicative 192 px kit height but below the 345 px of paddy L5, so they stay
+  low and occlude less.
+
+`tests/paddyReserved.test.ts` re-measures the bbox, the centring and the gap, so
+a replacement file with a different base fails before a build.
+
+### Growth stages: prepared, not simulated
+
+PACK 07B2 ships one static image per level. The crop colour is painted into the
+sprite, not read from the simulation, and there is no sowing, growth, ripening or
+harvest animation. `paddyReserved.ts` declares the four stage ids and the texture
+key each stage would use (`paddy_l6_sown` ... `paddy_l10_harvest`), with
+`artAvailable: false` and `growthStagePlan()` for the future binding work. No
+stage key is in either pack, so nothing is loaded, bound or animated today.
