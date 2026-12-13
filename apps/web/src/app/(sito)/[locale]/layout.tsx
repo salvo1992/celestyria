@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
-import { Cormorant_Garamond, Manrope, Great_Vibes } from 'next/font/google';
+import localFont from 'next/font/local';
 import { getDictionary, isLocale, locales } from '@celestyria/i18n';
 import { SITE_NAME, absoluteUrl, resolveLocale } from '@/lib/site';
 import { SiteHeader } from '@/components/layout/SiteHeader';
@@ -9,23 +9,26 @@ import { CookieBanner } from '@/components/ui/CookieBanner';
 import { PwaRegister } from '@/components/pwa/PwaRegister';
 import '../../globals.css';
 
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
-  style: ['normal', 'italic'],
+// Fonts are self-hosted in src/app/fonts: the Google loader downloads them at
+// build time and fails when that request is blocked or rate limited.
+const cormorant = localFont({
+  src: [
+    { path: '../../fonts/cormorant-garamond.woff2', weight: '300 700', style: 'normal' },
+    { path: '../../fonts/cormorant-garamond-italic.woff2', weight: '300 700', style: 'italic' },
+  ],
   display: 'swap',
   variable: '--font-cormorant',
 });
 
-const manrope = Manrope({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
+const manrope = localFont({
+  src: '../../fonts/manrope.woff2',
+  weight: '200 800',
   display: 'swap',
   variable: '--font-manrope',
 });
 
-const greatVibes = Great_Vibes({
-  subsets: ['latin'],
+const greatVibes = localFont({
+  src: '../../fonts/great-vibes.woff2',
   weight: '400',
   display: 'swap',
   variable: '--font-great-vibes',

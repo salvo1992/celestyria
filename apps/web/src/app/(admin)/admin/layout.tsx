@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from 'next';
-import { Manrope } from 'next/font/google';
+import localFont from 'next/font/local';
 import '../../globals.css';
 
-const manrope = Manrope({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700'], display: 'swap' });
+const manrope = localFont({ src: '../../fonts/manrope.woff2', weight: '200 800', display: 'swap' });
 
 export const metadata: Metadata = {
   title: 'CELESTYRIA · Amministrazione',
