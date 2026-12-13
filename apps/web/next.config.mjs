@@ -3,17 +3,6 @@
  * TLS-terminating proxy (preview, staging) those differ, so the extra hosts are
  * listed explicitly. Never use a wildcard.
  */
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-/**
- * The database package is a workspace package outside apps/web. Without an
- * explicit tracing root, Next collects only its package.json and leaves
- * dist/*.js out, so the deployed function cannot import it and every route
- * returns 500.
- */
-const monorepoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-
 const extraOrigins = (process.env.ALLOWED_ORIGINS ?? '')
   .split(',')
   .map((value) => value.trim())
@@ -36,13 +25,6 @@ const nextConfig = {
     },
   },
   poweredByHeader: false,
-  outputFileTracingRoot: monorepoRoot,
-  outputFileTracingIncludes: {
-    '/**/*': [
-      '../../packages/database/dist/**/*',
-      '../../packages/database/package.json',
-    ],
-  },
   transpilePackages: [
     '@celestyria/database',
     '@celestyria/design-tokens',
