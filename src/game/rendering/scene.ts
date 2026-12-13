@@ -83,6 +83,15 @@ const HH = TILE_H / 2;
 /** Mean colour of the road material, used to fill the joint between two tiles. */
 const ROAD_JOINT_COLOR = 0xa88656;
 
+/**
+ * Screen pixels the placement ghost sits above the finger. A touch has no
+ * pointer arrow: without this lift the hand covers the tile it points at.
+ */
+const TOUCH_LIFT = 56;
+
+/** Movement in screen pixels before a press counts as a drag, not a tap. */
+const DRAG_THRESHOLD = 9;
+
 interface BuildingView {
   image: Phaser.GameObjects.Image;
   scaffold?: Phaser.GameObjects.Image;
@@ -188,8 +197,25 @@ export class CityScene extends Phaser.Scene {
   private unsubscribe?: () => void;
   private unsubscribeFx?: () => void;
   private lastSynced: GameState | null = null;
-  private pointerStart: { x: number; y: number; scrollX: number; scrollY: number; moved: boolean; button: number } | null = null;
+  /** The press that currently moves the map. One entry: extra fingers are pinch. */
+  private drag: {
+    id: number;
+    x: number;
+    y: number;
+    scrollX: number;
+    scrollY: number;
+    moved: boolean;
+    button: number;
+    touch: boolean;
+  } | null = null;
   private pinchDistance = 0;
+  private pinchMid: { x: number; y: number } | null = null;
+  /** True once a pointer touched the map. The ghost needs a place before that. */
+  private pointerSeen = false;
+  /** What the placement preview shows now, so an idle frame redraws nothing. */
+  private previewSignature = '';
+  /** The state whose roads are already drawn, to keep the check off the frame path. */
+  private lastRoadState: GameState | null = null;
   private lastRoadTile = '';
   private elapsed = 0;
   private gridShown = false;
@@ -682,6 +708,13 @@ export class CityScene extends Phaser.Scene {
   private drawTerrain(): void {
     const g = this.add.graphics().setDepth(-10000);
     this.terrain = g;
+    // A Graphics re-tessellates every frame, so the painted grain is only drawn
+    // when no delivered material covers it. With art present these 6 000 paths
+    // sit under the meadow and the river, invisible, and cost a phone frames.
+    const grass = resolveAsset({ category: 'terrain', id: 'grass', season: this.visualSeason as Season });
+    const grassReady = !!grass && this.textures.exists(grass.textureKey);
+    const water = resolveAsset({ category: 'water', id: 'surface', season: this.visualSeason as Season });
+    const waterReady = !!water && this.textures.exists(water.textureKey);
 
     // One continuous meadow base. No per-tile fills, so no chessboard.
     const mapPoly = [
@@ -699,7 +732,7 @@ export class CityScene extends Phaser.Scene {
 
     // Fine meadow grain: small colour patches, then thousands of grass strokes.
     const patchColors = [0x83c15f, 0x609d45, 0x8ecb69, 0x578f3f, 0x9aab5c, 0x6da34c];
-    for (let i = 0; i < 520; i += 1) {
+    if (!grassReady) for (let i = 0; i < 520; i += 1) {
       const tx = hash2(i, 1) * MAP_SIZE;
       const ty = hash2(i, 2) * MAP_SIZE;
       if (terrainAt(Math.floor(tx), Math.floor(ty)) === 'water') continue;
@@ -709,7 +742,7 @@ export class CityScene extends Phaser.Scene {
       g.fillEllipse(c.x, c.y, rx, rx * 0.5);
     }
     const bladeColors = [0x5d9c44, 0x6cae4f, 0x7cbd5b, 0x89c96a, 0x4f8a3a, 0xa7bf62];
-    for (let i = 0; i < 3400; i += 1) {
+    if (!grassReady) for (let i = 0; i < 3400; i += 1) {
       const tx = hash2(i, 201) * MAP_SIZE;
       const ty = hash2(i, 202) * MAP_SIZE;
       if (terrainAt(Math.floor(tx), Math.floor(ty)) === 'water') continue;
@@ -724,34 +757,37 @@ export class CityScene extends Phaser.Scene {
     }
 
     // Water: one calm surface tone per region, then soft depth painting.
-    for (let y = 0; y < MAP_SIZE; y++) {
-      for (let x = 0; x < MAP_SIZE; x++) {
-        if (terrainAt(x, y) !== 'water') continue;
-        this.drawTile(g, x, y, 0x2f7f95, 1);
+    // Covered by the delivered surface, so it is painted only without it.
+    if (!waterReady) {
+      for (let y = 0; y < MAP_SIZE; y++) {
+        for (let x = 0; x < MAP_SIZE; x++) {
+          if (terrainAt(x, y) !== 'water') continue;
+          this.drawTile(g, x, y, 0x2f7f95, 1);
+        }
       }
-    }
-    for (let i = 0; i < 70; i += 1) {
-      const tx = hash2(i, 11) * 42;
-      const ty = 32 + hash2(i, 12) * 9;
-      if (terrainAt(Math.floor(tx), Math.floor(ty)) !== 'water') continue;
-      const c = gridToScreen(tx, ty);
-      g.fillStyle(i % 2 ? 0x286b80 : 0x3f9fb4, 0.07 + hash2(i, 13) * 0.09);
-      g.fillEllipse(c.x, c.y, 50 + hash2(i, 14) * 120, 18 + hash2(i, 15) * 34);
-    }
-    // Ripples across the whole surface.
-    for (let i = 0; i < 120; i += 1) {
-      const tx = hash2(i, 21) * MAP_SIZE;
-      const ty = hash2(i, 22) * MAP_SIZE;
-      if (terrainAt(Math.floor(tx), Math.floor(ty)) !== 'water') continue;
-      const c = gridToScreen(tx, ty);
-      const len = 8 + hash2(i, 23) * 22;
-      g.lineStyle(1.2, 0xbfeff7, 0.12 + hash2(i, 24) * 0.16);
-      g.beginPath();
-      g.moveTo(c.x - len / 2, c.y + hash2(i, 25) * 3);
-      g.lineTo(c.x - len / 6, c.y - 1);
-      g.lineTo(c.x + len / 6, c.y + 1);
-      g.lineTo(c.x + len / 2, c.y - 1);
-      g.strokePath();
+      for (let i = 0; i < 70; i += 1) {
+        const tx = hash2(i, 11) * 42;
+        const ty = 32 + hash2(i, 12) * 9;
+        if (terrainAt(Math.floor(tx), Math.floor(ty)) !== 'water') continue;
+        const c = gridToScreen(tx, ty);
+        g.fillStyle(i % 2 ? 0x286b80 : 0x3f9fb4, 0.07 + hash2(i, 13) * 0.09);
+        g.fillEllipse(c.x, c.y, 50 + hash2(i, 14) * 120, 18 + hash2(i, 15) * 34);
+      }
+      // Ripples across the whole surface.
+      for (let i = 0; i < 120; i += 1) {
+        const tx = hash2(i, 21) * MAP_SIZE;
+        const ty = hash2(i, 22) * MAP_SIZE;
+        if (terrainAt(Math.floor(tx), Math.floor(ty)) !== 'water') continue;
+        const c = gridToScreen(tx, ty);
+        const len = 8 + hash2(i, 23) * 22;
+        g.lineStyle(1.2, 0xbfeff7, 0.12 + hash2(i, 24) * 0.16);
+        g.beginPath();
+        g.moveTo(c.x - len / 2, c.y + hash2(i, 25) * 3);
+        g.lineTo(c.x - len / 6, c.y - 1);
+        g.lineTo(c.x + len / 6, c.y + 1);
+        g.lineTo(c.x + len / 2, c.y - 1);
+        g.strokePath();
+      }
     }
 
 
@@ -781,23 +817,20 @@ export class CityScene extends Phaser.Scene {
     }
 
     // Optional external grass texture replaces the procedural grain.
-    // The delivered tile is a diamond with transparent corners, so it must be
-    // drawn once per tile: a rectangle lattice would leave holes and rebuild
-    // the chessboard. One shared texture keeps this to a single draw call.
-    const grass = resolveAsset({ category: 'terrain', id: 'grass', season: this.visualSeason as Season });
-    const grassReady = !!grass && this.textures.exists(grass.textureKey);
     if (grassReady) {
-      for (let y = 0; y < MAP_SIZE; y += 1) {
-        for (let x = 0; x < MAP_SIZE; x += 1) {
-          if (terrainAt(x, y) === 'water') continue;
-          const c = gridToScreen(x + 0.5, y + 0.5);
-          this.add
-            .image(c.x, c.y, grass!.textureKey)
-            .setOrigin(0.5, 0.5)
-            .setScale(grass!.scale * grass!.visualScale)
-            .setDepth(-9950);
-        }
-      }
+      // One repeating surface, not one sprite per tile. 1 384 quads cost the
+      // phone a dropped frame every time it redraws, and they all come from the
+      // same material. The tile is made seamless first, so the surface has no
+      // diamond edges and no chessboard.
+      const key = this.seamlessTileTexture(grass!.textureKey, grass!.frame);
+      const grassScale = grass!.scale * grass!.visualScale;
+      const mapLeft = -MAP_SIZE * (TILE_W / 2);
+      const surface = this.add
+        .tileSprite(mapLeft, 0, MAP_SIZE * TILE_W, MAP_SIZE * TILE_H * 2, key)
+        .setOrigin(0, 0)
+        .setTileScale(grassScale, grassScale)
+        .setDepth(-9950);
+      surface.setMask(this.mapMask());
       // The tile hides the fine blades drawn under it, so a thin layer of the
       // same strokes goes on top: the meadow keeps its life without extra art.
       this.paintGrassBlades(this.add.graphics().setDepth(-9940), 1500, 301);
@@ -828,8 +861,7 @@ export class CityScene extends Phaser.Scene {
     // water tiles. A sprite per tile always shows the antialiased edge of the
     // material, so the river read as a diamond grid. One masked tileSprite has
     // no tile edge at all, and the six frames still run at eight per second.
-    const water = resolveAsset({ category: 'water', id: 'surface', season: this.visualSeason as Season });
-    if (water && this.textures.exists(water.textureKey)) {
+    if (water && waterReady) {
       const frames = water.frames && water.frames.length > 1 ? water.frames : [];
       const keys = frames.length
         ? frames.map((frame, index) => this.seamlessWaterTexture(water.textureKey, frame, index))
@@ -1039,6 +1071,64 @@ export class CityScene extends Phaser.Scene {
       if (!this.textures.exists(key)) this.textures.addCanvas(key, canvas);
       this.add.image(minX, minY, key).setOrigin(0, 0).setScale(2).setDepth(-9850);
     });
+  }
+
+  /** Geometry mask of the playable diamond, shared by the meadow surfaces. */
+  private mapMask(): Phaser.Display.Masks.GeometryMask {
+    const shape = this.make.graphics({}, false);
+    const pts = [
+      gridToScreen(0, 0),
+      gridToScreen(MAP_SIZE, 0),
+      gridToScreen(MAP_SIZE, MAP_SIZE),
+      gridToScreen(0, MAP_SIZE),
+    ];
+    shape.fillStyle(0xffffff, 1);
+    shape.beginPath();
+    shape.moveTo(pts[0].x, pts[0].y);
+    pts.slice(1).forEach((pt) => shape.lineTo(pt.x, pt.y));
+    shape.closePath();
+    shape.fillPath();
+    return shape.createGeometryMask();
+  }
+
+  /**
+   * Turn a diamond tile into a seamless square: the central patch is mirrored
+   * into four quadrants, so every edge matches by construction. One repeating
+   * surface replaces a sprite per tile with no visible seam.
+   */
+  private seamlessTileTexture(sourceKey: string, frame: string | undefined): string {
+    const key = `seamless_${sourceKey}`;
+    if (this.textures.exists(key)) return key;
+    const texture = this.textures.get(sourceKey);
+    const source = texture.getSourceImage() as HTMLImageElement | HTMLCanvasElement;
+    const found = frame !== undefined ? texture.get(frame) : texture.get();
+    const cut = found && found.cutWidth ? found : { cutX: 0, cutY: 0, cutWidth: source.width, cutHeight: source.height };
+    const patchW = Math.max(8, Math.round(cut.cutWidth / 2));
+    const patchH = Math.max(8, Math.round(cut.cutHeight / 2));
+    const patchX = cut.cutX + Math.round((cut.cutWidth - patchW) / 2);
+    const patchY = cut.cutY + Math.round((cut.cutHeight - patchH) / 2);
+    const canvas = document.createElement('canvas');
+    canvas.width = cut.cutWidth;
+    canvas.height = cut.cutHeight;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return sourceKey;
+    const halfW = canvas.width / 2;
+    const halfH = canvas.height / 2;
+    const quadrants = [
+      { x: 0, y: 0, sx: 1, sy: 1 },
+      { x: halfW, y: 0, sx: -1, sy: 1 },
+      { x: 0, y: halfH, sx: 1, sy: -1 },
+      { x: halfW, y: halfH, sx: -1, sy: -1 },
+    ];
+    for (const q of quadrants) {
+      ctx.save();
+      ctx.translate(q.x + (q.sx < 0 ? halfW : 0), q.y + (q.sy < 0 ? halfH : 0));
+      ctx.scale(q.sx, q.sy);
+      ctx.drawImage(source as CanvasImageSource, patchX, patchY, patchW, patchH, 0, 0, halfW, halfH);
+      ctx.restore();
+    }
+    this.textures.addCanvas(key, canvas);
+    return key;
   }
 
   private startWaterAnimation(frames: string[], fps: number, loop: boolean): void {
@@ -1565,15 +1655,27 @@ export class CityScene extends Phaser.Scene {
   private setupInput(): void {
     const cam = this.cameras.main;
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      this.pointerStart = {
+      this.pointerSeen = true;
+      const touch = pointer.wasTouch === true;
+      // Two fingers are a pinch. A single-finger drag must not fight it, and a
+      // press that starts a pinch must never place a building.
+      if (this.input.pointer1.isDown && this.input.pointer2.isDown) {
+        this.drag = null;
+        this.pinchDistance = 0;
+        this.pinchMid = null;
+        return;
+      }
+      this.drag = {
+        id: pointer.id,
         x: pointer.x,
         y: pointer.y,
         scrollX: cam.scrollX,
         scrollY: cam.scrollY,
         moved: false,
         button: pointer.button,
+        touch,
       };
-      if (pointer.button === 2) {
+      if (!touch && pointer.button === 2) {
         const store = useGameStore.getState();
         store.setBuildMode(null);
         store.selectBuilding(null);
@@ -1582,25 +1684,34 @@ export class CityScene extends Phaser.Scene {
     });
 
     this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
-      if (!this.pointerStart) return;
-      const distance = Phaser.Math.Distance.Between(pointer.x, pointer.y, this.pointerStart.x, this.pointerStart.y);
-      if (distance > 8) this.pointerStart.moved = true;
+      this.pointerSeen = true;
+      const drag = this.drag;
+      if (!drag || drag.id !== pointer.id) return;
+      // A pinch owns both fingers: the update loop moves the camera for it.
+      if (this.input.pointer1.isDown && this.input.pointer2.isDown) return;
+      const distance = Phaser.Math.Distance.Between(pointer.x, pointer.y, drag.x, drag.y);
+      if (distance > DRAG_THRESHOLD) drag.moved = true;
+      if (!drag.moved) return;
       const mode = useGameStore.getState().buildMode;
-      const panning = this.pointerStart.button === 2 || (!mode && this.pointerStart.moved);
+      // A finger always moves the map, also while a building waits to be placed.
+      // A finger has no second button, so panning cannot be reserved for one.
+      const panning = drag.touch || drag.button === 2 || !mode;
       if (panning) {
-        cam.scrollX = this.pointerStart.scrollX - (pointer.x - this.pointerStart.x) / cam.zoom;
-        cam.scrollY = this.pointerStart.scrollY - (pointer.y - this.pointerStart.y) / cam.zoom;
-      } else if (mode === 'road' && pointer.isDown && this.pointerStart.moved) {
+        cam.scrollX = drag.scrollX - (pointer.x - drag.x) / cam.zoom;
+        cam.scrollY = drag.scrollY - (pointer.y - drag.y) / cam.zoom;
+      } else if (mode === 'road' && pointer.isDown) {
         this.placeRoadAtPointer(pointer);
       }
     });
 
     this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
-      const start = this.pointerStart;
-      this.pointerStart = null;
+      const drag = this.drag;
+      this.drag = null;
       this.lastRoadTile = '';
-      if (!start) return;
-      if (start.moved) return;
+      this.pinchDistance = 0;
+      this.pinchMid = null;
+      if (!drag || drag.id !== pointer.id) return;
+      if (drag.moved) return;
       this.handleClick(pointer);
     });
 
@@ -1630,8 +1741,13 @@ export class CityScene extends Phaser.Scene {
     });
   }
 
+  /**
+   * Tile under the pointer. On a touch screen the point sits above the finger,
+   * so the ghost and the tap show the same tile and the hand hides neither.
+   */
   private pointerTile(pointer: Phaser.Input.Pointer): { x: number; y: number } {
-    const world = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+    const lift = pointer.wasTouch === true ? TOUCH_LIFT : 0;
+    const world = this.cameras.main.getWorldPoint(pointer.x, pointer.y - lift);
     return screenToTile(world.x, world.y);
   }
 
@@ -1695,6 +1811,11 @@ export class CityScene extends Phaser.Scene {
   }
 
   private clearCity(): void {
+    // A new game starts from scratch: no stale roads, no stale ghost.
+    this.lastSynced = null;
+    this.lastRoadState = null;
+    this.roadSignature = '';
+    this.previewSignature = '';
     this.buildingViews.forEach((view) => {
       view.image.destroy();
       view.scaffold?.destroy();
@@ -2405,18 +2526,30 @@ export class CityScene extends Phaser.Scene {
       fish.body.setScale(Math.cos(t) > 0 ? 1 : -1, 1);
     }
 
-    // Pinch zoom.
+    // Pinch: zoom around the two fingers, and move the map with them, so a
+    // two-finger drag needs no separate gesture.
     const p1 = this.input.pointer1;
     const p2 = this.input.pointer2;
     if (p1.isDown && p2.isDown) {
       const distance = Phaser.Math.Distance.Between(p1.x, p1.y, p2.x, p2.y);
-      if (this.pinchDistance > 0) {
+      const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+      if (this.pinchDistance > 0 && distance > 0) {
+        const before = cam.getWorldPoint(mid.x, mid.y);
         const factor = distance / this.pinchDistance;
         cam.setZoom(Phaser.Math.Clamp(cam.zoom * factor, this.zoomLimits.min, this.zoomLimits.max));
+        const after = cam.getWorldPoint(mid.x, mid.y);
+        cam.scrollX += before.x - after.x;
+        cam.scrollY += before.y - after.y;
+        if (this.pinchMid) {
+          cam.scrollX -= (mid.x - this.pinchMid.x) / cam.zoom;
+          cam.scrollY -= (mid.y - this.pinchMid.y) / cam.zoom;
+        }
       }
       this.pinchDistance = distance;
+      this.pinchMid = mid;
     } else {
       this.pinchDistance = 0;
+      this.pinchMid = null;
     }
   }
 
@@ -2426,6 +2559,10 @@ export class CityScene extends Phaser.Scene {
    * the citizens were already walking. Redrawn only when the network changes.
    */
   private updateRoads(state: GameState): void {
+    // The state is a fresh clone on every change, so the signature is rebuilt
+    // at most once per change, not on every frame.
+    if (state === this.lastRoadState) return;
+    this.lastRoadState = state;
     const signature = state.roads.join('|');
     if (signature === this.roadSignature) return;
     this.roadSignature = signature;
@@ -2584,18 +2721,25 @@ export class CityScene extends Phaser.Scene {
     this.gridShown = show;
     this.gridOverlay.clear();
     if (!show) return;
-    this.gridOverlay.lineStyle(1, 0xfff0c0, 0.10);
-    for (let y = BUILD_ZONE.y0; y <= BUILD_ZONE.y1; y += 1) {
-      for (let x = BUILD_ZONE.x0; x <= BUILD_ZONE.x1; x += 1) {
-        const pts = this.tilePoly(x, y);
-        this.gridOverlay.beginPath();
-        this.gridOverlay.moveTo(pts[0].x, pts[0].y);
-        this.gridOverlay.lineTo(pts[1].x, pts[1].y);
-        this.gridOverlay.lineTo(pts[2].x, pts[2].y);
-        this.gridOverlay.lineTo(pts[3].x, pts[3].y);
-        this.gridOverlay.closePath();
-        this.gridOverlay.strokePath();
-      }
+    // The diamond lattice is two families of straight lines, not one diamond
+    // per tile: 34 strokes instead of 256, and the same picture. A Graphics is
+    // re-rendered every frame, so its path count is a frame cost.
+    this.gridOverlay.lineStyle(1, 0xfff0c0, 0.1);
+    for (let x = BUILD_ZONE.x0; x <= BUILD_ZONE.x1 + 1; x += 1) {
+      const a = gridToScreen(x, BUILD_ZONE.y0);
+      const b = gridToScreen(x, BUILD_ZONE.y1 + 1);
+      this.gridOverlay.beginPath();
+      this.gridOverlay.moveTo(a.x, a.y);
+      this.gridOverlay.lineTo(b.x, b.y);
+      this.gridOverlay.strokePath();
+    }
+    for (let y = BUILD_ZONE.y0; y <= BUILD_ZONE.y1 + 1; y += 1) {
+      const a = gridToScreen(BUILD_ZONE.x0, y);
+      const b = gridToScreen(BUILD_ZONE.x1 + 1, y);
+      this.gridOverlay.beginPath();
+      this.gridOverlay.moveTo(a.x, a.y);
+      this.gridOverlay.lineTo(b.x, b.y);
+      this.gridOverlay.strokePath();
     }
     this.gridOverlay.lineStyle(1.6, 0xffe7a8, 0.4);
     const corners = [
@@ -2617,20 +2761,39 @@ export class CityScene extends Phaser.Scene {
     this.syncState(state);
   }
 
+  /**
+   * Placement ghost under the pointer. It is redrawn only when the tile, the
+   * mode or the verdict changes: a Graphics rebuilt every frame is a cost that
+   * a phone pays in dropped frames, and the ghost is still in the same place.
+   */
   private updatePreview(state: GameState): void {
     const store = useGameStore.getState();
     const mode = store.buildMode;
-    const pointer = this.input.activePointer;
     if (!mode) {
+      if (this.previewSignature) {
+        this.previewSignature = '';
+        this.highlight.clear();
+      }
       this.previewImage?.setVisible(false);
-      this.highlight.clear();
       return;
     }
-    const tile = this.pointerTile(pointer);
-    const world = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+    const pointer = this.input.activePointer;
+    const cam = this.cameras.main;
+    // Before the first touch the ghost waits in the middle of the view, so the
+    // player sees it at once after choosing a building.
+    const onMap =
+      this.pointerSeen &&
+      pointer.x >= 0 &&
+      pointer.y >= 0 &&
+      pointer.x <= this.scale.width &&
+      pointer.y <= this.scale.height;
+    const tile = onMap ? this.pointerTile(pointer) : screenToTile(cam.midPoint.x, cam.midPoint.y);
 
     if (mode === 'demolish') {
       const target = buildingAt(state, tile.x, tile.y);
+      const signature = `demolish:${target?.id ?? 'none'}`;
+      if (signature === this.previewSignature) return;
+      this.previewSignature = signature;
       this.previewImage?.setVisible(false);
       this.highlight.clear();
       if (target) {
@@ -2645,9 +2808,12 @@ export class CityScene extends Phaser.Scene {
     }
 
     if (mode === 'road') {
+      const check = canPlaceRoad(state, tile.x, tile.y);
+      const signature = `road:${tile.x},${tile.y}:${check.ok ? 1 : 0}`;
+      if (signature === this.previewSignature) return;
+      this.previewSignature = signature;
       this.previewImage?.setVisible(false);
       this.highlight.clear();
-      const check = canPlaceRoad(state, tile.x, tile.y);
       this.fillTile(
         this.highlight,
         tile.x,
@@ -2665,6 +2831,9 @@ export class CityScene extends Phaser.Scene {
     const originY = tile.y - Math.floor(def.size.h / 2);
     const check = checkPlacement(state, mode, originX, originY);
     const valid = check.ok;
+    const signature = `${mode}:${originX},${originY}:${valid ? 1 : 0}`;
+    if (signature === this.previewSignature) return;
+    this.previewSignature = signature;
 
     this.highlight.clear();
     for (let i = 0; i < def.size.w; i++) {
@@ -2686,7 +2855,7 @@ export class CityScene extends Phaser.Scene {
       const art = paintBuilding(mode, 1);
       this.addCanvas(key, art.canvas);
       if (!this.previewImage) {
-        this.previewImage = this.add.image(0, 0, key).setDepth(8000);
+        this.previewImage = this.add.image(0, 0, key).setDepth(9500);
       } else {
         this.previewImage.setTexture(key);
       }
@@ -2696,14 +2865,13 @@ export class CityScene extends Phaser.Scene {
     }
     if (this.previewImage) {
       const center = footprintCenter(originX, originY, def.size.w, def.size.h);
+      // Above the city: a tree or a roof must not hide where the house lands.
       this.previewImage.setVisible(true);
       this.previewImage.setPosition(center.x, center.y);
-      this.previewImage.setDepth(center.y + 1);
-      this.previewImage.setAlpha(0.6);
+      this.previewImage.setDepth(9500);
+      this.previewImage.setAlpha(0.78);
       this.previewImage.setTint(valid ? 0x9cf7c0 : 0xff9b96);
-      this.previewImage.setPosition(center.x, center.y);
     }
-    void world;
   }
 
   private fillTile(
@@ -2835,6 +3003,7 @@ export function createCityGame(parent: HTMLElement): Phaser.Game {
       powerPreference: 'high-performance',
     },
     audio: { noAudio: true },
+    input: { activePointers: 3 },
     fps: { target: 60, min: 30 },
     scene: [CityScene],
   });

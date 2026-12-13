@@ -6,8 +6,8 @@ server, without the Freebuff preview proxy and without Internet access for every
 existing single-player feature.
 
 - Application ID: `com.thevikingoftheweb.jadedynasties`
-- Version name: `0.1.16-alpha.1`
-- Version code: `1`
+- Version name: `0.1.17-alpha.1`
+- Version code: `2`
 - Minimum Android: 6.0 (API 23), target API 35
 - Permissions: `INTERNET` only (Capacitor's own receiver permission is added by
   the library; no storage, location, camera or notification permission)
@@ -53,12 +53,12 @@ The Alpha uses one stable test key:
 
 ## Install the first time
 
-1. Copy `jade-dynasties-android-alpha-001.apk` to the phone.
+1. Copy `jade-dynasties-android-alpha-002.apk` to the phone.
 2. Open it and allow "Install unknown apps" for the file manager or browser.
 3. Accept the Play Protect prompt for an app from an unknown source.
 4. The game appears as **Jade Dynasties**.
 
-Over USB, `adb install jade-dynasties-android-alpha-001.apk` works too.
+Over USB, `adb install jade-dynasties-android-alpha-002.apk` works too.
 
 ## Update to a new build
 

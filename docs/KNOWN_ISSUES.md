@@ -1,11 +1,26 @@
 # Known Issues — Phase 1 / 1.1
 
-## Phase 1.3.10 — PACK 07C2 and Android Alpha (current)
+## Phase 1.3.11 — touch feel and frame cost (current)
 
 - **The APK was never run.** It was built, signed, signature-checked and its
   manifest and packaged web assets were inspected, but this environment has no
-  Android emulator and no phone. Installation, first start, touch feel, notch,
-  rotation, audio focus and the back button are unverified on hardware.
+  Android emulator and no phone. Installation, first start, notch, rotation,
+  audio focus and the back button are unverified on hardware.
+- **Touch is verified with emulated touch events, not with a finger.** One-finger
+  pan, the lifted ghost, the tap that places on the ghost's tile and the pinch
+  were driven in Chromium with the touch emulation of the browser. A real phone
+  can still behave differently (palm touch, gesture zones), so the Diagnostica
+  panel exports what the device reports.
+- **The meadow is one mirrored repeating surface.** The delivered grass tile is
+  seamless only when its central patch is mirrored into four quadrants, so the
+  grass repeats on a 96 × 48 screen pattern. At zoom 1.8 the repetition is not
+  visible on organic grass, but it is a repetition and not a painted panorama.
+- **The night veil no longer uses `mix-blend-mode`.** Normal alpha is cheaper but
+  reads a little lighter than the multiply blend, so the night gradient alphas
+  were raised to keep the same mood.
+- **`previewImage` is drawn above the city.** A building ghost can overlap a
+  roof in front of it instead of being hidden. This is a readability choice for
+  a touch screen, not strict isometric occlusion.
 - **No performance numbers from a device.** FPS, frame time, RAM, battery,
   heat and start time are unknown. The Diagnostica panel exports the values the
   device reports; nothing here is estimated.
@@ -197,8 +212,8 @@ limits behind marketing language.
 
 - **Automated browser checks run on the dev server**, not against the production
   bundle or a real mobile device. Desktop (1440×900) and portrait (390×844) were
-  driven in Chromium; touch gestures (pinch, drag) are implemented but were not
-  exercised on physical hardware.
+  driven in Chromium, and since Phase 1.3.11 drag, tap and pinch also run through
+  the browser's touch emulation; no physical hardware was used.
 - **Performance was measured only in the cloud browser.** No profile on low-end
   Android/iOS hardware; 60 FPS is a target, not a certified result on all
   devices. See `TEST_REPORT.md` for the measured numbers.
@@ -329,10 +344,10 @@ final art. What is measured and what is still imperfect:
 - **The road material is flat.** It is a full tile without gravel detail or
   directional joints. It is used with the existing masks, one diamond per road
   tile. A faint worn centre is drawn above it so it does not read as paint.
-- **The grass tile is a diamond.** It cannot be used as a repeating rectangle:
-  the corners are transparent and a rectangle lattice rebuilds the chessboard.
-  One image per land tile is the correct use. The count is about 1,380 images,
-  all sharing one texture.
+- **The grass tile is a diamond.** Since Phase 1.3.11 it is mirrored into a
+  seamless square and drawn as one repeating surface, not as 1,380 images. The
+  corners of each repeat are still the transparent corners of the delivered
+  tile, so the flat meadow base shows through them.
 - **Trees carry a small painted ground patch.** At 1.8 zoom a slight square of
   different green shows under the trunk of the sakura and the pines. It is part
   of the art, not a seam.

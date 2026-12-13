@@ -1,5 +1,5 @@
 {
-  "versionName": "0.1.16-alpha.1",
-  "versionCode": 1,
+  "versionName": "0.1.17-alpha.1",
+  "versionCode": 2,
   "note": "Android Alpha versionCode. Increment by one for every new APK so updates install over the previous build."
 }

@@ -3,6 +3,43 @@
 All notable changes to Jade Dynasties are documented here.
 Format based on Keep a Changelog; project versions follow the development phase.
 
+## [0.1.17-alpha.1] — 2026-12-13 — Phase 1.3.11: touch feel and frame cost
+
+A phone can move the map with one finger while a building waits to be placed,
+sees the placement ghost above the finger, and draws the city with much less
+work per frame. No economy, production, progression, save-schema or level 6–10
+change; the runtime pack stays at 65 images / 65 bindings.
+
+### Fixed
+
+- **One finger moves the map in every mode.** Panning was off while a building
+  was selected, so the view looked frozen exactly while placing. A finger now
+  pans in build, road and demolish mode too; a tap still places, a drag never.
+- **Two fingers zoom and pan together.** The pinch zooms around the midpoint of
+  the fingers and moves the map with them, and a pinch can no longer start a
+  placement.
+- **The placement ghost is visible on a touch screen.** It sits 56 screen px
+  above the finger, so the hand does not cover it; it waits in the middle of the
+  view when the mode opens; alpha 0.78; depth above the city, where a roof or a
+  tree can no longer hide it. The tap uses the same lifted point, so the house
+  lands where the ghost is.
+
+### Changed — rendering cost
+
+- The meadow is one repeating seamless surface instead of 1,384 sprites, one per
+  land tile: 1,951 objects in the city scene become 568.
+- The placement preview redraws only when the tile or the verdict changes, not
+  on every frame.
+- The build grid is two families of straight lines (34 strokes) instead of 256
+  diamonds.
+- The road signature is rebuilt once per state change, not on every frame, and
+  the painted meadow and river detail is skipped when a delivered material
+  covers it.
+- The night veil uses normal alpha instead of a full-screen `mix-blend-mode`,
+  which made the phone compositor blend the whole screen every frame.
+- The Alpha build keeps the same art, the same 64 MB texture budget and the same
+  test count (316).
+
 ## [0.1.16-alpha.1] — 2026-12-13 — Phase 1.3.10: PACK 07C2 quarries and Android Alpha
 
 Five reserved quarry levels join the art reserve and the project gets its first

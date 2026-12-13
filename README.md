@@ -86,8 +86,8 @@ web build. The game runs from the APK itself: no localhost, no Freebuff proxy
 and no Internet connection for the single-player features.
 
 - Package: `com.thevikingoftheweb.jadedynasties`
-- Version: `0.1.16-alpha.1` (versionCode 1), Android 6.0+ (minSdk 23)
-- APK file: `downloads/jade-dynasties-android-alpha-001.apk` (not committed)
+- Version: `0.1.17-alpha.1` (versionCode 2), Android 6.0+ (minSdk 23)
+- APK file: `downloads/jade-dynasties-android-alpha-002.apk` (not committed)
 - Build: `npm run android:apk` (needs JDK 21 and Android SDK 35)
 
 The update procedure, the signing key rules and the install steps are in
@@ -100,11 +100,11 @@ plain-text report.
 
 | Action | Mouse / keyboard | Touch |
 | --- | --- | --- |
-| Pan camera | Left drag on empty map, right drag, WASD / arrows | One finger drag |
-| Zoom | Mouse wheel | Two-finger pinch |
+| Pan camera | Left drag on empty map, right drag, WASD / arrows | One finger drag, also while placing |
+| Zoom | Mouse wheel | Two-finger pinch, pans with the fingers |
 | Select building | Left click | Tap |
-| Place | Build panel → choose building → click a valid cell | Tap a valid cell |
-| Draw roads | Build → Road → drag on the ground | Drag on the ground |
+| Place | Build panel → choose building → click a valid cell | Tap a valid cell; the ghost sits 56 px above the finger |
+| Draw roads | Build → Road → drag on the ground | Build → Road → tap each cell |
 | Cancel build mode | Right click, `Esc`, or the mode bar button | Mode bar button |
 | Panels | `B` build, `C` city, `M` market, `Space` pause | Bottom bar |
 | Demolish | Build panel → Demolish → tap building → confirm | Same |
