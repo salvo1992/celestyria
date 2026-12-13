@@ -121,7 +121,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   href={link(locale, `/collezioni/${collection.slug}`)}
                   className="group relative block h-full overflow-hidden rounded-sm bg-bosco"
                 >
-                  <div className={`relative ${isLead ? 'aspect-[4/5] lg:aspect-auto lg:h-full' : 'aspect-[4/3]'}`}>
+                  <div
+                    className={`relative ${isLead ? 'aspect-[4/5] lg:aspect-auto lg:h-full' : 'aspect-[4/3] lg:aspect-auto lg:h-full'}`}
+                  >
                     {collection.heroImage ? (
                       <Image
                         src={collection.heroImage}

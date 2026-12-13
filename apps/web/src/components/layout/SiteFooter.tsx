@@ -23,7 +23,7 @@ export function SiteFooter({ locale, prefix }: { locale: Locale; prefix: (path: 
       <div className="contenitore relative">
         <div className="grid gap-12 border-b border-avorio/12 py-16 lg:grid-cols-[1.15fr_2fr] lg:gap-16">
           <div>
-            <LogoMaster variant="trasparente" width={210} className="opacity-95 [filter:none]" />
+            <LogoMaster variant="chiaro" width={210} className="opacity-95" />
             <p className="mt-6 max-w-sm text-[0.875rem] leading-relaxed text-avorio/70">{t.footer.brandNote}</p>
             <p className="mt-4 max-w-sm text-[0.8125rem] leading-relaxed text-avorio/55">{t.footer.vat}</p>
             <div className="mt-6 flex items-center gap-4">
@@ -87,8 +87,19 @@ export function SiteFooter({ locale, prefix }: { locale: Locale; prefix: (path: 
             <p>
               © {year} CELESTYRIA. {t.footer.rights}
             </p>
-            <p className="text-avorio/45">
-              {t.footer.developer} · {t.footer.developerNote}
+            <p className="flex items-center gap-2 lg:justify-end text-avorio/45">
+              {/* eslint-disable-next-line @next/next/no-img-element -- mark file for The Viking of the Web */}
+              <img
+                src="/brand/viking-mark.svg"
+                alt=""
+                aria-hidden="true"
+                width={16}
+                height={16}
+                className="h-4 w-4 shrink-0 opacity-80"
+              />
+              <span>
+                {t.footer.developer} · {t.footer.developerNote}
+              </span>
             </p>
           </div>
         </div>

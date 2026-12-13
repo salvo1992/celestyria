@@ -164,6 +164,49 @@ async function main() {
     });
   }
 
+  // Extra gallery images: from the simplest shapes to the sculpted pieces.
+  const galleryExtras = [
+    {
+      file: 'candela-coppia-semplice.jpg',
+      altIt: 'Candele a colonna semplici in cera avorio — concept illustrativo',
+      altEn: 'Simple ivory pillar candles — illustrative concept',
+    },
+    {
+      file: 'candela-margherite.jpg',
+      altIt: 'Candela con margherite applicate, stile botanico — concept illustrativo',
+      altEn: 'Pillar candle with daisy flowers, botanical style — illustrative concept',
+    },
+    {
+      file: 'candela-tulipani.jpg',
+      altIt: 'Candele a forma di tulipano in cera giallo e lilla — concept illustrativo',
+      altEn: 'Tulip shaped candles in yellow and lilac wax — illustrative concept',
+    },
+    {
+      file: 'candela-glicine-vetro.jpg',
+      altIt: 'Candela profumata al glicine in vasetto di vetro satinato — concept illustrativo',
+      altEn: 'Wisteria scented candle in a frosted glass jar — illustrative concept',
+    },
+    {
+      file: 'candela-scultura-oro.jpg',
+      altIt: 'Scultura di cera con petali intagliati e foglia oro — concept illustrativo',
+      altEn: 'Carved wax sculpture with layered petals and gold leaf — illustrative concept',
+    },
+  ];
+
+  for (const extra of galleryExtras) {
+    await db.insert(mediaAssets).values({
+      url: `/media/${extra.file}`,
+      kind: 'image',
+      altIt: extra.altIt,
+      altEn: extra.altEn,
+      width: 880,
+      height: 1184,
+      isAiConcept: true,
+      licence: 'AI-generated for CELESTYRIA project — illustrative concept',
+      prompt: 'Gallery concept photograph (see docs/media-manifest.json)',
+    });
+  }
+
   console.log('[seed] CMS sections, FAQ, journal');
   for (const [index, section] of sectionData.entries()) {
     await db.insert(cmsSections).values({

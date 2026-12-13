@@ -12,12 +12,17 @@ export function LogoMaster({
   priority = false,
   width = 300,
 }: {
-  variant?: 'trasparente' | 'avorio';
+  variant?: 'trasparente' | 'avorio' | 'chiaro';
   className?: string;
   priority?: boolean;
   width?: number;
 }) {
-  const src = variant === 'avorio' ? '/brand/logo-celestyria-avorio.svg' : '/brand/logo-celestyria.svg';
+  const src =
+    variant === 'avorio'
+      ? '/brand/logo-celestyria-avorio.svg'
+      : variant === 'chiaro'
+        ? '/brand/logo-celestyria-chiaro.svg'
+        : '/brand/logo-celestyria.svg';
   return (
     // eslint-disable-next-line @next/next/no-img-element -- SVG master must stay byte-identical
     <img
