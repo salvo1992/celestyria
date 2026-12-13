@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="95 10 160 80" role="img" aria-labelledby="title">
+<!-- Monochrome variant for dark backgrounds: same approved geometry, single colour. -->
+<title id="title">CELESTYRIA — simbolo monocromatico oro</title>
+<g fill="none" stroke="#C7A66B" stroke-width="1.3" color="#C7A66B">
+<path d="M175 15 C198 43 198 61 175 72 C151 61 154 42 175 15Z" fill="#C7A66B" fill-opacity=".2"/>
+<path d="M175 40 Q158 60 175 68 Q190 59 175 40Z" fill="#C7A66B"/>
+<path d="M175 86 Q132 83 105 48 M175 86 Q218 83 245 48"/>
+<g fill="#C7A66B" stroke="#C7A66B">
+<ellipse cx="113" cy="48" rx="4" ry="10" transform="rotate(-40 113 48)"/><ellipse cx="126" cy="57" rx="4" ry="10" transform="rotate(-40 126 57)"/><ellipse cx="139" cy="66" rx="4" ry="10" transform="rotate(-40 139 66)"/><ellipse cx="152" cy="75" rx="4" ry="10" transform="rotate(-40 152 75)"/>
+<ellipse cx="237" cy="48" rx="4" ry="10" transform="rotate(40 237 48)"/><ellipse cx="224" cy="57" rx="4" ry="10" transform="rotate(40 224 57)"/><ellipse cx="211" cy="66" rx="4" ry="10" transform="rotate(40 211 66)"/><ellipse cx="198" cy="75" rx="4" ry="10" transform="rotate(40 198 75)"/>
+</g>
+<path d="M133 19 L136 27 L144 30 L136 33 L133 41 L130 33 L122 30 L130 27Z" fill="#C7A66B"/>
+<path d="M217 19 L220 27 L228 30 L220 33 L217 41 L214 33 L206 30 L214 27Z" fill="#C7A66B"/>
+</g>
+</svg>

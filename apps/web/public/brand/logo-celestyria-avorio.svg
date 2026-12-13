@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 245" role="img" aria-labelledby="title desc">
+<title id="title">CELESTYRIA — Cera delle Meraviglie</title>
+<desc id="desc">Fiamma dorata, rametti di glicine, due stelle, marchio verde bosco e slogan Dove la fantasia prende forma.</desc>
+<rect width="350" height="245" fill="#FAF5E9"/>
+<g fill="none" stroke="#C7A66B" stroke-width="1.3">
+<path d="M175 15 C198 43 198 61 175 72 C151 61 154 42 175 15Z" fill="#C7A66B" fill-opacity=".15"/>
+<path d="M175 40 Q158 60 175 68 Q190 59 175 40Z" fill="#C7A66B"/>
+<path d="M175 86 Q132 83 105 48 M175 86 Q218 83 245 48"/>
+<g fill="#B8A1D9" stroke="#B8A1D9">
+<ellipse cx="113" cy="48" rx="4" ry="10" transform="rotate(-40 113 48)"/><ellipse cx="126" cy="57" rx="4" ry="10" transform="rotate(-40 126 57)"/><ellipse cx="139" cy="66" rx="4" ry="10" transform="rotate(-40 139 66)"/><ellipse cx="152" cy="75" rx="4" ry="10" transform="rotate(-40 152 75)"/>
+<ellipse cx="237" cy="48" rx="4" ry="10" transform="rotate(40 237 48)"/><ellipse cx="224" cy="57" rx="4" ry="10" transform="rotate(40 224 57)"/><ellipse cx="211" cy="66" rx="4" ry="10" transform="rotate(40 211 66)"/><ellipse cx="198" cy="75" rx="4" ry="10" transform="rotate(40 198 75)"/>
+</g>
+<path d="M133 19 L136 27 L144 30 L136 33 L133 41 L130 33 L122 30 L130 27Z" fill="#C7A66B"/>
+<path d="M217 19 L220 27 L228 30 L220 33 L217 41 L214 33 L206 30 L214 27Z" fill="#C7A66B"/>
+</g>
+<text x="175" y="130" font-family="Georgia, serif" font-size="39" letter-spacing="3" text-anchor="middle" fill="#203D32">CELESTYRIA</text>
+<path d="M65 146 H155 M195 146 H285" stroke="#C7A66B"/>
+<path d="M175 141 L180 146 L175 151 L170 146Z" fill="#C7A66B"/>
+<text x="175" y="174" font-family="Georgia, serif" font-size="15" letter-spacing="3" text-anchor="middle" fill="#203D32">CERA DELLE MERAVIGLIE</text>
+<text x="175" y="207" font-family="Georgia, serif" font-size="13" font-style="italic" text-anchor="middle" fill="#88709E">Dove la fantasia prende forma.</text>
+<circle cx="175" cy="230" r="2" fill="#C7A66B"/>
+</svg>

@@ -1,0 +1,204 @@
+import type { Metadata, Viewport } from 'next';
+import { notFound } from 'next/navigation';
+import { Cormorant_Garamond, Manrope, Great_Vibes } from 'next/font/google';
+import { getDictionary, isLocale, locales } from '@celestyria/i18n';
+import { SITE_NAME, absoluteUrl, resolveLocale } from '@/lib/site';
+import { SiteHeader } from '@/components/layout/SiteHeader';
+import { SiteFooter } from '@/components/layout/SiteFooter';
+import { CookieBanner } from '@/components/ui/CookieBanner';
+import { PwaRegister } from '@/components/pwa/PwaRegister';
+import '../../globals.css';
+
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600'],
+  style: ['normal', 'italic'],
+  display: 'swap',
+  variable: '--font-cormorant',
+});
+
+const manrope = Manrope({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  display: 'swap',
+  variable: '--font-manrope',
+});
+
+const greatVibes = Great_Vibes({
+  subsets: ['latin'],
+  weight: '400',
+  display: 'swap',
+  variable: '--font-great-vibes',
+});
+
+export const viewport: Viewport = {
+  themeColor: '#203D32',
+  colorScheme: 'light',
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
+
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const locale = resolveLocale(raw);
+  const t = getDictionary(locale);
+  const canonical = absoluteUrl(locale, '/');
+
+  return {
+    metadataBase: new URL(process.env.APP_URL || 'http://localhost:3004'),
+    title: {
+      default: t.seo.homeTitle,
+      template: `%s · ${SITE_NAME}`,
+    },
+    description: t.seo.homeDescription,
+    applicationName: SITE_NAME,
+    alternates: {
+      canonical,
+      languages: {
+        it: absoluteUrl('it', '/'),
+        en: absoluteUrl('en', '/'),
+        'x-default': absoluteUrl('it', '/'),
+      },
+    },
+    openGraph: {
+      type: 'website',
+      siteName: SITE_NAME,
+      title: t.seo.homeTitle,
+      description: t.seo.homeDescription,
+      locale: locale === 'it' ? 'it_IT' : 'en_GB',
+      images: [{ url: '/brand/og-celestyria.png', width: 1200, height: 630, alt: 'CELESTYRIA — Cera delle Meraviglie' }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: t.seo.homeTitle,
+      description: t.seo.homeDescription,
+      images: ['/brand/og-celestyria.png'],
+    },
+    icons: {
+      icon: [
+        { url: '/brand/favicon.svg', type: 'image/svg+xml' },
+        { url: '/icons/icon-32.png', sizes: '32x32', type: 'image/png' },
+      ],
+      apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180' }],
+    },
+    manifest: '/manifest.webmanifest',
+    robots: { index: true, follow: true },
+    formatDetection: { telephone: false },
+  };
+}
+
+export default async function LocaleLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale: raw } = await params;
+  if (!isLocale(raw)) notFound();
+  const locale = resolveLocale(raw);
+  const t = getDictionary(locale);
+  const prefix = (path: string) => (locale === 'it' ? path : `/en${path === '/' ? '' : path}`);
+
+  return (
+    <html
+      lang={locale}
+      className={`${cormorant.variable} ${manrope.variable} ${greatVibes.variable} js`}
+      suppressHydrationWarning
+    >
+      <body
+        style={
+          {
+            '--f-titoli': 'var(--font-cormorant), Georgia, serif',
+            '--f-testi': 'var(--font-manrope), system-ui, sans-serif',
+            '--f-calligrafico': 'var(--font-great-vibes), cursive',
+          } as React.CSSProperties
+        }
+      >
+        <a href="#contenuto" className="salta-contenuto">
+          {t.common.skipToContent}
+        </a>
+        <SiteHeader
+          locale={locale}
+          labels={{
+            menu: t.common.openMenu,
+            close: t.common.close,
+            search: t.common.search,
+            favorites: t.nav.favorites,
+            account: t.nav.account,
+            create: t.cta.create,
+            collections: t.nav.collections,
+            catalog: t.nav.catalog,
+            lab: t.nav.lab,
+            gallery: t.nav.gallery,
+            about: t.nav.about,
+            blog: t.nav.blog,
+            faq: t.nav.faq,
+            contact: t.nav.contact,
+            occasions: t.nav.occasions,
+            occasionLinks: [
+              { href: '/bomboniere', label: t.nav.occasionsLinks.bomboniere },
+              { href: '/matrimoni', label: t.nav.occasionsLinks.matrimoni },
+              { href: '/cerimonie', label: t.nav.occasionsLinks.cerimonie },
+              { href: '/regali-aziendali', label: t.nav.occasionsLinks.regali },
+              { href: '/occasioni-speciali', label: t.nav.occasionsLinks.speciali },
+              { href: '/promozioni', label: t.nav.occasionsLinks.promozioni },
+            ],
+            language: t.common.language,
+            otherLocale: locale === 'it' ? 'EN' : 'IT',
+            otherLocaleName: t.meta.otherLocaleName,
+            searchPlaceholder: t.catalog.searchPlaceholder,
+            searchSubmit: t.common.search,
+            noteRelease:
+              locale === 'it'
+                ? 'Atelier espositivo · Nessun acquisto online in questa versione'
+                : 'Showcase atelier · No online purchase in this release',
+          }}
+        />
+        <main id="contenuto" tabIndex={-1}>
+          {children}
+        </main>
+        <SiteFooter locale={locale} prefix={prefix} />
+        <CookieBanner
+          labels={{
+            title: t.cookie.title,
+            intro: t.cookie.intro,
+            necessary: t.cookie.necessary,
+            necessaryBody: t.cookie.necessaryBody,
+            statistics: t.cookie.statistics,
+            statisticsBody: t.cookie.statisticsBody,
+            marketing: t.cookie.marketing,
+            marketingBody: t.cookie.marketingBody,
+            save: t.cookie.save,
+            acceptAll: t.cookie.acceptAll,
+            rejectAll: t.cookie.rejectAll,
+            policy: t.footer.cookies,
+          }}
+          policyHref={prefix('/cookie-policy')}
+        />
+        <PwaRegister />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'Organization',
+              name: 'CELESTYRIA',
+              alternateName: 'Celestyria — Cera delle Meraviglie',
+              slogan: t.common.slogan,
+              url: absoluteUrl(locale, '/'),
+              logo: absoluteUrl(locale, '/brand/logo-celestyria-3200.png'),
+              description: t.seo.homeDescription,
+              founder: { '@type': 'Person', name: 'The Viking of the Web' },
+            }),
+          }}
+        />
+      </body>
+    </html>
+  );
+}

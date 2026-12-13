@@ -1,0 +1,360 @@
+@import '@celestyria/design-tokens/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-avorio text-testo font-testi antialiased;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    background-image:
+      radial-gradient(ellipse 120% 70% at 50% -10%, rgba(232, 223, 242, 0.55), transparent 60%),
+      radial-gradient(ellipse 90% 60% at 100% 100%, rgba(199, 166, 107, 0.09), transparent 65%);
+    background-attachment: fixed;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-titoli text-bosco;
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--c-glicine-chiaro);
+    color: var(--c-verde-bosco);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  a {
+    text-underline-offset: 0.25em;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  .contenitore {
+    @apply mx-auto w-full max-w-contenuto px-5 sm:px-8 lg:px-12;
+  }
+
+  .contenitore-stretto {
+    @apply mx-auto w-full max-w-editoriale px-5 sm:px-8;
+  }
+
+  .kicker {
+    @apply font-testi text-[0.6875rem] font-semibold uppercase text-oro-scuro;
+    letter-spacing: 0.32em;
+  }
+
+  .sopratitolo {
+    @apply mb-3 flex items-center gap-3 text-[0.6875rem] font-semibold uppercase text-oro-scuro;
+    letter-spacing: 0.3em;
+  }
+
+  .sopratitolo::before {
+    content: '';
+    @apply block h-px w-8 bg-oro/70;
+  }
+
+  .titolo-sezione {
+    @apply font-titoli text-[1.85rem] leading-[1.12] text-bosco sm:text-[2.35rem] lg:text-[2.9rem];
+  }
+
+  .testo-morbido {
+    @apply text-[0.975rem] leading-[1.8] text-testo-soft;
+  }
+
+  .bottone {
+    @apply inline-flex items-center justify-center gap-2 rounded-sm border px-6 py-3 text-[0.8125rem] font-semibold uppercase transition-all duration-300 ease-standard;
+    letter-spacing: 0.12em;
+    border-color: transparent;
+    min-height: 2.875rem;
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  .bottone-primario {
+    @apply bg-bosco text-avorio hover:bg-notte;
+    box-shadow: 0 14px 30px -20px rgba(32, 61, 50, 0.9);
+  }
+
+  .bottone-primario:hover {
+    transform: translateY(-1px);
+  }
+
+  .bottone-oro {
+    @apply bg-oro text-bosco hover:bg-oro-scuro hover:text-avorio;
+  }
+
+  .bottone-contorno {
+    @apply border-bosco/25 bg-transparent text-bosco hover:border-bosco hover:bg-bosco hover:text-avorio;
+  }
+
+  .bottone-chiaro {
+    @apply border-avorio/70 bg-notte/35 text-avorio backdrop-blur-md hover:border-avorio hover:bg-avorio hover:text-bosco;
+  }
+
+  .bottone-testo {
+    @apply inline-flex items-center gap-2 text-[0.8125rem] font-semibold uppercase text-bosco transition-colors duration-200 hover:text-oro-scuro;
+    letter-spacing: 0.14em;
+  }
+
+  .scheda {
+    @apply rounded-sm border border-bosco/10 bg-carta/80 backdrop-blur-[2px];
+    box-shadow: var(--sh-soffice);
+  }
+
+  .campo {
+    @apply w-full rounded-sm border border-bosco/20 bg-carta px-4 py-3 text-[0.9375rem] text-testo transition-colors duration-200 placeholder:text-testo-muto/70 hover:border-bosco/35 focus:border-bosco focus:outline-none focus:ring-2 focus:ring-lunare/25;
+    min-height: 2.875rem;
+  }
+
+  .etichetta {
+    @apply mb-2 block text-[0.6875rem] font-semibold uppercase text-testo-soft;
+    letter-spacing: 0.16em;
+  }
+
+  .divisore-oro {
+    @apply flex items-center justify-center gap-3 text-oro;
+  }
+
+  .divisore-oro::before,
+  .divisore-oro::after {
+    content: '';
+    @apply h-px flex-1 bg-gradient-to-r from-transparent via-oro/50 to-transparent;
+  }
+
+  .link-sottile {
+    @apply text-testo-soft underline decoration-bosco/20 decoration-1 underline-offset-4 transition-colors hover:text-bosco hover:decoration-oro;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-bosco/15 bg-carta/90 px-3 py-1 text-[0.625rem] font-semibold uppercase text-testo-soft;
+    letter-spacing: 0.14em;
+  }
+
+  .badge-oro {
+    @apply border-oro/45 bg-oro/10 text-oro-scuro;
+  }
+
+  .badge-lilla {
+    @apply border-lilla/50 bg-lilla-chiaro/60 text-bosco;
+  }
+
+  .scheda-immagine {
+    @apply relative overflow-hidden bg-avorio-scuro/40;
+  }
+
+  .scheda-immagine img {
+    @apply transition-transform duration-[900ms] ease-entrata;
+  }
+
+  .gruppo-immagine:hover .scheda-immagine img,
+  .gruppo-immagine:focus-visible .scheda-immagine img {
+    transform: scale(1.045);
+  }
+
+  .prosa {
+    @apply text-[1rem] leading-[1.85] text-testo-soft;
+  }
+
+  .prosa h2 {
+    @apply mb-3 mt-10 font-titoli text-[1.7rem] text-bosco;
+  }
+
+  .prosa h3 {
+    @apply mb-2 mt-8 font-titoli text-[1.35rem] text-bosco;
+  }
+
+  .prosa p {
+    @apply mb-5;
+  }
+
+  .prosa ul {
+    @apply mb-5 list-disc space-y-2 pl-5;
+  }
+
+  .prosa strong {
+    @apply font-semibold text-bosco;
+  }
+
+  .prosa a {
+    @apply text-bosco underline decoration-oro/60 underline-offset-4;
+  }
+
+  .tabella-legale {
+    @apply w-full border-collapse text-left text-[0.875rem];
+  }
+
+  .tabella-legale th {
+    @apply border-b border-bosco/15 py-2 pr-4 text-[0.6875rem] uppercase text-oro-scuro;
+    letter-spacing: 0.14em;
+  }
+
+  .tabella-legale td {
+    @apply border-b border-bosco/10 py-2 pr-4 align-top text-testo-soft;
+  }
+}
+
+@layer utilities {
+  .testo-bilanciato {
+    text-wrap: balance;
+  }
+
+  .velo-scuro {
+    background: linear-gradient(
+      100deg,
+      rgba(21, 42, 34, 0.86) 0%,
+      rgba(21, 42, 34, 0.62) 42%,
+      rgba(21, 42, 34, 0.18) 78%,
+      rgba(21, 42, 34, 0.35) 100%
+    );
+  }
+
+  .grana {
+    position: relative;
+  }
+
+  .grana::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.28;
+    background-image: radial-gradient(rgba(250, 245, 233, 0.14) 1px, transparent 1px);
+    background-size: 3px 3px;
+    mix-blend-mode: soft-light;
+  }
+
+  .maschera-fade {
+    mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
+  }
+}
+
+/* ── Reveal on scroll (progressive: visible by default if JS is off) ── */
+.rivela {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 900ms var(--e-entrata),
+    transform 900ms var(--e-entrata);
+  will-change: opacity, transform;
+}
+
+.rivela[data-visibile='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+html:not(.js) .rivela {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Skip link ── */
+.salta-contenuto {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 200;
+  transform: translateY(-160%);
+  transition: transform 180ms ease;
+  @apply rounded-sm bg-bosco px-5 py-3 text-sm font-semibold text-avorio;
+}
+
+.salta-contenuto:focus-visible {
+  transform: translateY(0);
+}
+
+/* ── Custom scrollbar (desktop only) ── */
+@media (min-width: 1024px) {
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--c-avorio);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(133, 155, 135, 0.55);
+    border-radius: 999px;
+    border: 2px solid var(--c-avorio);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(32, 61, 50, 0.55);
+  }
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .rivela {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Print ── */
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #111;
+  }
+}
