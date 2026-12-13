@@ -167,5 +167,10 @@ its own interactive object with a grid footprint, depth and simulation.
 ### Status
 
 PACK 07A adds the five reserved palaces L6–L10, verified in `/?dev=palaces`.
-Nothing else in this section is implemented yet, and no advanced level is
+PACK 07B1 adds the five reserved houses L6–L10, verified in `/?dev=houses`,
+where they stand on the 2×2 plot next to palaces L1 and L6–L10. Together they
+cover the "monumental architecture" and "specialised quarters" goals: the ten
+levels of a family now have real art, and the palace keeps the dominant
+silhouette (house L10 is 169 world px high, palace L1 is 286 and palace L10 is
+367). Nothing else in this section is implemented yet, and no advanced level is
 unlocked in play.

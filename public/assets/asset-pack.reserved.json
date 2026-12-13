@@ -20,6 +20,26 @@
     {
       "key": "palace_l10",
       "url": "buildings/palace_l10_v1.png"
+    },
+    {
+      "key": "house_l6",
+      "url": "buildings/house_l6_v1.png"
+    },
+    {
+      "key": "house_l7",
+      "url": "buildings/house_l7_v1.png"
+    },
+    {
+      "key": "house_l8",
+      "url": "buildings/house_l8_v1.png"
+    },
+    {
+      "key": "house_l9",
+      "url": "buildings/house_l9_v1.png"
+    },
+    {
+      "key": "house_l10",
+      "url": "buildings/house_l10_v1.png"
     }
   ],
   "bindings": [
@@ -96,6 +116,81 @@
       "offset": {
         "x": -0.5,
         "y": 4
+      }
+    },
+    {
+      "category": "building",
+      "id": "house",
+      "level": 6,
+      "textureKey": "house_l6",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 4.5
+      }
+    },
+    {
+      "category": "building",
+      "id": "house",
+      "level": 7,
+      "textureKey": "house_l7",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 4
+      }
+    },
+    {
+      "category": "building",
+      "id": "house",
+      "level": 8,
+      "textureKey": "house_l8",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 4
+      }
+    },
+    {
+      "category": "building",
+      "id": "house",
+      "level": 9,
+      "textureKey": "house_l9",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 4
+      }
+    },
+    {
+      "category": "building",
+      "id": "house",
+      "level": 10,
+      "textureKey": "house_l10",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 0,
+        "y": 4.5
       }
     }
   ]

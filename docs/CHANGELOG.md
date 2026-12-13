@@ -3,6 +3,71 @@
 All notable changes to Jade Dynasties are documented here.
 Format based on Keep a Changelog; project versions follow the development phase.
 
+## [0.1.13] — 2026-12-13 — PACK 07B1: reserved houses L6–L10
+
+Five advanced houses ship with the game for Phase 2 and stay out of the running
+city. No change to the economy, the missions, the progression, the grid, the
+save format or the existing art.
+
+### Added
+
+- **Five house sprites L6–L10** (`house_l6_v1.png` … `house_l10_v1.png`),
+  416×448 RGBA, density 2, pivot 0.5 / 1, footprint 2×2. The canvas matches the
+  L1–L5 houses, so the engine path is unchanged and no sprite is resized.
+- **`src/game/rendering/houseReserved.ts`**: the five reserved levels with their
+  measured offsets, visible extents, world heights, hashes, the decoded-memory
+  report, `isReservedHouseLevel()` and `reservedHouse()`.
+- **The reserved pack now holds 10 images and 10 bindings**: the five palaces of
+  PACK 07A first, then the five houses. The runtime pack is untouched at 65/65
+  and `BUILDINGS.house.maxLevel` stays 5.
+- **`/?dev=houses`**: sandbox with houses L1–L10 on the real 2×2 plot at zoom
+  0.45–1.8, a click selection, a day/dusk/night switch, citizens behind and in
+  front, a height ruler, four houses edge to edge, and the five reserved palaces
+  plus palace L1 on one baseline next to house L10. It is the only page that
+  loads the reserved house files.
+- **`tests/houseReserved.test.ts`** (13 tests).
+
+### Changed
+
+- **Verified offsets replace the delivered candidates.** The candidate (0, 4)
+  came from a normalised silhouette, not from a measured terrace. The alpha
+  bounding box of every file is centred on the 416 px canvas within 1 px and is
+  368–370 source px wide, so the horizontal offset is 0. The vertical offset is
+  the delivered transparent gap under the base: 4.5 for L6 and L10, 4 for
+  L7–L9. The bottom tip is not used: the garden and the stairs move it 7–24
+  source px to the right, the same problem as the PACK 07A palaces.
+- `tests/palaceReserved.test.ts` now filters by `id` and expects the merged
+  10/10 reserved pack; `naturePack` and `decorPack` count 55 PNGs in
+  `buildings/`, because the five reserved houses ship there without a binding.
+
+### Verified
+
+- Typecheck, **234 tests in 20 files** and the production build pass
+  (1,988 kB JS / 495 kB gzip, 58.5 kB CSS). The dev pages are absent from the
+  bundle.
+- The city never requests a reserved house or the reserved pack: in the browser
+  only `house_l1…l5` are fetched. The reserved pack stays at
+  `assets/asset-pack.reserved.json` and is not merged.
+- Memory: the five reserved houses decode to **3.55 MB**, the whole reserved
+  pack to **18.78 MB**, against the 64 MB budget. The city ledger is unchanged:
+  43 textures, 26.25 MB decoded, 34.91 MB peak, no duplicate.
+- Screenshots: the ten houses on their plots, house L10 at zoom 1.8, four
+  adjacent houses, the height comparison with the palaces, night, a selected
+  house and a 400×900 layout.
+
+### Limits
+
+- The reserved houses are richer than L1–L5 and four of them edge to edge read
+  as one continuous compound. The palace stays the dominant building: house L10
+  is 169 world px high and 184 wide, palace L1 is 286 high and 383 wide, palace
+  L10 is 367 high and 384 wide.
+- The base is AI art, not a measured model: the stairs overhang the front
+  corner by a few world px and the garden makes the silhouette asymmetric.
+- The sandbox lighting is a CSS filter over the art, not a lighting engine, and
+  no night or seasonal sprite exists.
+- The archive declares no rice-paddy art, so none was added.
+- Levels 6–10 are still locked in play.
+
 ## [0.1.12] — 2026-12-12 — PACK 07A: reserved imperial palaces L6–L10
 
 Five imperial palaces ship with the game for Phase 2 and stay out of the running

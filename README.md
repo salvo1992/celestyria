@@ -314,6 +314,30 @@ pack: no binding, no preload, no upgrade path, and the save format is unchanged.
 ![Palace L10 at zoom 1.8 over its 4x4 plot](screenshots/171-palace-l10-zoom18.png)
 ![A citizen behind and a citizen in front of the palace](screenshots/172-palaces-occlusion-zoom18.png)
 
+## PACK 07B1 — reserved houses L6–L10
+
+Five advanced houses delivered for Phase 2. Like the reserved palaces they stay
+out of the runtime pack: no binding, no preload, no upgrade path.
+
+- **Files**: `public/assets/buildings/house_l6_v1.png` … `house_l10_v1.png`,
+  416×448 RGBA at density 2, the same canvas as houses L1–L5, footprint 2×2.
+- **Merged reserved pack**: `asset-pack.reserved.json` now holds 10 images and
+  10 bindings (five palaces + five houses). The runtime pack is still 65/65 and
+  `BUILDINGS.house.maxLevel` is still 5.
+- **Verified offsets**: the alpha box is 368–370 of the 384 px plot diagonal and
+  is centred, so the horizontal offset is 0; the vertical offset is the measured
+  8–9 px gap under the base (4.5 for L6 and L10, 4 for the others). No resize.
+- **`/?dev=houses`**: houses L1–L10 on the real plot, four adjacent houses, a
+  click selection, day/dusk/night, citizens, and the palaces next to house L10
+  on one baseline. 3.55 MB for the five files, 18.78 MB with the palaces.
+- **Hierarchy**: house L10 is 169 world px high and 184 wide; palace L1 is 286
+  high and 383 wide, palace L10 is 367 high. The palace stays dominant. See
+  `docs/KNOWN_ISSUES.md` for the limits.
+
+![The ten house levels in the sandbox](screenshots/175-houses-grid-day.png)
+![Four reserved houses edge to edge](screenshots/177-houses-neighbours.png)
+![House L10 next to the palaces](screenshots/178-houses-vs-palaces.png)
+
 ## Environmental pass: water, shores, roads, city, backdrop
 
 A visual pass over the world after PACK 05B. The logical grid, the economy, the

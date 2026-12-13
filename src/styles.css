@@ -3598,3 +3598,150 @@ select {
   color: #cfe0e2;
   text-align: center;
 }
+
+/* Dev page: reserved houses L6-L10 and the ten-level sandbox (PACK 07B1). */
+.res-cell {
+  cursor: pointer;
+}
+
+.res-cell.is-selected {
+  border-color: rgba(255, 200, 61, 0.85);
+  box-shadow: 0 0 0 1px rgba(255, 200, 61, 0.35), 0 0 18px rgba(255, 200, 61, 0.18);
+}
+
+.res-cell:focus-visible {
+  outline: 2px solid #ffc83d;
+  outline-offset: 2px;
+}
+
+.res-light-dusk .pal-stage,
+.res-light-dusk .res-cluster,
+.res-light-dusk .res-hierarchy-stage {
+  background: linear-gradient(180deg, #7a5a3c 0%, #6c5238 55%, #4e3c2a 100%);
+}
+
+.res-light-night .pal-stage,
+.res-light-night .res-cluster,
+.res-light-night .res-hierarchy-stage {
+  background: linear-gradient(180deg, #1d2c44 0%, #223751 55%, #16263a 100%);
+}
+
+.res-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.res-light-day .res-shade {
+  background: none;
+}
+
+.res-light-dusk .res-shade {
+  background: rgba(122, 58, 16, 0.1);
+  mix-blend-mode: multiply;
+}
+
+.res-light-night .res-shade {
+  background: rgba(10, 22, 48, 0.28);
+  mix-blend-mode: multiply;
+}
+
+.res-light-dusk .res-sprite,
+.res-light-dusk .res-hierarchy-stage img {
+  filter: brightness(0.92) sepia(0.1) saturate(1.05);
+}
+
+.res-light-night .res-sprite,
+.res-light-night .res-hierarchy-stage img {
+  filter: brightness(0.68) saturate(0.72) hue-rotate(-8deg);
+}
+
+.res-cluster {
+  position: relative;
+  margin: 0 auto 20px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #3f7f52 0%, #4d8f5d 55%, #3c7249 100%);
+  border: 1px solid rgba(255, 200, 61, 0.16);
+}
+
+.res-cluster-item {
+  position: absolute;
+  inset: 0;
+}
+
+.res-tag {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(9, 20, 33, 0.78);
+  color: #ffe7a8;
+  font-size: 0.68rem;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.res-hierarchy {
+  padding: 22px 26px 40px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 1480px;
+}
+
+.res-hierarchy-track {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: max-content;
+  padding-top: 22px;
+}
+
+.res-hierarchy-cell {
+  margin: 0;
+  flex: none;
+}
+
+.res-hierarchy-stage {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #3f7f52 0%, #4d8f5d 55%, #3c7249 100%);
+  border: 1px solid rgba(255, 200, 61, 0.16);
+}
+
+.res-hierarchy-cell figcaption {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 8px 0;
+  font-size: 0.72rem;
+  color: #cfe0e2;
+  text-align: center;
+}
+
+.res-hierarchy-cell figcaption span {
+  color: #8fa9ae;
+  font-size: 0.68rem;
+}
+
+.res-house-roof {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed #ffc83d;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.res-house-roof span {
+  position: absolute;
+  left: 6px;
+  top: -16px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(9, 20, 33, 0.7);
+  color: #ffe7a8;
+  font-size: 0.68rem;
+}

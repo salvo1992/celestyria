@@ -106,15 +106,19 @@ describe('PACK 07A — reserved pack', () => {
     const reservedPath = path.join(ASSETS, 'asset-pack.reserved.json');
     expect(existsSync(reservedPath)).toBe(true);
     expect(existsSync(path.join(ASSETS, 'asset-pack.json'))).toBe(true);
-    // The reserved file must not be merged: a merge would change these numbers.
-    expect(reserved.images).toHaveLength(5);
-    expect(reserved.bindings).toHaveLength(5);
+    // The runtime pack must not be merged. Since PACK 07B1 the reserved file
+    // holds the five palaces and the five reserved houses: 10 + 10.
+    expect(reserved.images).toHaveLength(10);
+    expect(reserved.bindings).toHaveLength(10);
   });
 
   it('binds palace levels 6 to 10 on the engine pivot', () => {
-    const levels = reserved.bindings.map((binding) => binding.level).sort((a, b) => (a ?? 0) - (b ?? 0));
+    const levels = reserved.bindings
+      .filter((binding) => binding.id === 'palace')
+      .map((binding) => binding.level)
+      .sort((a, b) => (a ?? 0) - (b ?? 0));
     expect(levels).toEqual([6, 7, 8, 9, 10]);
-    for (const binding of reserved.bindings) {
+    for (const binding of reserved.bindings.filter((entry) => entry.id === 'palace')) {
       expect(binding.category).toBe('building');
       expect(binding.id).toBe('palace');
       expect(binding.sourceDensity).toBe(PALACE_DENSITY);
@@ -125,7 +129,7 @@ describe('PACK 07A — reserved pack', () => {
 
   it('matches the verified offsets in the code', () => {
     for (const palace of RESERVED_PALACES) {
-      const binding = reserved.bindings.find((entry) => entry.level === palace.level);
+      const binding = reserved.bindings.find((entry) => entry.id === 'palace' && entry.level === palace.level);
       expect(binding?.textureKey, `L${palace.level}`).toBe(palace.textureKey);
       expect(binding?.offset).toEqual(palace.offset);
       expect(reserved.images.find((image) => image.key === palace.textureKey)?.url).toBe(palace.file);

@@ -1,5 +1,52 @@
 # Test Report — Phase 1 (10 December 2026)
 
+## PACK 07B1 — reserved houses L6–L10 (13 December 2026)
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
+| Unit / simulation tests | `npx vitest run` | **234 / 234 pass**, 20 files |
+| Production build | `npm run build` | Pass, 1,988 kB JS (495 kB gzip), 58.5 kB CSS |
+| Dev pages in the bundle | `grep -c "dev=houses\|ResidenceSandboxPage" dist/assets/*.js` | 0 matches |
+| Base measurement | `scripts/measure-sprite.mjs` on the five files | bbox 368–370 × 288–338 source px, alpha box centred on 208 ± 1, bottom gap 8–9 px |
+| Reserved memory | `reservedHouseMemory()` | 5 × 416 × 448 × 4 = 3.55 MB, inside 64 MB |
+| Reserved pack memory | houses + palaces | 18.78 MB, inside 64 MB |
+| City memory | `__JADE__.assetReport()` | 43 textures, 26.25 MB decoded, 34.91 MB peak, no duplicate |
+| Reserved requests in the city | `performance.getEntriesByType('resource')` on `/?dev=city` | none; only `house_l1…l5_v1.png` requested |
+| Runtime pack | `asset-pack.json` | still 65 images / 65 bindings, house levels 1–5 only |
+
+New test file `tests/houseReserved.test.ts` (13 tests):
+
+- the runtime pack keeps 65 images and 65 bindings, the house stays L1–L5,
+  `maxLevel` stays 5, and no reserved house appears in it;
+- the reserved pack holds 10 images and 10 bindings, palaces first, with no
+  duplicate slot; the five palace entries and files are unchanged from 07A;
+- the houses are bound at levels 6–10 on the engine pivot, density 2, no
+  `visualScale`, and point to their own file;
+- each file is 416×448 RGBA, transparent in the corner, with the delivered
+  SHA-256, its declared bbox, a silhouette at 96 % of the 384 px plot diagonal,
+  a centred alpha box and the measured vertical gap;
+- the tallest house (338 source px) stays below the delivered house L5 (348 px)
+  and below palace L1, which is also about twice as wide: the palace remains
+  the dominant building;
+- no reserved house is preloaded by `essentialAssets()` for a city, and level 6
+  cannot be resolved until a binding is registered.
+
+Updated tests: `palaceReserved` expects the merged 10/10 reserved pack and
+filters the palace bindings by `id`; `naturePack` and `decorPack` count 55 PNGs
+in the buildings folder.
+
+What was checked by eye, in `screenshots/`: the ten houses on their 2×2 plots at
+zoom 1, house L10 at 1.8, four houses edge to edge (the bases touch and the
+silhouettes do not interpenetrate), the reserved palaces next to house L10 with
+a gold line at the house roof, the night filter, a clicked selection, and a
+400×900 layout with no horizontal overflow.
+
+**Limits.** The sandbox lighting is a CSS filter, not a lighting engine. The
+base is AI art: the stairs overhang the plot corner by a few world px and the
+gardens break the symmetry. Four adjacent L7–L10 houses read as one compound.
+Sharpness at 1.8 was judged on real screenshots, not measured with a metric.
+
 ## PACK 07A — reserved imperial palaces L6–L10 (12 December 2026)
 
 | Check | Command | Result |

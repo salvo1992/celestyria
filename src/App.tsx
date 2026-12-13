@@ -14,6 +14,7 @@ import { ShorePage } from './dev/ShorePage';
 import { CharacterSandboxPage } from './dev/CharacterSandboxPage';
 import { MilitaryCatalogPage } from './dev/MilitaryCatalogPage';
 import { PalaceSandboxPage } from './dev/PalaceSandboxPage';
+import { ResidenceSandboxPage } from './dev/ResidenceSandboxPage';
 
 export default function App() {
   const screen = useGameStore((s) => s.screen);
@@ -47,6 +48,7 @@ export default function App() {
     if (dev === 'characters') return <CharacterSandboxPage />;
     if (dev === 'military') return <MilitaryCatalogPage />;
     if (dev === 'palaces') return <PalaceSandboxPage />;
+    if (dev === 'houses') return <ResidenceSandboxPage />;
   }
 
   // The city mounts only when the essential art is in memory, so the player

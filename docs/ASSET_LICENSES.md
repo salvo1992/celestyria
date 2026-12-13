@@ -214,3 +214,42 @@ Project position:
   background plate of the city.
 - The five files decode to 15.23 MB if they are all loaded at once; the current
   city loads none of them.
+
+## PACK 07B1 — Reserved houses L6–L10 (delivered, not bound)
+
+Five advanced houses delivered for Phase 2, on the same 416×448 canvas as the
+L1–L5 houses. They are **not** in the runtime pack: their bindings live in
+`public/assets/asset-pack.reserved.json`, together with the 07A palaces.
+
+| File | Content | Origin | Licence |
+| --- | --- | --- | --- |
+| `public/assets/buildings/house_l6_v1.png` | House level 6, 416×448 RGBA | OpenAI ImageGen for Jade Dynasties, cut, normalised and packed with Pillow/OpenCV | © The Viking of the Web; see the note below |
+| `public/assets/buildings/house_l7_v1.png` | House level 7 | Same | Same |
+| `public/assets/buildings/house_l8_v1.png` | House level 8 | Same | Same |
+| `public/assets/buildings/house_l9_v1.png` | House level 9 | Same | Same |
+| `public/assets/buildings/house_l10_v1.png` | House level 10 | Same | Same |
+| `docs/references/concept_citta_futura.jpg` | Future-city concept, reference only | OpenAI ImageGen | Reference, not shipped as game art |
+
+The 07B1 archive contains the same concept image as 07A (identical SHA-256), so
+the file in `docs/references/` was not duplicated.
+
+PACK 07B1 producer note, kept in substance:
+
+> Five original AI sprites, separated from one sheet, houses only, PNG RGBA
+> 416×448. No new rice paddy: the generation returned no separable sprite. The
+> assets are reserved candidates, not verified runtime art. No night variants,
+> separate shadows or alternative variants. The gardens are part of the
+> illustrated architecture, not independent objects. The richer residences can
+> look like palaces: check the visual hierarchy against 07A. No asset downloaded
+> from a third-party videogame. No guarantee of exclusivity or registrability;
+> check the terms of the generating service and the rights before commercial
+> distribution.
+
+Project position:
+
+- Reserved pilot art, not final approved art. It appears only in `/?dev=houses`.
+- The palace stays the dominant building, verified on one baseline: house L10 is
+  169 world px high, palace L1 286 and palace L10 367.
+- No rice-paddy art is added, because the archive declares none.
+- The five files decode to 3.55 MB if they are all loaded at once; the city
+  loads none of them.

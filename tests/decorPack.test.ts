@@ -74,8 +74,9 @@ beforeEach(() => {
 describe('decoration files', () => {
   it('adds four decoration sprites and keeps the earlier art', () => {
     const files = readdirSync(path.join(ASSETS, 'buildings')).filter((file) => file.endsWith('.png'));
-    // 45 bound sprites plus the five reserved palaces of PACK 07A.
-    expect(files).toHaveLength(50);
+    // 45 bound sprites plus the five reserved palaces of PACK 07A and the five
+    // reserved houses of PACK 07B1.
+    expect(files).toHaveLength(55);
     for (const file of ['lantern_l1_v1.png', 'lantern_l1_v2.png', 'sakura_l1_v1.png', 'pond_l1_v1.png']) {
       expect(files).toContain(file);
     }

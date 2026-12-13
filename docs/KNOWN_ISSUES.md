@@ -28,6 +28,19 @@
 - **The reserved palaces ship with no shadows, night or seasonal variants**, no
   animation and no annex art. The engine keeps its procedural shading and its
   day/night veil.
+- **The reserved houses L6–L10 are richer than the running L1–L5 houses.** Four
+  of them edge to edge read as one continuous compound rather than four separate
+  homes. The palace still dominates by height and width (house L10 169 × 184
+  world px, palace L1 286 × 383, palace L10 367 × 384).
+- **The reserved house base is approximate.** The 2×2 plot is verified on the
+  centred alpha box (368–370 of 384 source px), but the stairs overhang the front
+  corner by a few world px and the gardens break the symmetry. The art is not
+  squeezed or trimmed.
+- **The sandbox lighting is a CSS filter**, not a lighting engine: `/?dev=houses`
+  darkens or warms the art to test readability. No night or seasonal sprite
+  exists for these levels.
+- **No rice-paddy art arrived with PACK 07B1.** The archive declares it: the
+  generation returned no separable sprite, so none was invented.
 - **No true ambient occlusion or dynamic shadows.** Contact shadows and face
   shading are painted per sprite; the night is a screen veil plus glows.
 - **The water is one masked surface, but the mask is still tile-shaped.** The
@@ -58,8 +71,8 @@ limits behind marketing language.
 - **Phoenix Clan is not playable.** The menu card is disabled and labelled
   Phase 2. Only Dragon Dynasty exists.
 - **Building levels stop at 5** for functional buildings; the level 6–10 art
-  for the palace now exists in `asset-pack.reserved.json`, but it is not bound,
-  not preloaded and not reachable from a save until Phase 2.
+  for the palace and the house now exists in `asset-pack.reserved.json`, but it
+  is not bound, not preloaded and not reachable from a save until Phase 2.
 - **City tiers stop at 3** (Trading town). Tier 4+ requires army, research and
   diplomacy, which are Phase 2/3. The city panel says so.
 - **No army, battles, heroes, research, world map, diplomacy, secondary cities,

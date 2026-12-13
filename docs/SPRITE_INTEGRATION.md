@@ -391,20 +391,23 @@ Rules the engine applies:
   runs the release step now and reports the result.
 - The import script and its rules are described in `docs/ASSET_PIPELINE.md`.
 
-## Reserved packs (PACK 07A)
+## Reserved packs (PACK 07A and 07B1)
 
 A pack can ship with the game and stay out of the running city. PACK 07A uses a
 second file, `public/assets/asset-pack.reserved.json`, in the same runtime
-format. It is **not** merged into `asset-pack.json`:
+format. PACK 07B1 adds five houses to the same file: 10 images, 10 bindings. It
+is **not** merged into `asset-pack.json`:
 
-- no binding means `resolveAsset()` returns null, so the procedural palace stays
-  the fallback for levels 6–10;
+- no binding means `resolveAsset()` returns null, so the procedural palace and
+  house stay the fallback for levels 6–10;
 - `essentialAssets()` only walks the runtime pack, so no reserved file is ever
   requested by the city;
-- `BUILDINGS.palace.maxLevel` is still 5, so no save can reach the reserved art
-  through an upgrade;
-- only `/?dev=palaces` loads the files, and the page reads the offsets from
-  `src/game/rendering/palaceReserved.ts`.
+- `BUILDINGS.palace.maxLevel` and `BUILDINGS.house.maxLevel` are still 5, so no
+  save can reach the reserved art through an upgrade;
+- `/?dev=palaces` loads the palaces, `/?dev=houses` loads the houses and the
+  palace comparison. Each page reads its offsets from
+  `src/game/rendering/palaceReserved.ts` and
+  `src/game/rendering/houseReserved.ts`.
 
 When Phase 2 unlocks the levels, merge the reserved file into the runtime pack
 with `node scripts/merge-asset-pack.mjs public/assets/asset-pack.reserved.json
@@ -430,3 +433,18 @@ The verified rule for these files:
 
 `tests/palaceReserved.test.ts` measures the widest row again, so a replacement
 file with a different base fails before a build.
+
+### Anchoring a house on a 2×2 plot
+
+The five reserved houses have a 384 source px plot diagonal, and their alpha box
+is 368–370 px wide and centred on the 416 px canvas. The rule is therefore:
+
+- horizontal offset 0: the visible mass is centred, and the bottom tip is not
+  used, because the garden and the stairs push it 7–24 source px to the right;
+- vertical offset 4.5 for L6 and L10, 4 for L7–L9: it is the measured
+  transparent gap under the base, 8–9 source px;
+- no `visualScale` and no resize: the tallest file is 338 source px, below the
+  348 px of the running house L5.
+
+`tests/houseReserved.test.ts` re-measures the bbox, the centre and the gap, so a
+replacement file with a different base fails before a build.
