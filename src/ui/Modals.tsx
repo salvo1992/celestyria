@@ -7,6 +7,7 @@ import { DIFFICULTIES, RESOURCE_ORDER } from '../game/config/balance';
 import { eventChoiceAffordable } from '../game/simulation/engine';
 import { formatDuration, formatNumber } from '../game/i18n';
 import type { DifficultyId, GaugeId, ResourceId } from '../game/core/types';
+import { ALPHA_DIAGNOSTICS, DiagnosticsSection } from './Diagnostics';
 
 /* ------------------------------------------------------------------ */
 /* Events                                                             */
@@ -356,6 +357,8 @@ export function SettingsModal() {
               )}
             </section>
           )}
+
+          {ALPHA_DIAGNOSTICS && <DiagnosticsSection />}
 
           <section className="settings-section about">
             <h3>{t('settings.about')}</h3>

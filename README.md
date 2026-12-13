@@ -79,6 +79,23 @@ npm run typecheck  # TypeScript
 The built `dist/` folder is static and can be hosted on Vercel, Netlify, GitHub
 Pages or any static host. Nothing requires a server.
 
+## Android Alpha (phone testing)
+
+The first installable Android build is a Capacitor shell around the production
+web build. The game runs from the APK itself: no localhost, no Freebuff proxy
+and no Internet connection for the single-player features.
+
+- Package: `com.thevikingoftheweb.jadedynasties`
+- Version: `0.1.16-alpha.1` (versionCode 1), Android 6.0+ (minSdk 23)
+- APK file: `downloads/jade-dynasties-android-alpha-001.apk` (not committed)
+- Build: `npm run android:apk` (needs JDK 21 and Android SDK 35)
+
+The update procedure, the signing key rules and the install steps are in
+[`docs/ANDROID_ALPHA.md`](docs/ANDROID_ALPHA.md). The in-game **Diagnostica**
+panel (Settings, Alpha builds only) shows version, versionCode, commit, FPS,
+frame time, texture memory, quality, last save and recent errors, and exports a
+plain-text report.
+
 ## Controls
 
 | Action | Mouse / keyboard | Touch |

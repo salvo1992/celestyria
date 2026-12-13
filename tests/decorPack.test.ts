@@ -77,7 +77,7 @@ describe('decoration files', () => {
     // 45 bound sprites plus the five reserved palaces of PACK 07A, the five
     // reserved houses of PACK 07B1, the five reserved paddies of PACK 07B2 and
     // the five reserved lumber camps of PACK 07C1.
-    expect(files).toHaveLength(65);
+    expect(files).toHaveLength(70);
     for (const file of ['lantern_l1_v1.png', 'lantern_l1_v2.png', 'sakura_l1_v1.png', 'pond_l1_v1.png']) {
       expect(files).toContain(file);
     }

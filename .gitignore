@@ -16,3 +16,7 @@ public/assets/asset-pack.json.report.txt
 art-kit/
 jade-dynasties-art-kit.zip
 public/jade-dynasties-art-kit.zip
+
+# Test signing key and local APK output
+.keys/
+downloads/

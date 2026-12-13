@@ -69,7 +69,7 @@ describe('nature pack files', () => {
     // reserved paddies of PACK 07B2 and the five reserved lumber camps of
     // PACK 07C1. The environment pack adds folders, never files here. The
     // reserved files have no binding and are not in asset-pack.json.
-    expect(readdirSync(path.join(ASSETS, 'buildings')).filter((file) => file.endsWith('.png')).length).toBe(65);
+    expect(readdirSync(path.join(ASSETS, 'buildings')).filter((file) => file.endsWith('.png')).length).toBe(70);
     expect(binding('building', 'palace').textureKey).toBe('palace_l1');
     expect(binding('building', 'temple').textureKey).toBe('temple_l1');
   });

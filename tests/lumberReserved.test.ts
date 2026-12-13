@@ -26,6 +26,7 @@ import {
   reservedLumber,
   reservedLumberMemory,
 } from '../src/game/rendering/lumberReserved';
+import { reservedQuarryMemory } from '../src/game/rendering/quarryReserved';
 import { cityFixture } from './helpers';
 
 /**
@@ -133,9 +134,9 @@ describe('PACK 07C1 — runtime pack and earlier reserved art are untouched', ()
 });
 
 describe('PACK 07C1 — merged reserved pack', () => {
-  it('ships 20 images and 20 bindings, palaces then houses then paddies then lumber', () => {
-    expect(reserved.images).toHaveLength(20);
-    expect(reserved.bindings).toHaveLength(20);
+  it('ships 25 images and 25 bindings, palaces then houses then paddies then lumber, then quarries', () => {
+    expect(reserved.images).toHaveLength(25);
+    expect(reserved.bindings).toHaveLength(25);
     expect(reserved.bindings.map((binding) => `${binding.id}${binding.level}`)).toEqual([
       'palace6',
       'palace7',
@@ -157,6 +158,12 @@ describe('PACK 07C1 — merged reserved pack', () => {
       'lumber8',
       'lumber9',
       'lumber10',
+      'quarry6',
+      'quarry7',
+      'quarry8',
+      'quarry9',
+      'quarry10',
+
     ]);
   });
 
@@ -289,9 +296,10 @@ describe('PACK 07C1 — memory and preload', () => {
       memory.bytes +
       reservedPalaceMemory().bytes +
       reservedHouseMemory().bytes +
-      reservedPaddyMemory().bytes;
+      reservedPaddyMemory().bytes +
+      reservedQuarryMemory().bytes;
     expect(total / (1024 * 1024)).toBeLessThan(64);
-    expect(Math.round((total / (1024 * 1024)) * 100) / 100).toBeCloseTo(28.55, 1);
+    expect(Math.round((total / (1024 * 1024)) * 100) / 100).toBeCloseTo(34.8, 1);
   });
 
   it('never preloads a reserved lumber camp in the city', () => {

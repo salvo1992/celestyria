@@ -93,9 +93,9 @@ describe('PACK 07B1 — runtime pack and palaces are untouched', () => {
 });
 
 describe('PACK 07B1 — merged reserved pack', () => {
-  it('ships 20 images and 20 bindings, palaces then houses then paddies then lumber', () => {
-    expect(reserved.images).toHaveLength(20);
-    expect(reserved.bindings).toHaveLength(20);
+  it('ships 25 images and 25 bindings, palaces then houses then paddies then lumber, then quarries', () => {
+    expect(reserved.images).toHaveLength(25);
+    expect(reserved.bindings).toHaveLength(25);
     expect(reserved.bindings.map((binding) => `${binding.id}${binding.level}`)).toEqual([
       'palace6',
       'palace7',
@@ -117,6 +117,12 @@ describe('PACK 07B1 — merged reserved pack', () => {
       'lumber8',
       'lumber9',
       'lumber10',
+      'quarry6',
+      'quarry7',
+      'quarry8',
+      'quarry9',
+      'quarry10',
+
     ]);
   });
 

@@ -1,5 +1,35 @@
 # Test Report — Phase 1 (10 December 2026)
 
+## Phase 1.3.10 — PACK 07C2 quarries and Android Alpha (13 December 2026)
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
+| Unit / simulation tests | `npx vitest run` | **316 / 316 pass**, 25 files |
+| New quarry suite | `npx vitest run tests/quarryReserved.test.ts` | 16 / 16 pass |
+| Production Alpha build | `npm run build:alpha` | Pass, 2,013.81 kB JS (504.96 kB gzip), 60.20 kB CSS |
+| Dev sandboxes in the bundle | `grep -c "Cave avanzate" dist/assets/*.js` | 0 matches |
+| Reserved pack | `asset-pack.reserved.json` | **25 images / 25 bindings**, 34.80 MB decoded |
+| Runtime pack | `asset-pack.json` | still 65 images / 65 bindings |
+| Level cap | `BUILDINGS.quarry.maxLevel`, `lumber.maxLevel`, `palace.maxLevel` | 5, unchanged |
+| Quarry art hashes | SHA-256 of all five PNGs | equal to `MISURE_ASSET.json` |
+| Quarry geometry | `measureSprite` on the five PNGs | 381×269, 382×302, 382×302, 381×371, 382×349; plot diagonal 384 |
+| APK build | `./gradlew assembleRelease` | `BUILD SUCCESSFUL`, 227 tasks |
+| APK signature | `apksigner verify --print-certs` | Verified, v1/v2 scheme, CN=Jade Dynasties Alpha, SHA-256 `2c4b8f12b44547e9…c2126745a` |
+| APK manifest | `aapt dump badging` | `com.thevikingoftheweb.jadedynasties`, versionCode 1, versionName 0.1.16-alpha.1, sdk 23, target 35 |
+| APK content | `unzip -l` | `assets/public/index.html` and the 2.0 MB game bundle packaged inside |
+| Sandbox, desktop | `/?dev=quarries` at 1280×900 | Ten pits, plot and pivot overlays, 25/25 summary shown |
+| Sandbox, mobile | `/?dev=quarries` at 390×844 | Single column, controls wrap without overflow |
+| Sandbox, night | Light selector `Notte` | Night veil applied to all ten pits |
+| Sandbox, neighbours | View selector `Cave adiacenti` | L7–L10 on adjacent 2×2 plots with the access road |
+
+Not verified here: installation and launch on a real phone or emulator (no
+Android emulator or device exists in this environment), real FPS, RAM, battery,
+heat, start time, pinch feel, notch behaviour and the back button on hardware.
+The APK was compiled, signed and inspected, not run. The Diagnostica panel is
+the intended way to collect those numbers on the phone.
+
+
 ## Phase 1.3.9 — water navigation and movement polish (13 December 2026)
 
 | Check | Command | Result |

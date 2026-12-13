@@ -138,6 +138,8 @@ interface Store {
   skipTutorialStep: () => void;
   replayTutorial: () => void;
   dismissOffline: () => void;
+  /** Applies offline production after the app returns from the background. */
+  resumeFromBackground: () => void;
   togglePause: () => void;
   setSpeed: (speed: 1 | 2) => void;
   setMobileSheet: (sheet: 'quests' | 'advisor' | null) => void;
@@ -682,6 +684,16 @@ export const useGameStore = create<Store>()((set, get) => {
     },
 
     dismissOffline: () => set({ offline: null }),
+
+    resumeFromBackground: () => {
+      const current = get();
+      if (!current.game || current.sandbox || current.screen !== 'game') return;
+      const { state, summary } = applyOfflineProgress(current.game);
+      if (!summary) return;
+      const report = computeEconomy(state);
+      set({ game: state, report, tips: advisorTips(state, report), offline: summary });
+      void get().saveNow();
+    },
 
     togglePause: () => {
       audio.play('click');

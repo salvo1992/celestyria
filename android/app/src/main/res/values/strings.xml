@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Jade Dynasties</string>
+    <string name="title_activity_main">Jade Dynasties</string>
+    <string name="package_name">com.thevikingoftheweb.jadedynasties</string>
+    <string name="custom_url_scheme">com.thevikingoftheweb.jadedynasties</string>
+</resources>

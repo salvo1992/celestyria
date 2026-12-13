@@ -14,9 +14,18 @@
     "test:watch": "vitest",
     "test:browser": "node scripts/playtest.mjs",
     "artkit": "node scripts/build-artkit.mjs",
-    "manifest": "node scripts/generate-manifest.mjs"
+    "manifest": "node scripts/generate-manifest.mjs",
+    "build:alpha": "VITE_ALPHA=1 npm run build",
+    "android:sync": "npm run build:alpha && npx cap sync android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleRelease"
   },
   "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/splash-screen": "^7.0.5",
+    "@capacitor/status-bar": "^7.0.6",
     "phaser": "^3.90.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

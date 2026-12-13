@@ -1,5 +1,33 @@
 # Known Issues — Phase 1 / 1.1
 
+## Phase 1.3.10 — PACK 07C2 and Android Alpha (current)
+
+- **The APK was never run.** It was built, signed, signature-checked and its
+  manifest and packaged web assets were inspected, but this environment has no
+  Android emulator and no phone. Installation, first start, touch feel, notch,
+  rotation, audio focus and the back button are unverified on hardware.
+- **No performance numbers from a device.** FPS, frame time, RAM, battery,
+  heat and start time are unknown. The Diagnostica panel exports the values the
+  device reports; nothing here is estimated.
+- **Reserved quarry heights are not monotonic.** L6 (134.5 world px) is shorter
+  than the live L5 (148.5) and L9 (185.5) is taller than L10 (174.5). The art is
+  delivered as measured and is not rescaled; the sandbox and the binding list
+  report it.
+- **Reserved quarries need future motion art.** Cranes, carts and stone wheels
+  are painted inside the sprite and stay still. The six planned parts per level
+  (`QUARRY_MOTION_PLAN`) have no files and no bindings; only the plan exists.
+- **Neighbouring reserved pits are dense.** On adjacent 2×2 plots the tall
+  sprites overlap at the roofline, as the earlier reserved packs do. This is a
+  layout decision for Phase 2, not a placement bug.
+- **Signature and icon are provisional.** The Alpha uses a local test key and a
+  shape-based icon/splash, not the final store identity.
+- **The Alpha bundle is 30 MB**, because minification is off and the whole
+  Phaser bundle is inside the APK. Size and start time are acceptable targets to
+  measure on the phone before optimising.
+- **Diagnostica is Alpha-only.** It is included only when `VITE_ALPHA=1`; it is
+  not part of the commercial build and must stay out of it.
+
+
 ## Phase 1.1 graphics limits (current)
 
 - **The art is still procedural.** Buildings are improved but not painted

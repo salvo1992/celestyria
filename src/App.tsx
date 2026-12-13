@@ -19,6 +19,8 @@ import { PaddySandboxPage } from './dev/PaddySandboxPage';
 import { LumberSandboxPage } from './dev/LumberSandboxPage';
 import { AnimationSandboxPage } from './dev/AnimationSandboxPage';
 import { BoatSandboxPage } from './dev/BoatSandboxPage';
+import { QuarrySandboxPage } from './dev/QuarrySandboxPage';
+import { hideSplash, initNative } from './native/platform';
 
 export default function App() {
   const screen = useGameStore((s) => s.screen);
@@ -28,7 +30,8 @@ export default function App() {
   const assetsReady = useGameStore((s) => s.assetsReady);
 
   useEffect(() => {
-    void init();
+    void initNative();
+    void init().finally(() => hideSplash());
   }, [init]);
 
   useEffect(() => {
@@ -57,6 +60,7 @@ export default function App() {
     if (dev === 'lumber') return <LumberSandboxPage />;
     if (dev === 'animations') return <AnimationSandboxPage />;
     if (dev === 'boats') return <BoatSandboxPage />;
+    if (dev === 'quarries') return <QuarrySandboxPage />;
   }
 
   // The city mounts only when the essential art is in memory, so the player

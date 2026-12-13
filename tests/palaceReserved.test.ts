@@ -108,8 +108,8 @@ describe('PACK 07A — reserved pack', () => {
     expect(existsSync(path.join(ASSETS, 'asset-pack.json'))).toBe(true);
     // The runtime pack must not be merged. Since PACK 07C1 the reserved file
     // holds the palaces, the houses, the paddies and the lumber camps: 20 + 20.
-    expect(reserved.images).toHaveLength(20);
-    expect(reserved.bindings).toHaveLength(20);
+    expect(reserved.images).toHaveLength(25);
+    expect(reserved.bindings).toHaveLength(25);
   });
 
   it('binds palace levels 6 to 10 on the engine pivot', () => {
