@@ -9,10 +9,10 @@ import * as schema from './schema.js';
 /**
  * Connection layer.
  *
- * - DATABASE_URL set  → real PostgreSQL (Neon, or any PostgreSQL 15+).
- * - DATABASE_URL empty → embedded PostgreSQL engine (PGlite) with data in
+ * - PostgreSQL URL found → real PostgreSQL (Neon, or any PostgreSQL 15+).
+ * - No URL found        → embedded PostgreSQL engine (PGlite) with data in
  *   PGLITE_DATA_DIR. This keeps the project runnable without an external
- *   account; production must always use DATABASE_URL.
+ *   account; production always needs a real database.
  */
 export type Database = PgliteDatabase<typeof schema>;
 
@@ -41,8 +41,44 @@ function registerShutdown(pglite: PGlite): void {
   process.once('SIGTERM', shutdown);
 }
 
+/**
+ * Resolve the PostgreSQL connection string.
+ *
+ * Hosted integrations often add a prefix to the variable name (for example
+ * Vercel + Neon create DATABASE_CELESTYRIA_DATABASE_URL and
+ * DATABASE_CELESTYRIA_POSTGRES_URL). Requiring an exact DATABASE_URL name
+ * would force the operator to duplicate the value, so any *_DATABASE_URL or
+ * *_POSTGRES_URL variable is accepted. Non-pooled and no-SSL variants are for
+ * migrations only and are skipped at runtime.
+ */
+const URL_VARIABLE_SUFFIXES = ['_DATABASE_URL', '_POSTGRES_URL'];
+const NON_RUNTIME_VARIABLE = /(UNPOOLED|NON_POOLING|NO_SSL|SHADOW)/;
+
+export function resolveDatabaseUrl(): string | undefined {
+  const explicit = process.env.DATABASE_URL?.trim();
+  if (explicit) return explicit;
+
+  const candidates = Object.entries(process.env)
+    .filter(([key, value]) => {
+      if (!value || !value.trim()) return false;
+      if (NON_RUNTIME_VARIABLE.test(key)) return false;
+      if (key === 'DATABASE_DIRECT_URL') return false;
+      return URL_VARIABLE_SUFFIXES.some((suffix) => key.endsWith(suffix));
+    })
+    .map(([key, value]) => ({ key, value: value!.trim() }));
+
+  // Prefer a pooled endpoint: serverless functions open many short connections.
+  candidates.sort((a, b) => {
+    const pooledA = a.value.includes('-pooler') ? 0 : 1;
+    const pooledB = b.value.includes('-pooler') ? 0 : 1;
+    return pooledA - pooledB || a.key.localeCompare(b.key);
+  });
+
+  return candidates[0]?.value;
+}
+
 export function isEmbedded(): boolean {
-  return !process.env.DATABASE_URL;
+  return !resolveDatabaseUrl();
 }
 
 /**
@@ -73,7 +109,7 @@ function openEmbedded(): PGlite {
 export function getDb(): Database {
   if (globalForDb.__celestyriaDb) return globalForDb.__celestyriaDb;
 
-  const url = process.env.DATABASE_URL;
+  const url = resolveDatabaseUrl();
   if (url) {
     const sql = postgres(url, {
       max: 5,
