@@ -1,0 +1,88 @@
+# PROJECT_STATUS
+
+Ultimo aggiornamento: 13 dicembre 2026.
+
+Legenda: **PASS** = fatto e verificato · **FAIL** = fatto ma non funziona ·
+**BLOCKED** = non eseguibile in questo ambiente (credenziali o strumenti
+mancanti) · **TODO** = non ancora iniziato.
+
+## Cosa è completo (PASS)
+
+### Fondamenta
+- Monorepo pnpm con 5 pacchetti condivisi; TypeScript strict; `pnpm typecheck` pulito.
+- Schema PostgreSQL con 45+ tabelle, enum, indici e vincoli; due migrazioni
+  applicate; seed con 25 prodotti, 26 collezioni, 13 categorie, FAQ, diario,
+  sezioni CMS, impostazioni e 8 feature flag.
+- Client database doppio: PGlite incorporato in locale, `postgres-js` con
+  `DATABASE_URL` in produzione. Chiusura pulita su SIGINT/SIGTERM.
+
+### Sito pubblico
+- Home completa, catalogo con filtri GET e paginazione, scheda candela con
+  galleria, collezioni, galleria con lightbox, chi siamo, come lavoriamo,
+  laboratorio 3D, FAQ con JSON-LD, diario, 6 pagine occasione, promozioni,
+  contatti, richiedi preventivo.
+- Configuratore in 10 step con bozza locale, upload allegati, anteprima SVG,
+  invio e pagina esito con codice e PDF.
+- Preferiti (localStorage + API), pagina offline, `robots.txt`, sitemap,
+  manifest PWA e service worker.
+- Italiano senza prefisso, inglese sotto `/en`; dizionari con parità di chiavi
+  verificata da test.
+
+### Account e staff
+- Registrazione, accesso, uscita; sessioni HttpOnly; ruoli `super_admin`,
+  `admin`, `catalogo`, `marketing`, `preventivi`.
+- Area account: panoramica, progetti, preventivi con messaggi e PDF, notifiche,
+  impostazioni con export JSON e richiesta di cancellazione.
+- Admin: dashboard su dati reali, richieste con filtro per stato, dettaglio con
+  cambio stato (macchina degli stati), conversazione, versioni di preventivo,
+  catalogo con pubblicazione e modifica, collezioni, CMS home, messaggi,
+  impostazioni con flag, valori pubblici, ruoli e registro email.
+- Controllo permessi server-side su ogni azione; audit log.
+
+### Qualità
+- 28 test unitari Vitest: validazione, parità dizionari, macchina degli stati,
+  controllo Origin. **PASS**.
+- `next build` di produzione completata senza errori. **PASS**.
+- 4 test API Playwright (health, payload non valido, Origin estranea, catalogo).
+  **PASS**.
+- Verifica manuale nel browser cloud: login staff, dashboard, cambio stato,
+  messaggio atelier, creazione versione preventivo, registrazione cliente e
+  invio richiesta. **PASS**.
+- Pagine legali (privacy, cookie, termini, sicurezza, eliminazione account) in
+  IT/EN, marcate come bozza operativa.
+
+## Cosa non è verificato (FAIL / non eseguito)
+
+- **Test browser Playwright**: il binario Chromium non parte in questa VM
+  (`libglib-2.0.so.0` mancante, nessun `sudo` per `install-deps`). I test sono
+  scritti e pronti; vanno eseguiti su una macchina con le dipendenze di sistema.
+  Comando: `E2E_BASE_URL=http://127.0.0.1:3004 pnpm test:e2e`.
+- **`next build`**: **PASS** — build di produzione completata (tutte le rotte
+  compilate, middleware 34 kB, first load 102 kB). Le pagine che leggono il
+  database restano dinamiche.
+- **Lighthouse / audit WCAG automatico**: non eseguito. Le scelte di
+  accessibilità sono documentate in `docs/accessibility.md` e verificate a mano
+  su hero, navigazione, form e contrasto dei bottoni.
+
+## Bloccato (BLOCKED)
+
+| Voce | Perché | Cosa serve |
+| --- | --- | --- |
+| Database Neon | nessun account/credenziale | `DATABASE_URL` + `DATABASE_DIRECT_URL` |
+| Storage S3/R2 | nessuna credenziale | endpoint, bucket, chiavi; l'adapter risponde 503 finché manca |
+| Invio email (Resend) | nessuna API key | `RESEND_API_KEY`, `EMAIL_FROM`; senza chiave le email restano `disabled` |
+| Web push | nessuna coppia VAPID | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` |
+| Deploy Vercel | nessun account collegato | progetto Vercel + variabili d'ambiente |
+| APK/AAB Android | Android SDK assente | JDK 17 + Android Studio + keystore |
+| IPA iOS | Xcode/macOS assenti | Mac con Xcode 16 + certificati |
+| Pagamenti | esclusi per scelta di progetto | — |
+
+Nessuna di queste voci è simulata: le funzioni dipendenti restano spente e
+dichiarate come tali nell'interfaccia.
+
+## TODO (fuori da questa release)
+
+- Revisione legale dei testi con i dati societari reali.
+- Sostituzione delle immagini concept con fotografie di prodotto.
+- Configurazione dei servizi esterni elencati sopra.
+- Test browser e build in CI con dipendenze di sistema installate.
