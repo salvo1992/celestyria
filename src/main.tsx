@@ -116,6 +116,21 @@ if (import.meta.env.DEV) {
         | null;
       return scene?.agentReport?.() ?? [];
     },
+    /** Dev harness: boats, their water cell, route and violations. */
+    boats: () => {
+      const scene = getActiveGame()?.scene.getScene('city') as unknown as
+        | { boatReport?: () => unknown[] }
+        | null;
+      return scene?.boatReport?.() ?? [];
+    },
+    /** Dev harness: overlay the water mask, margins, routes and destinations. */
+    boatDebug: (on = true) => {
+      const scene = getActiveGame()?.scene.getScene('city') as unknown as
+        | { setBoatDebug?: (value: boolean) => boolean }
+        | null;
+      return scene?.setBoatDebug?.(on) ?? false;
+    },
+
     /** Dev harness: release the least recently used art and report the peak. */
     textureTrim: () => {
       const scene = getActiveGame()?.scene.getScene('city') as unknown as

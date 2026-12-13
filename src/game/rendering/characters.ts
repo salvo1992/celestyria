@@ -152,6 +152,8 @@ export interface CharacterLook {
   scale: number;
   /** True when the state has an articulated cycle to play. */
   articulated: boolean;
+  /** Frames per second of the cycle, when one exists. */
+  fps?: number;
 }
 
 /**
@@ -174,7 +176,16 @@ export function sharedFrame(clock: number, fps: number, frames: number, phase = 
 export function characterLook(
   role: string,
   state: CharacterState,
-  binding: { textureKey: string; sourceDensity?: number; visualScale?: number; frames?: string[] } | null,
+  binding: {
+    textureKey: string;
+    sourceDensity?: number;
+    visualScale?: number;
+    frames?: string[];
+    /** Frames of this exact state, when the pack delivers a real cycle. */
+    stateFrames?: string[];
+    /** Frames per second of this exact state. */
+    stateFps?: number;
+  } | null,
   frame = 0,
 ): CharacterLook {
   const art = CHARACTER_STATE_ART[state];
@@ -187,13 +198,16 @@ export function characterLook(
     };
   }
   const scale = (1 / (binding.sourceDensity ?? 2)) * (binding.visualScale ?? 1);
-  const frames = binding.frames ?? [];
-  const useSheet = art.articulated && frames.length > 1;
+  // A state sheet wins over the legacy single sheet: that is how a real
+  // articulated cycle arrives, without touching CHARACTER_STATE_ART.
+  const frames = binding.stateFrames ?? (art.articulated ? binding.frames : []) ?? [];
+  const useSheet = frames.length > 1;
   return {
     key: binding.textureKey,
-    frame: useSheet ? frames[Math.min(frame, frames.length - 1)] : undefined,
+    frame: useSheet ? frames[Math.min(Math.max(0, frame), frames.length - 1)] : undefined,
     external: true,
     scale,
     articulated: useSheet,
+    fps: binding.stateFps ?? art.fps,
   };
 }

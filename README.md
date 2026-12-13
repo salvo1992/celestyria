@@ -279,11 +279,20 @@ and 65 bindings.
   lumber camp, a miner to a quarry, a merchant to the market, a monk to the
   temple, an artisan to a warehouse, a guard to the palace.
 - **Thirteen animation states** are wired (idle, walk, work, carry, interact,
-  attack, defend, bow, crossbow, ride, trot, gallop, retreat) with one shared
-  clock. The delivered sheets are transforms of the idle pose, so the city keeps
-  the procedural bob and claims no articulated cycle.
+  attack, defend, bow, crossbow, ride, trot, gallop, retreat). The delivered
+  sheets are transforms of the idle pose, so the city claims no articulated
+  cycle: it glides the idle image with the feet on the ground and takes the walk
+  frame from the distance walked (no vertical bob, no scale change). A state
+  sheet with real frames plays as soon as a pack provides it; the contract is
+  `docs/ANIMATION_SPEC.md`.
 - **`/?dev=characters`**: sandbox that compares the procedural painter with the
   PACK 06 art, with zoom, flip, night and the prototype sheet.
+- **`/?dev=animations`**: role, profession, direction, speed and FPS controls,
+  foot pivot, old versus new movement, every declared frame, the military cycles
+  reserved for Phase 2 and a JSON export for the artists.
+- **`/?dev=boats`**: the real water mask on the river plus a corner, a narrow
+  channel with an obstacle and two separate basins; route, destination, margin
+  and a 60-second run report.
 - **`/?dev=military`**: the 14 reserved units in 10 groups. No binding, no
   preload, no recruitment, no combat: the army waits for Phase 2.
 

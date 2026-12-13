@@ -1,5 +1,51 @@
 # Test Report — Phase 1 (10 December 2026)
 
+## Phase 1.3.9 — water navigation and movement polish (13 December 2026)
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
+| Unit / simulation tests | `npx vitest run` | **300 / 300 pass**, 24 files (33 new) |
+| Production build | `npm run build` | Pass, 1,997.22 kB JS (498.90 kB gzip), 59.45 kB CSS |
+| Dev pages in the bundle | `grep -c "BoatSandboxPage\|AnimationSandboxPage\|dev=boats\|dev=animations\|Simula 60 s" dist/assets/*.js` | 0 matches each |
+| Runtime pack | `asset-pack.json` | still 65 images / 65 bindings |
+| Reserved pack | `asset-pack.reserved.json` | still 20 images / 20 bindings |
+| Level cap | `BUILDINGS.lumber.maxLevel`, `palace.maxLevel` | 5, unchanged |
+| Water mask | `buildWaterMask()` on the real map | 83 navigable cells out of 216 water cells, margin 0.5 tile |
+| Long run, tests | `simulateBoats(..., 60 s, 1/30)` on river, corner and channel | 5,400+ frames per scenario, **0 off-water, 0 violations**, arrivals > 0 |
+| Long run, sandbox | `?dev=boats` → “Simula 60 s” | 5,400 frames, 9 arrivals, 0 violations, 0 off-mask |
+| Shore click refusal | `?dev=boats`, basins, click in the right pond | “Destinazione 17,11 non raggiungibile (no-route): la barca non si muove.” |
+| City boats | `?dev=city`, `__JADE__.boats()` | 3 boats on cells 9,35 / 22,36 / 29,36, all navigable, 0 violations, tiles change over 9 s |
+| City boat debug | `__JADE__.boatDebug(true)` | mask, margin, route, destination and logical cell drawn on the river |
+| Citizen feet | `?dev=city`, `__JADE__.agents()` on 28 citizens | `bob = 0` for every citizen; `travel` increases while walking |
+| Animation page | `?dev=animations` | corrected lane keeps `top: 40px` while `left` advances; every frame slot says “asset assente” |
+| Motion clips | `scripts/make-gif.mjs` on browser frames | `208-boats-navigation.gif` (28 frames, 270×266) and `209-character-walk.gif` (26 frames, 530×390) |
+| Memory, animation | `animationMemoryReport()` | 21.09 MB resident, 59.76 MB all body states, military 23.63 MB per unit, budget 64 MB |
+| Road joints | `?dev=city` screenshot at zoom 1.7 | shared vertices, seams and dead ends closed in the material colour |
+
+New tests:
+
+- `tests/waterNavigation.test.ts` (16): mask from water only, bank margin,
+  map bounds, river route, unreachable basin, snapped spawn, rejected diagonal,
+  no diagonal-only route, obstacle detour, stopped boat, 60 s run on river,
+  corner and channel with 0 off-water frames, separate basins, save round trip,
+  bounded mask memory.
+- `tests/characterAnimation.test.ts` (17): frame from distance, fps from speed,
+  declared counts, eight slots and five painted directions, naming, PACK 06 art
+  stays a still image, a real state sheet plays and clamps, profession mapping,
+  twelve reserved military cycles, memory budget, stable walkable anchor, dev
+  routes inside the DEV guard, browser harness inside the DEV guard.
+
+Notes:
+
+- The cloud browser runs the city at about 7 FPS, so the walk speed measured in
+  wall-clock time is slower than in a normal browser; the boat movement was
+  verified by tile change, not by distance per second.
+- The 403 errors in the console are the missing `manifest.json`, present since
+  before this phase. No new console error came from the boats or the animations.
+- Screenshots `200`–`210` in `screenshots/` are real captures of the pages
+  above; the folder is not committed.
+
 ## PACK 07C1 — reserved lumber camps L6–L10 (13 December 2026)
 
 | Check | Command | Result |

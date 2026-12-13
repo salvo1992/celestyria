@@ -12,6 +12,7 @@ import {
   findWalkPath,
   footprintCenter,
   gridToScreen,
+  nearestWalkableTile,
   screenToTile,
 } from '../world/grid';
 import { useGameStore } from '../../store/gameStore';
@@ -43,6 +44,20 @@ import {
   type CharacterState,
 } from './characters';
 import { dayProgress, seasonOf } from '../simulation/economy';
+import {
+  boatCell,
+  buildWaterMask,
+  chooseDestination,
+  createBoat,
+  isNavigable,
+  planBoatRoute,
+  screenHeading,
+  setBoatRoute,
+  stepBoat,
+  type BoatAgent,
+  type WaterMask,
+} from '../world/water';
+import { ANIMATION_STATES, walkFrame } from './animation';
 import {
   assetRevision,
   availableVariants,
@@ -99,6 +114,12 @@ interface AgentView {
   wait: number;
   groundY: number;
   pauseAtEnd: number;
+  /** Direction of travel, for the future eight-direction sheets. */
+  heading: number;
+  /** World pixels walked, the only clock of the walk cycle. */
+  travel: number;
+  /** True once the citizen has a place on the map. */
+  placed: boolean;
   role: string;
   /** What the citizen is doing. Selects the future animation cycle. */
   state: CharacterState;
@@ -110,6 +131,12 @@ interface AgentView {
   phase: number;
   /** Building the citizen is walking to. Empty while it has no route. */
   targetType: string;
+}
+
+interface BoatView {
+  image: Phaser.GameObjects.Image;
+  agent: BoatAgent;
+  phase: number;
 }
 
 interface Petal {
@@ -145,7 +172,13 @@ export class CityScene extends Phaser.Scene {
   private agents: AgentView[] = [];
   private agentRouteIn = 0;
   private petals: Petal[] = [];
-  private boats: { image: Phaser.GameObjects.Image; phase: number; speed: number }[] = [];
+  private boats: BoatView[] = [];
+  /** Water cells of the real map: the only ground a boat may use. */
+  private waterMask?: WaterMask;
+  private boatDebugGfx?: Phaser.GameObjects.Graphics;
+  private boatDebugShown = false;
+  /** Frames in which a boat centre left a navigable cell. Must stay 0. */
+  private boatViolations = 0;
   private waterGlints: Phaser.GameObjects.Ellipse[] = [];
   private nightOverlay!: Phaser.GameObjects.Rectangle;
   private seasonOverlay!: Phaser.GameObjects.Rectangle;
@@ -330,6 +363,14 @@ export class CityScene extends Phaser.Scene {
     depth: number;
     x: number;
     y: number;
+    frame: number;
+    frames: number;
+    travel: number;
+    heading: number;
+    feetY: number;
+    bob: number;
+    target: string;
+    pathLeft: number;
   }[] {
     return this.agents.map((agent) => ({
       role: agent.role,
@@ -340,6 +381,13 @@ export class CityScene extends Phaser.Scene {
       depth: Math.round(agent.image.depth),
       x: Math.round(agent.image.x),
       y: Math.round(agent.image.y),
+      frame: agent.frame,
+      frames: agent.frameCount,
+      travel: Math.round(agent.travel),
+      heading: Math.round(agent.heading * 100) / 100,
+      feetY: Math.round(agent.groundY),
+      // The painted feet never leave the ground: this is the proof.
+      bob: Math.round((agent.image.y - agent.groundY) * 100) / 100,
       target: agent.targetType,
       pathLeft: Math.max(0, agent.path.length - agent.index),
     }));
@@ -1260,12 +1308,7 @@ export class CityScene extends Phaser.Scene {
   }
 
   private spawnWaterLife(): void {
-    // Boats travel along the river.
-    for (let i = 0; i < 3; i++) {
-      const start = gridToScreen(4 + i * 9, 35.5);
-      const boat = this.add.image(start.x, start.y, 'boat').setOrigin(0.5, 0.7).setDepth(start.y + 10);
-      this.boats.push({ image: boat, phase: i * 2.1, speed: 8 + i * 2.5 });
-    }
+    this.spawnBoats();
     const q = this.quality();
     const glintCount = q === 'low' ? 10 : q === 'high' ? 34 : 22;
     for (let i = 0; i < glintCount; i += 1) {
@@ -1301,6 +1344,199 @@ export class CityScene extends Phaser.Scene {
       const c = gridToScreen(x, y);
       const body = this.add.ellipse(c.x, c.y, 6, 2.4, 0x1f4e5e, 0.55).setDepth(-9400);
       this.fish.push({ body, phase: hash2(i, 133) * 6.28, x: c.x, y: c.y });
+    }
+  }
+
+  /**
+   * Three boats on the river, placed only on navigable cells.
+   *
+   * The old boats moved along a straight screen line at a fixed depth, so the
+   * wavy bank left them on the grass and the wrap at x > 700 put them outside
+   * the map. Now every boat has a water mask built from `terrainAt`, a planned
+   * route between navigable cells and a new destination when it arrives.
+   */
+  private spawnBoats(): void {
+    this.boats.forEach((boat) => boat.image.destroy());
+    this.boats = [];
+    const mask = buildWaterMask();
+    this.waterMask = mask;
+    if (!mask.cells.length) return;
+    // The river holds most of the mask; the lake is a separate small basin.
+    const river = mask.cells.filter((cell) => cell.y >= 30);
+    const pool = river.length > 6 ? river : mask.cells;
+    const sorted = [...pool].sort((a, b) => a.x - b.x || a.y - b.y);
+    const fractions = [0.16, 0.5, 0.84];
+    fractions.forEach((fraction, index) => {
+      const cell = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * fraction))];
+      const agent = createBoat(cell, 0.28 + index * 0.05, index === 0 ? 0 : Math.PI);
+      const position = gridToScreen(agent.x, agent.y);
+      const image = this.add
+        .image(position.x, position.y, 'boat')
+        .setOrigin(0.5, 0.7)
+        .setDepth(position.y + 10);
+      const boat: BoatView = { image, agent, phase: index * 2.1 };
+      this.assignBoatDestination(boat, mask);
+      this.boats.push(boat);
+    });
+  }
+
+  /** Plan a new route for a boat, from its current cell. */
+  private assignBoatDestination(boat: BoatView, mask: WaterMask): void {
+    const from = boatCell(boat.agent);
+    const destination = chooseDestination(mask, from);
+    if (!destination) {
+      boat.agent.wait = 3;
+      boat.agent.blocked = true;
+      return;
+    }
+    const route = planBoatRoute(mask, from, destination);
+    if (!setBoatRoute(boat.agent, route)) {
+      boat.agent.wait = 3;
+      return;
+    }
+  }
+
+  /**
+   * Move the boats. Every frame is checked against the water mask, so an
+   * invalid cell can never be drawn, not even between two waypoints.
+   */
+  private updateBoats(dt: number): void {
+    const mask = this.waterMask;
+    if (!mask) return;
+    for (const boat of this.boats) {
+      const agent = boat.agent;
+      boat.phase += dt;
+      const outcome = stepBoat(agent, mask, dt);
+      if (outcome === 'arrived' || (outcome === 'blocked' && !agent.route.length)) {
+        if (!agent.wait && !agent.blocked) this.assignBoatDestination(boat, mask);
+      }
+      const cell = boatCell(agent);
+      if (!isNavigable(mask, cell.x, cell.y)) {
+        // Safety net only: it never runs in a correct route.
+        this.boatViolations += 1;
+        agent.x = agent.lastCell.x + 0.5;
+        agent.y = agent.lastCell.y + 0.5;
+        agent.route = [];
+        agent.wait = 1;
+      }
+      const position = gridToScreen(agent.x, agent.y);
+      const bob = Math.sin(boat.phase * 1.3) * 0.25;
+      boat.image.setPosition(position.x, position.y + 2 + bob);
+      boat.image.setRotation(screenHeading(agent.heading));
+      boat.image.setDepth(position.y + 10);
+    }
+    if (this.boatDebugShown) this.drawBoatDebug(mask);
+  }
+
+  /** Dev harness: where each boat is, in tiles and in screen pixels. */
+  boatReport(): {
+    id: number;
+    tile: { x: number; y: number };
+    navigable: boolean;
+    destination: { x: number; y: number } | null;
+    route: { x: number; y: number }[];
+    wait: number;
+    blocked: boolean;
+    violations: number;
+    screen: { x: number; y: number };
+    heading: number;
+  }[] {
+    const mask = this.waterMask;
+    return this.boats.map((boat, index) => {
+      const cell = boatCell(boat.agent);
+      const destination = boat.agent.route.length
+        ? boat.agent.route[boat.agent.route.length - 1]
+        : null;
+      return {
+        id: index,
+        tile: cell,
+        navigable: mask ? isNavigable(mask, cell.x, cell.y) : false,
+        destination: destination ? { x: destination.x, y: destination.y } : null,
+        route: boat.agent.route.map((point) => ({ x: point.x, y: point.y })),
+        wait: Math.round(boat.agent.wait * 100) / 100,
+        blocked: boat.agent.blocked,
+        violations: boat.agent.violations,
+        screen: { x: Math.round(boat.image.x), y: Math.round(boat.image.y) },
+        heading: Math.round(boat.agent.heading * 100) / 100,
+      };
+    });
+  }
+
+  /**
+   * Debug view: navigable cells, bank margin, obstacles, routes, destinations
+   * and the logical cell of every boat. Dev only; never enabled by the game.
+   */
+  setBoatDebug(on: boolean): boolean {
+    this.boatDebugShown = on;
+    if (!on) {
+      this.boatDebugGfx?.clear();
+      this.boatDebugGfx?.setVisible(false);
+      return false;
+    }
+    if (!this.boatDebugGfx) {
+      this.boatDebugGfx = this.add.graphics().setDepth(9500);
+    }
+    this.boatDebugGfx.setVisible(true);
+    if (this.waterMask) this.drawBoatDebug(this.waterMask);
+    return true;
+  }
+
+  private drawBoatDebug(mask: WaterMask): void {
+    const g = this.boatDebugGfx;
+    if (!g) return;
+    g.clear();
+    for (const key of mask.margin) {
+      const [x, y] = key.split(',').map(Number);
+      const pts = this.tilePoly(x, y);
+      g.lineStyle(1, 0xff8a65, 0.5);
+      g.beginPath();
+      g.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < 4; i += 1) g.lineTo(pts[i].x, pts[i].y);
+      g.closePath();
+      g.strokePath();
+    }
+    for (const cell of mask.cells) {
+      const pts = this.tilePoly(cell.x, cell.y);
+      g.fillStyle(0x2ecc71, 0.18);
+      g.beginPath();
+      g.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < 4; i += 1) g.lineTo(pts[i].x, pts[i].y);
+      g.closePath();
+      g.fillPath();
+    }
+    for (const boat of this.boats) {
+      const route = boat.agent.route;
+      if (route.length > 1) {
+        g.lineStyle(2, 0xffe082, 0.9);
+        g.beginPath();
+        const first = gridToScreen(route[0].x, route[0].y);
+        g.moveTo(first.x, first.y);
+        for (let i = 1; i < route.length; i += 1) {
+          const point = gridToScreen(route[i].x, route[i].y);
+          g.lineTo(point.x, point.y);
+        }
+        g.strokePath();
+        const last = gridToScreen(route[route.length - 1].x, route[route.length - 1].y);
+        g.lineStyle(2, 0x80d8ff, 0.95);
+        g.strokeCircle(last.x, last.y, 9);
+        g.lineBetween(last.x - 12, last.y, last.x + 12, last.y);
+        g.lineBetween(last.x, last.y - 12, last.x, last.y + 12);
+      }
+      const cell = boatCell(boat.agent);
+      const pts = this.tilePoly(cell.x, cell.y);
+      g.lineStyle(2, 0xffffff, 0.95);
+      g.beginPath();
+      g.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < 4; i += 1) g.lineTo(pts[i].x, pts[i].y);
+      g.closePath();
+      g.strokePath();
+    }
+    for (const key of mask.blocked) {
+      const [x, y] = key.split(',').map(Number);
+      const pts = this.tilePoly(x, y);
+      g.lineStyle(2, 0xff1744, 0.8);
+      g.lineBetween(pts[0].x, pts[0].y, pts[2].x, pts[2].y);
+      g.lineBetween(pts[1].x, pts[1].y, pts[3].x, pts[3].y);
     }
   }
 
@@ -1818,6 +2054,9 @@ export class CityScene extends Phaser.Scene {
         wait: Math.random() * 2,
         groundY: 0,
         pauseAtEnd: 0,
+        heading: 0,
+        travel: 0,
+        placed: false,
         role,
         state: 'idle',
         frame: 0,
@@ -1846,7 +2085,12 @@ export class CityScene extends Phaser.Scene {
       agent.path = [];
       return;
     }
-    const home = Phaser.Utils.Array.GetRandom(homes);
+    // A visible citizen starts the new route where it stands. Only the first
+    // route may place it at a door; after that there is no teleport.
+    const from = agent.placed
+      ? nearestWalkableTile(state, screenToTile(agent.image.x, agent.image.y), 4)
+      : doorTile(Phaser.Utils.Array.GetRandom(homes));
+    const home = from ?? doorTile(Phaser.Utils.Array.GetRandom(homes));
     const target = targets.length ? Phaser.Utils.Array.GetRandom(targets) : Phaser.Utils.Array.GetRandom(homes);
     agent.role = roleForBuilding(target.type);
     agent.state = 'walk';
@@ -1857,10 +2101,15 @@ export class CityScene extends Phaser.Scene {
     agent.path = path;
     agent.index = 0;
     agent.wait = 0;
+    agent.travel = 0;
     agent.speed = Phaser.Math.FloatBetween(14, 24);
     if (path.length) {
-      agent.image.setPosition(path[0].x, path[0].y);
-      agent.image.setAlpha(1);
+      if (!agent.placed) {
+        agent.image.setPosition(path[0].x, path[0].y);
+        agent.groundY = path[0].y;
+        agent.image.setAlpha(1);
+        agent.placed = true;
+      }
     }
   }
 
@@ -1878,8 +2127,9 @@ export class CityScene extends Phaser.Scene {
     agent.image.setTexture(look.key, look.frame);
     agent.image.setScale(look.scale);
     if (look.external) {
-      agent.frameCount = look.articulated ? Math.max(1, binding?.frames?.length ?? 1) : 1;
-      agent.fps = look.articulated ? (binding?.fps ?? 10) : 0;
+      const frames = binding?.stateFrames?.length ?? binding?.frames?.length ?? 1;
+      agent.frameCount = look.articulated ? Math.max(1, frames) : 1;
+      agent.fps = look.articulated ? (look.fps ?? binding?.fps ?? 10) : 0;
     } else {
       agent.frameCount = 2;
       agent.fps = 4;
@@ -1895,13 +2145,28 @@ export class CityScene extends Phaser.Scene {
    * Walk from door to door on the walk grid. Water and built footprints are
    * blocked, so a citizen goes behind or around a building, never through it.
    */
-  private buildAgentPath(state: GameState, from: Building, to: Building): { x: number; y: number }[] {
-    const tiles = findWalkPath(state, doorTile(from), doorTile(to));
+  private buildAgentPath(
+    state: GameState,
+    from: { x: number; y: number },
+    to: Building,
+  ): { x: number; y: number }[] {
+    const tiles = findWalkPath(state, from, doorTile(to));
     if (!tiles || !tiles.length) return [];
-    return tiles.map((t, i) => {
+    const points = tiles.map((t) => {
       const c = gridToScreen(t.x + 0.5, t.y + 0.5);
-      const sway = i === 0 || i === tiles.length - 1 ? 0 : hash2(t.x, t.y, 17) * 6 - 3;
-      return { x: c.x + sway, y: c.y + 3 };
+      return { x: c.x, y: c.y + 3 };
+    });
+    // Straight runs become one segment, so the walk has no per-tile stutter.
+    return points.filter((point, index) => {
+      if (index === 0 || index === points.length - 1) return true;
+      const previous = points[index - 1];
+      const next = points[index + 1];
+      const ax = point.x - previous.x;
+      const ay = point.y - previous.y;
+      const bx = next.x - point.x;
+      const by = next.y - point.y;
+      const cross = ax * by - ay * bx;
+      return Math.abs(cross) > 0.01;
     });
   }
 
@@ -2028,52 +2293,74 @@ export class CityScene extends Phaser.Scene {
     for (const agent of this.agents) {
       if (agent.wait > 0) {
         agent.wait -= dt;
-        agent.image.setAlpha(Math.max(0, agent.image.alpha - dt * 2));
+        if (agent.state !== 'idle') {
+          agent.state = 'idle';
+          agent.frame = 0;
+          this.applyAgentLook(agent);
+        }
         continue;
       }
       if (!agent.path.length) {
-        agent.image.setAlpha(Math.max(0, agent.image.alpha - dt * 2));
+        // A citizen without a route keeps its feet on the ground and stays
+        // visible: it rests, it does not blink in and out of the map.
         if (state && Math.random() < dt * 0.4) this.assignRoute(agent, state);
         continue;
       }
-      const target = agent.path[agent.index];
-      const dx = target.x - agent.image.x;
-      const dy = target.y - agent.image.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist < 3) {
-        agent.index += 1;
-        if (agent.index >= agent.path.length) {
-          agent.path = [];
-          agent.index = 0;
-          agent.wait = Phaser.Math.FloatBetween(0.4, 2.6);
-          // Arrived: the worker starts working, the others rest.
-          agent.state = stateForArrival(agent.role);
-          agent.frame = 0;
-          this.applyAgentLook(agent);
-          if (state && Math.random() < 0.65) this.assignRoute(agent, state);
-        }
-      } else {
-        const step = Math.min(dist, agent.speed * dt);
-        agent.image.x += (dx / dist) * step;
-        agent.image.y += (dy / dist) * step;
-        agent.groundY = agent.image.y;
-        // Depth uses the feet on the ground, not the walking bob, so a citizen
-        // never flickers in front of and behind a wall. On a door tile the
-        // building wins, so entry and exit stay visible.
-        const tile = screenToTile(agent.image.x, agent.image.y);
-        const doorFloor = this.doorDepths.get(`${tile.x},${tile.y}`);
-        agent.image.setDepth(doorFloor === undefined ? agent.groundY : Math.max(agent.groundY, doorFloor));
-        agent.image.setFlipX(dx < 0);
-        agent.image.y += Math.sin(this.elapsed * 9 + agent.image.x * 0.05) * 0.25;
-        agent.image.setAlpha(Math.min(1, agent.image.alpha + dt * 3));
-        // One clock for the whole crowd: no timer per citizen.
-        if (agent.fps > 0 && agent.frameCount > 1) {
-          const next = sharedFrame(this.elapsed + agent.phase, agent.fps, agent.frameCount);
-          if (next !== agent.frame) {
-            agent.frame = next;
-            const look = characterLook(agent.role, agent.state, resolveAsset({ category: 'character', id: agent.role, time: this.visualTime }), agent.frame);
-            agent.image.setTexture(look.key, look.frame);
+      let budget = agent.speed * dt;
+      let guard = 0;
+      while (budget > 0 && agent.path.length && guard < 64) {
+        guard += 1;
+        const target = agent.path[agent.index];
+        if (!target) break;
+        const dx = target.x - agent.image.x;
+        const dy = target.y - agent.image.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 0.6) {
+          agent.index += 1;
+          if (agent.index >= agent.path.length) {
+            agent.path = [];
+            agent.index = 0;
+            agent.wait = Phaser.Math.FloatBetween(0.4, 2.6);
+            // Arrived: the worker starts working, the others rest.
+            agent.state = stateForArrival(agent.role);
+            agent.frame = 0;
+            this.applyAgentLook(agent);
+            if (state && Math.random() < 0.65) this.assignRoute(agent, state);
+            break;
           }
+          continue;
+        }
+        const step = Math.min(dist, budget);
+        const nx = agent.image.x + (dx / dist) * step;
+        const ny = agent.image.y + (dy / dist) * step;
+        // The feet stay on the ground: no vertical bob, no scale change and no
+        // rotation of the whole sprite. The walk cycle reads the distance.
+        agent.image.setPosition(nx, ny);
+        agent.groundY = ny;
+        agent.travel += step;
+        agent.heading = Math.atan2(dy, dx);
+        budget -= step;
+        const tile = screenToTile(nx, ny);
+        const doorFloor = this.doorDepths.get(`${tile.x},${tile.y}`);
+        agent.image.setDepth(doorFloor === undefined ? ny : Math.max(ny, doorFloor));
+        if (Math.abs(dx) > 0.2) agent.image.setFlipX(dx < 0);
+        agent.image.setAlpha(Math.min(1, agent.image.alpha + dt * 3));
+        if (agent.state !== 'walk') {
+          agent.state = 'walk';
+          this.applyAgentLook(agent);
+        }
+        // The cycle advances with the distance walked, so the feet do not
+        // skate at a slow speed and do not jump at a fast one.
+        const cycle = walkFrame(agent.travel, ANIMATION_STATES.walk.frames, ANIMATION_STATES.walk.stridePx);
+        if (cycle !== agent.frame && agent.frameCount > 1) {
+          agent.frame = cycle;
+          const look = characterLook(
+            agent.role,
+            agent.state,
+            resolveAsset({ category: 'character', id: agent.role, time: this.visualTime }),
+            agent.frame,
+          );
+          agent.image.setTexture(look.key, look.frame);
         }
       }
     }
@@ -2094,13 +2381,8 @@ export class CityScene extends Phaser.Scene {
       if (petal.image.x < view.left - 120) petal.image.x = view.right + 100;
     }
 
-    // Boats and glints.
-    for (const boat of this.boats) {
-      boat.phase += dt;
-      boat.image.x += boat.speed * dt;
-      boat.image.y += Math.sin(boat.phase * 1.4) * 0.25;
-      if (boat.image.x > 700) boat.image.x = -1100;
-    }
+    // Boats: routes on the water mask, never a straight line across land.
+    this.updateBoats(dt);
     for (let i = 0; i < this.waterGlints.length; i++) {
       const glint = this.waterGlints[i];
       glint.setAlpha(0.16 + Math.abs(Math.sin(this.elapsed * 0.9 + i)) * 0.3);
@@ -2191,6 +2473,24 @@ export class CityScene extends Phaser.Scene {
       }
     }
 
+    // 1b. Shared vertices. Four diamonds meet at a point: antialiasing leaves
+    // a one-pixel grass speck there, and that speck is the visible joint. A
+    // small pad in the material colour closes every corner and every edge end.
+    const vertices = new Map<string, { x: number; y: number; count: number }>();
+    for (const tile of tiles) {
+      for (const point of tile.pts) {
+        const key = `${Math.round(point.x * 10)},${Math.round(point.y * 10)}`;
+        const entry = vertices.get(key);
+        if (entry) entry.count += 1;
+        else vertices.set(key, { x: point.x, y: point.y, count: 1 });
+      }
+    }
+    for (const vertex of vertices.values()) {
+      if (vertex.count < 2) continue;
+      g.fillStyle(useMaterial ? 0xc8ab7f : 0xbfa179, 1);
+      g.fillCircle(vertex.x, vertex.y, 2.8);
+    }
+
     // 2. Joints and wear. Two tiles of the same material meet on a soft,
     // antialiased edge, so the seam shows the grass underneath. A short stroke
     // of the material colour closes it; the worn centre and the gravel keep the
@@ -2201,6 +2501,13 @@ export class CityScene extends Phaser.Scene {
         if (!roads.has(`${x + dx},${y + dy}`)) continue;
         const a = pts[side];
         const b = pts[(side + 1) % 4];
+        // Wide underlay first: the stroke has round caps, so the seam is
+        // sealed past both vertices, not only along the edge itself.
+        g.lineStyle(8, useMaterial ? 0xc8ab7f : 0xbfa179, 1);
+        g.beginPath();
+        g.moveTo(a.x, a.y);
+        g.lineTo(b.x, b.y);
+        g.strokePath();
         g.lineStyle(4.5, ROAD_JOINT_COLOR, 0.95);
         g.beginPath();
         g.moveTo(a.x, a.y);
@@ -2237,6 +2544,17 @@ export class CityScene extends Phaser.Scene {
           r * 2,
         );
       }
+    }
+
+    // 2b. Dead ends. A tile with one neighbour is a termination: a round pad
+    // inside the diamond reads as a turning place, not as a cut tile.
+    for (const tile of tiles) {
+      const links = sides.filter(([dx, dy]) => roads.has(`${tile.x + dx},${tile.y + dy}`)).length;
+      if (links !== 1) continue;
+      g.fillStyle(useMaterial ? 0xc8ab7f : 0xbfa179, 1);
+      g.fillCircle(tile.center.x, tile.center.y, 19);
+      g.lineStyle(1.6, 0x8d7048, 0.7);
+      g.strokeCircle(tile.center.x, tile.center.y, 19);
     }
 
     // 3. Only the border between road and grass is drawn, with a rounded end

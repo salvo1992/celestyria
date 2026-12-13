@@ -219,6 +219,24 @@ export function isWalkable(state: GameState, x: number, y: number): boolean {
   return !buildingAt(state, x, y);
 }
 
+/** Nearest tile a walker may stand on, for resuming a route in place. */
+export function nearestWalkableTile(
+  state: GameState,
+  from: { x: number; y: number },
+  maxRadius = 4,
+): { x: number; y: number } | null {
+  if (isWalkable(state, from.x, from.y)) return { ...from };
+  for (let radius = 1; radius <= maxRadius; radius += 1) {
+    for (let dy = -radius; dy <= radius; dy += 1) {
+      for (let dx = -radius; dx <= radius; dx += 1) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== radius) continue;
+        if (isWalkable(state, from.x + dx, from.y + dy)) return { x: from.x + dx, y: from.y + dy };
+      }
+    }
+  }
+  return null;
+}
+
 /**
  * Dijkstra on the walk grid. Roads cost 1, open ground 3, so citizens prefer
  * roads but can still cross a meadow. Occupied footprints and water are never

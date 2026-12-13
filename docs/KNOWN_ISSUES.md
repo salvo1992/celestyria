@@ -78,6 +78,29 @@
 - **The water is one masked surface, but the mask is still tile-shaped.** The
   surface no longer shows cell junctions and the bank is a continuous sand band,
   yet the waterline follows the diamond grid under the sand, not a spline.
+- **Citizens still have no articulated walk.** PACK 06 delivers one idle
+  image per role, so the game plays the idle art and moves it smoothly: no
+  vertical bob, no scale change, feet pinned to the ground and the frame taken
+  from the distance walked. Legs and arms do not alternate, because those
+  frames do not exist. The contract for the next pack is `ANIMATION_SPEC.md`.
+- **The walk frame counter advances but the picture does not change.** With no
+  articulated strip there is nothing to show. The sandbox labels every slot
+  "asset assente" instead of pretending that a translation is an animation.
+- **The boat is one image, rotated.** The old straight-line movement is gone,
+  but the hull is still procedural (`paintBoat`, 72 × 52) and turns as one
+  picture. Real art needs four painted directions, listed in
+  `MISSING_ASSETS.json`.
+- **The north-west lake is a separate basin.** A boat there can not reach the
+  river because no channel exists: the system reports `no-route` and the boat
+  stays in place. It does not cross land and it does not disappear.
+- **Boats are ambient only.** There is no dock, no cargo, no bridge and no
+  river trade. The navigation is real; the gameplay around it is not.
+- **Road joints are still procedural.** The seam, the shared vertices and the
+  dead ends are closed with painted strokes, but there is no curve, junction,
+  crossing or end texture. The needed files are in `MISSING_ASSETS.json`.
+- **There is no in-world production indicator.** Production is shown in the
+  DOM panel, not on the map, so the audit lists a future icon and marks that no
+  procedural element exists to replace.
 - **The bank is baked at half resolution.** It is soft by design and cheap per
   frame, but a close zoom shows the lower resolution of the sand blobs.
 - **The backdrop is painted, not simulated.** The waterfall is a still shape with

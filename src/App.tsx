@@ -17,6 +17,8 @@ import { PalaceSandboxPage } from './dev/PalaceSandboxPage';
 import { ResidenceSandboxPage } from './dev/ResidenceSandboxPage';
 import { PaddySandboxPage } from './dev/PaddySandboxPage';
 import { LumberSandboxPage } from './dev/LumberSandboxPage';
+import { AnimationSandboxPage } from './dev/AnimationSandboxPage';
+import { BoatSandboxPage } from './dev/BoatSandboxPage';
 
 export default function App() {
   const screen = useGameStore((s) => s.screen);
@@ -53,6 +55,8 @@ export default function App() {
     if (dev === 'houses') return <ResidenceSandboxPage />;
     if (dev === 'paddies') return <PaddySandboxPage />;
     if (dev === 'lumber') return <LumberSandboxPage />;
+    if (dev === 'animations') return <AnimationSandboxPage />;
+    if (dev === 'boats') return <BoatSandboxPage />;
   }
 
   // The city mounts only when the essential art is in memory, so the player

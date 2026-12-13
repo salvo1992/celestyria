@@ -3,6 +3,59 @@
 All notable changes to Jade Dynasties are documented here.
 Format based on Keep a Changelog; project versions follow the development phase.
 
+## [0.1.16] — 2026-12-13 — Phase 1.3.9: water navigation and movement polish
+
+Boats stay on the water, citizens walk instead of hopping, and the animation
+contract for the next art pack is written down. No change to the economy,
+production, progression, the save format, the road bonuses or the level cap:
+levels 6–10 stay locked and the reserved pack stays at 20 bindings.
+
+### Fixed
+
+- **Boats left the water.** They moved on a fixed screen line at tile row 35.5
+  and wrapped from `x > 700` to `x = -1100`. The wavy bank left them on land and
+  the wrap put them outside the 40 × 40 map. They now use a navigable mask built
+  from `terrainAt`, an A* route on four axes, sampled shortcuts, a 0.5-tile bank
+  margin and a per-frame water test. An unreachable goal stops the boat instead
+  of hiding it.
+- **Citizens hopped.** The walking loop added a vertical sine on every frame and
+  faded the sprite in and out on every wait; a new route teleported the citizen
+  to a door. The bob and the fade are gone, a visible citizen resumes from where
+  it stands, and the walk cycle reads the distance walked.
+- **Road joints.** Shared tile vertices, dead ends and the seam between two
+  road tiles get a material pad and a wide underlay, so no grass speck shows
+  through the joint.
+
+### Added
+
+- **`src/game/world/water.ts`**: water mask, clearance, A* pathfinding, string
+  pulling with a corner rule, destination choice, `stepBoat()`, long-run
+  simulation and `screenHeading()`.
+- **`?dev=boats`**: real river, inside corner, narrow channel with an obstacle
+  and two separate basins; mask, margin, obstacles, route, destination and the
+  logical cell of the boat; a 60-second run report.
+- **`src/game/rendering/animation.ts`**: frame format, eight directions (five
+  painted, three mirrored), frame counts and FPS per state, the ten profession
+  cycles, the twelve reserved military cycles, binding JSON and the memory
+  report.
+- **`?dev=animations`**: role, profession, direction, speed and FPS controls,
+  foot pivot, old-versus-new movement, the frame strip, the horse section and a
+  JSON export for the artists.
+- **`?dev=city` debug**: `__JADE__.boatDebug(true)` draws the mask, the margin,
+  the routes, the destinations and the obstacles; `__JADE__.boats()` reports
+  tile, destination and violations. `__JADE__.agents()` now reports frame,
+  distance, heading and the foot offset.
+- **`docs/WATER_NAVIGATION.md`, `docs/ANIMATION_SPEC.md`,
+  `docs/MISSING_ASSETS.json`**: cause analysis, navigation contract, animation
+  contract and the audit of the remaining procedural elements.
+- **`tests/waterNavigation.test.ts`, `tests/characterAnimation.test.ts`**: 33
+  new tests, 300 in total.
+
+### Changed
+
+- The reserve table is unchanged: runtime pack 65/65, reserved pack 20/20.
+- `BUILDINGS.lumber.maxLevel` stays 5 and no level 6–10 is unlocked.
+
 ## [0.1.15] — 2026-12-13 — PACK 07C1: reserved lumber camps L6–L10
 
 Five advanced lumber camps ship with the game for Phase 2 and stay out of the

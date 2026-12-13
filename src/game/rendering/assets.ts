@@ -65,6 +65,14 @@ export interface AssetBinding extends AssetRequest {
   frames?: string[];
   fps?: number;
   loop?: boolean;
+  /**
+   * Frames of one exact character state (`walk`, `idle`, `work`...). A pack
+   * that delivers a real articulated cycle uses these, so no engine change is
+   * needed when the art arrives. See `docs/ANIMATION_SPEC.md`.
+   */
+  stateFrames?: string[];
+  /** Frames per second of the state cycle. */
+  stateFps?: number;
   /** Human label shown by Asset Studio. */
   label?: string;
 }
