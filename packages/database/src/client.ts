@@ -1,7 +1,8 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
-import { PGlite } from '@electric-sql/pglite';
-import { drizzle as drizzlePglite, type PgliteDatabase } from 'drizzle-orm/pglite';
+import type { PGlite } from '@electric-sql/pglite';
+import type { PgliteDatabase } from 'drizzle-orm/pglite';
 import { drizzle as drizzlePostgres } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as schema from './schema.js';
@@ -100,10 +101,24 @@ export function resolveDataDir(): string {
   return path.join(process.cwd(), configured);
 }
 
+/**
+ * The embedded engine is loaded only when it is really needed. It weighs about
+ * 23 MB, and a static import puts that weight in every deployed function, which
+ * stops Vercel from grouping the routes into shared functions. Production uses
+ * PostgreSQL, so the engine never loads there.
+ */
+function loadEmbeddedEngine() {
+  const requireFromApp = createRequire(`${process.cwd()}/`);
+  const engine = requireFromApp('@electric-sql/pglite') as typeof import('@electric-sql/pglite');
+  const adapter = requireFromApp('drizzle-orm/pglite') as typeof import('drizzle-orm/pglite');
+  return { PGlite: engine.PGlite, drizzle: adapter.drizzle };
+}
+
 function openEmbedded(): PGlite {
   const dataDir = resolveDataDir();
   fs.mkdirSync(path.dirname(dataDir), { recursive: true });
-  return new PGlite(dataDir);
+  const { PGlite: PGliteEngine } = loadEmbeddedEngine();
+  return new PGliteEngine(dataDir);
 }
 
 export function getDb(): Database {
@@ -126,7 +141,8 @@ export function getDb(): Database {
   const pglite = openEmbedded();
   globalForDb.__celestyriaPglite = pglite;
   registerShutdown(pglite);
-  globalForDb.__celestyriaDb = drizzlePglite(pglite, { schema });
+  const { drizzle: drizzlePglite } = loadEmbeddedEngine();
+  globalForDb.__celestyriaDb = drizzlePglite(pglite, { schema }) as unknown as Database;
   return globalForDb.__celestyriaDb;
 }
 

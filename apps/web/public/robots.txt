@@ -1,0 +1,11 @@
+User-Agent: *
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /api/
+Disallow: /login
+Disallow: /register
+Disallow: /richiedi-preventivo/grazie
+
+Sitemap: https://celestyria-teal.vercel.app/sitemap.xml
+Host: https://celestyria-teal.vercel.app
