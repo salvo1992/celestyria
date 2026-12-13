@@ -12,7 +12,7 @@ STAMP="$(date +%Y%m%d-%H%M)"
 OUT="$ROOT/dist"
 mkdir -p "$OUT"
 
-if [ ! -d .git ]; then
+if ! git rev-parse --git-dir >/dev/null 2>&1; then
   echo "No git repository found in $ROOT" >&2
   exit 1
 fi
