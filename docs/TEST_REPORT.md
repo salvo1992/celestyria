@@ -1,5 +1,60 @@
 # Test Report — Phase 1 (10 December 2026)
 
+## PACK 07C1 — reserved lumber camps L6–L10 (13 December 2026)
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
+| Unit / simulation tests | `npx vitest run` | **267 / 267 pass**, 22 files |
+| Production build | `npm run build` | Pass, 1,988 kB JS (495 kB gzip), 59.5 kB CSS |
+| Dev page in the bundle | `grep -c "LumberSandboxPage\|Segherie avanzate" dist/assets/*.js` | 0 matches |
+| Reserved names in the bundle | `grep -c "lumber_l6\|dev=lumber" dist/assets/*.js` | 0 matches |
+| Base measurement | `scripts/measure-sprite.mjs` on the five files | bbox 378–382 × 275–340 source px, platform corner 245–250 of 512, bottom gap 9–10 px |
+| Reserved memory | `reservedLumberMemory()` | 5 × 512 × 640 × 4 = 6.25 MB, inside 64 MB |
+| Reserved pack memory | camps + paddies + houses + palaces | 28.55 MB, inside 64 MB |
+| City memory, decoded | `createImageBitmap()` over the requested PNGs on `/?dev=city` | 43 textures, 26.25 MB decoded, no duplicate |
+| City peak | engine ledger (`__JADE__.assetReport()`) | not re-read this turn: the in-game studio did not open in the cloud browser |
+| Reserved requests in the city | `performance.getEntriesByType('resource')` on `/?dev=city` | none; `lumber_l2`, `lumber_l4` and the other live levels only |
+| Runtime pack | `asset-pack.json` | still 65 images / 65 bindings, lumber levels 1–5 only |
+
+New test file `tests/lumberReserved.test.ts` (17 tests):
+
+- the runtime pack keeps 65 images and 65 bindings, the camp stays L1–L5,
+  `maxLevel` stays 5, the footprint 2×2 and the production 26 wood;
+- no reserved camp appears in the runtime pack, and the fifteen earlier reserved
+  bindings keep their offsets and hashes;
+- the reserved pack holds 20 images and 20 bindings, palaces, houses, paddies,
+  then lumber; each camp is bound at density 2 with the engine origin, no
+  `visualScale`, and the measured offset;
+- each file is 512×640 RGBA, transparent in the corner, with its SHA-256, its
+  declared bbox, a silhouette of 98–99 % of the 2×2 diagonal but never wider,
+  and an alpha box centred on the canvas;
+- the pivot follows the platform corner: the widest row is centred while the
+  corner sits 6–11 source px left, so the offset is the measured one (x 3–5.5),
+  not zero; the vertical offset is the measured 9–10 px gap;
+- every world height is the opaque height at density 2, L6 is reported shorter
+  than L5 instead of being rescaled, and the tallest camp (340 source px) stays
+  below the live paddy L5 (345 px);
+- the motion plan lists six parts for five levels (30 keys), ships no art, marks
+  every part `animatedToday: false`, and none of those keys appears in a pack;
+- no reserved camp is preloaded by `essentialAssets()` for a city, and level 6
+  cannot be resolved until a binding is registered.
+
+Updated tests: `palaceReserved`, `houseReserved` and `paddyReserved` expect the
+merged 20/20 reserved pack; `naturePack` and `decorPack` count 65 PNGs in
+`buildings/`.
+
+What was checked by eye, in `screenshots/`: the ten camps on their 2×2 plots at
+zoom 1 and 1.8 (the platform corner on the red pivot, edges along the diamond),
+four adjacent camps with the outer access road and the woodcutters, the height
+strip against camp L5, house L10, paddy L10 and palace L1, the night filter, a
+clicked selection and a 400×900 layout with no horizontal overflow.
+
+**Limits.** The wheels, saws, cranes and water are painted into the sprite and
+stay still; no moving layer exists. The waterfall spills past the platform, so
+the pivot comes from the measured corner and not from the lowest pixel. L6 is
+shorter than L5 as delivered. The sandbox lighting is a CSS filter.
+
 ## PACK 07B2 — reserved rice paddies L6–L10 (13 December 2026)
 
 | Check | Command | Result |

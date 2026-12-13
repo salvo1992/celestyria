@@ -254,6 +254,37 @@ Project position:
 - The five files decode to 3.55 MB if they are all loaded at once; the city
   loads none of them.
 
+## PACK 07C1 — Reserved lumber camps L6–L10 (delivered, not bound)
+
+Five advanced lumber camps delivered for Phase 2, on the same 512×640 canvas as
+the L1–L5 camps. They are **not** in the runtime pack: their bindings live in
+`public/assets/asset-pack.reserved.json`, together with the 07A palaces, the 07B1
+houses and the 07B2 paddies (20 images, 20 bindings).
+
+| File | Content | Origin | Licence |
+| --- | --- | --- | --- |
+| `public/assets/buildings/lumber_l6_v1.png` | Lumber camp level 6, 512×640 RGBA | OpenAI ImageGen for Jade Dynasties, cut from one sheet and resized uniformly | © The Viking of the Web; see the note below |
+| `public/assets/buildings/lumber_l7_v1.png` | Lumber camp level 7 | Same | Same |
+| `public/assets/buildings/lumber_l8_v1.png` | Lumber camp level 8 | Same | Same |
+| `public/assets/buildings/lumber_l9_v1.png` | Lumber camp level 9 | Same | Same |
+| `public/assets/buildings/lumber_l10_v1.png` | Lumber camp level 10 | Same | Same |
+
+PACK 07C1 producer note, kept in substance:
+
+> Five sprites generated with OpenAI ImageGen for Jade Dynasties, extracted from a
+> single sheet and normalised with Pillow. No asset from a third-party videogame
+> was imported. The comparative preview includes the L1–L5 camps of PACK 03. No
+> exclusivity or registrability is claimed.
+
+Project position:
+
+- Reserved pilot art, not final approved art. It appears only in `/?dev=lumber`.
+- The wheels, saws, cranes and water are paint, not a moving layer, and no moving
+  art ships.
+- The camps are lower than the running paddy L5, and the palace stays dominant.
+- The five files decode to 6.25 MB if they are all loaded at once; the city loads
+  none of them.
+
 ## PACK 07B2 — Reserved rice paddies L6–L10 (delivered, not bound)
 
 Five advanced rice paddies delivered for Phase 2, on the same 480×384 canvas as

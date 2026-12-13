@@ -57,6 +57,19 @@
 - **The reserved paddies exceed the indicative kit height** by 37–60 source px
   (229–252 px against 192 px), but stay below the live paddy L5 (345 px), so they
   occlude less than the running levels. No vertical compression.
+- **The reserved lumber camps L6–L10 are static images.** The water wheel, the
+  saw, the crane and the water are painted into the sprite: they do not turn,
+  cut, lift or flow. The six moving layers are planned in `lumberReserved.ts`
+  (`lumber_l6_wheel` … `lumber_l10_worker`) with `artAvailable: false`, but no
+  moving art exists, so nothing is bound or animated.
+- **The reserved lumber pivot comes from the platform corner.** The waterfall and
+  the wheel spill past the right edge of the stone platform, so the alpha box is
+  wider on that side and its centre is not the base. The offsets follow the
+  measured corner (x 3–5.5, y 4.5–5); with the delivered 0 / 4 the platform sat
+  3–5.5 world px right of the plot corner. No pixel is trimmed or squeezed.
+- **Lumber L6 is shorter than L5.** The delivered L6 is a small mill (275 source
+  px, 137.5 world px) against 300 px of the live L5. The height table reports it;
+  the art is not scaled up to keep the curve monotonic.
 - **No rice-paddy art arrived with PACK 07B1.** The archive declared it and the
   generation returned no separable sprite, so none was invented then. PACK 07B2
   delivers the five levels separately.

@@ -3,6 +3,62 @@
 All notable changes to Jade Dynasties are documented here.
 Format based on Keep a Changelog; project versions follow the development phase.
 
+## [0.1.15] — 2026-12-13 — PACK 07C1: reserved lumber camps L6–L10
+
+Five advanced lumber camps ship with the game for Phase 2 and stay out of the
+running city. No change to the economy, production, the progression, the grid,
+the save format, the collisions or the existing art.
+
+### Added
+
+- **Five lumber camp sprites L6–L10** (`lumber_l6_v1.png` … `lumber_l10_v1.png`),
+  512×640 RGBA, density 2, pivot 0.5 / 1, footprint 2×2. The canvas matches the
+  L1–L5 camps, so the engine path is unchanged and no sprite is resized.
+- **`src/game/rendering/lumberReserved.ts`**: the five reserved levels with their
+  measured platform corner, visible extents, world heights, hashes, offsets and
+  the decoded-memory report; plus the production motion plan
+  (`LUMBER_PRODUCTION_PARTS`, `LUMBER_MOTION_PLAN`, `productionTextureKey()`,
+  `productionMotionPlan()`), which binds and loads nothing.
+- **The reserved pack now holds 20 images and 20 bindings**: the palaces of PACK
+  07A, the houses of PACK 07B1, the paddies of PACK 07B2, then the camps. The
+  runtime pack is untouched at 65/65 and `BUILDINGS.lumber.maxLevel` stays 5.
+- **`/?dev=lumber`**: sandbox with camps L1–L10 on the real 2×2 plot at zoom
+  0.45–1.8, a click selection, a day/dusk/night switch, woodcutters in front of
+  and behind the camp, the access path, four adjacent camps with the outer road,
+  and a height strip with camp L5, house L10, paddy L10 and palace L1. It is the
+  only page that loads the reserved lumber files.
+- **`tests/lumberReserved.test.ts`** (17 tests).
+
+### Changed
+
+- **Pivot measured on the platform, not on the water.** The alpha box of every
+  file is 378–382 source px wide (98–99 % of the 384 px plot diagonal) and its
+  widest row is centred on the 512 px canvas. The front corner of the stone
+  platform is not: the water wheel and the waterfall spill widen the right side,
+  so a zero offset put the platform 3–5.5 world px right of the plot corner. The
+  offsets follow the measured corner (`anchorOffset()`): x 4.5 / 5.5 / 3 / 5.5 /
+  3 and y 5 / 5 / 5 / 4.5 / 4.5. The delivered 0 / 4 candidates are replaced.
+- **Heights reported, not compressed.** The camps are 137.5–170 world px high.
+  L6 (137.5) is shorter than the live L5 (150): this is the delivered art and the
+  table says so. The tallest camp (340 source px) stays below the live paddy L5
+  (345 px) and far below a palace.
+- `palaceReserved`, `houseReserved` and `paddyReserved` expect the merged 20/20
+  reserved pack; `naturePack` and `decorPack` count 65 PNGs in `buildings/`.
+- Version 0.1.15.
+
+### Verified
+
+- Typecheck, **267 tests in 22 files** and the production build pass (1,988 kB
+  JS, 495 kB gzip, 59.5 kB CSS).
+- The bundle holds no dev page and no reserved lumber name: 0 matches for
+  `LumberSandboxPage`, `lumber_l6` and `Segherie avanzate` in `dist/`.
+- `/?dev=city` requests 43 textures and none of the reserved files: the decoded
+  set is 26.25 MB. The five lumber files decode to 6.25 MB if Phase 2 loads
+  them; the four reserved packs together are 28.55 MB, inside the 64 MB budget.
+- Real screenshots in `screenshots/`: ten levels, camp L10 at zoom 1.8, four
+  adjacent camps, the height strip, the night filter, a clicked selection and a
+  400×900 layout.
+
 ## [0.1.14] — 2026-12-13 — PACK 07B2: reserved rice paddies L6–L10
 
 Five advanced rice paddies ship with the game for Phase 2 and stay out of the

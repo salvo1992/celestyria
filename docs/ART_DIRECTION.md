@@ -173,7 +173,12 @@ the five reserved paddies L6–L10, verified in `/?dev=paddies`: flat fields wit
 stone borders, canals, a water wheel and a spillway, 229–252 source px high so
 they occlude less than the running paddy L5 (345 px). Their crop colour is paint,
 not simulation, and the four growth stages are only planned as separate keys
-with no art yet. Together the packs cover the "monumental architecture",
+with no art yet. PACK 07C1 adds the five reserved lumber camps L6–L10, verified in
+`/?dev=lumber`: timber yards on stone platforms with a water wheel, a saw, a crane
+and a waterfall, 137.5–170 world px high, so the palace keeps the dominant
+silhouette and the camps read between a house (169) and a paddy (126). Their
+machines are painted and still; the six moving layers (wheel, saw, crane, water,
+logs, workers) are only planned as separate keys. Together the packs cover the "monumental architecture",
 "specialised quarters" and "irrigated fields" goals: the ten levels of these
 families now have real art, and the palace keeps the dominant silhouette (house
 L10 is 169 world px high, palace L1 is 286 and palace L10 is 367). Nothing else

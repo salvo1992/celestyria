@@ -391,12 +391,13 @@ Rules the engine applies:
   runs the release step now and reports the result.
 - The import script and its rules are described in `docs/ASSET_PIPELINE.md`.
 
-## Reserved packs (PACK 07A, 07B1 and 07B2)
+## Reserved packs (PACK 07A, 07B1, 07B2 and 07C1)
 
 A pack can ship with the game and stay out of the running city. PACK 07A uses a
 second file, `public/assets/asset-pack.reserved.json`, in the same runtime
-format. PACK 07B1 adds five houses and PACK 07B2 adds five paddies to the same
-file: 15 images, 15 bindings. It is **not** merged into `asset-pack.json`:
+format. PACK 07B1 adds five houses, PACK 07B2 five paddies and PACK 07C1 five
+lumber camps to the same file: 20 images, 20 bindings. It is **not** merged into
+`asset-pack.json`:
 
 - no binding means `resolveAsset()` returns null, so the procedural palace and
   house stay the fallback for levels 6–10;
@@ -405,11 +406,11 @@ file: 15 images, 15 bindings. It is **not** merged into `asset-pack.json`:
 - `BUILDINGS.palace.maxLevel` and `BUILDINGS.house.maxLevel` are still 5, so no
   save can reach the reserved art through an upgrade;
 - `/?dev=palaces` loads the palaces, `/?dev=houses` loads the houses and the
-  palace comparison, `/?dev=paddies` loads the paddies with the field cluster.
-  Each page reads its offsets from
-  `src/game/rendering/palaceReserved.ts`,
-  `src/game/rendering/houseReserved.ts` and
-  `src/game/rendering/paddyReserved.ts`.
+  palace comparison, `/?dev=paddies` loads the paddies with the field cluster,
+  `/?dev=lumber` loads the lumber camps with the camp cluster. Each page reads
+  its offsets from `src/game/rendering/palaceReserved.ts`,
+  `src/game/rendering/houseReserved.ts`, `src/game/rendering/paddyReserved.ts`
+  and `src/game/rendering/lumberReserved.ts`.
 
 When Phase 2 unlocks the levels, merge the reserved file into the runtime pack
 with `node scripts/merge-asset-pack.mjs public/assets/asset-pack.reserved.json
@@ -468,6 +469,37 @@ and the widest row of the field sits on the canvas centre (239.5 of 480).
 
 `tests/paddyReserved.test.ts` re-measures the bbox, the centring and the gap, so
 a replacement file with a different base fails before a build.
+
+### Anchoring a lumber camp on a 2x2 plot
+
+The five reserved lumber camps use the same 512 x 640 canvas and density 2 as the
+live L1-L5 camps. Their alpha box is 378-382 source px wide, 98-99 % of the 384 px
+plot diagonal, and it is centred on the canvas. The pivot is **not** the centre
+and **not** the lowest pixel:
+
+- the water wheel and the waterfall spill past the right edge of the stone
+  platform, so the widest row of the platform is centred while the platform front
+  corner sits 6-11 source px to the left;
+- the measured corner is the apex of the bottom taper, and the offset follows it
+  (`anchorOffset()`): x 4.5 / 5.5 / 3 / 5.5 / 3 for L6-L10;
+- the vertical offset is the delivered gap under the base, 9-10 source px, so 5
+  world px for L6-L8 and 4.5 for L9-L10;
+- no `visualScale` and no resize: the files are 275-340 source px high, below the
+  live paddy L5 (345 px). L6 is shorter than L5 as delivered.
+
+`tests/lumberReserved.test.ts` re-measures the corner, the centring and the gap,
+so a replacement file with a different base fails before a build.
+
+### Production motion: prepared, not simulated
+
+PACK 07C1 ships one static image per level. The water wheel, the saw, the crane,
+the water, the timber and the woodcutters are painted into the sprite and stay
+still. `lumberReserved.ts` declares the six parts and the texture key each moving
+layer would use (`lumber_l6_wheel`, `lumber_l6_saw`, `lumber_l6_crane`,
+`lumber_l6_water`, `lumber_l6_logs`, `lumber_l6_worker`, and so on to L10), with
+`artAvailable: false`, `animatedToday: false` and `productionMotionPlan()` for the
+future work. No such key is in either pack, so nothing is loaded, bound or
+animated today.
 
 ### Growth stages: prepared, not simulated
 

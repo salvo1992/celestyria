@@ -366,6 +366,37 @@ path, and production is unchanged.
 ![Four adjacent reserved fields with the access road](screenshots/184-paddies-neighbours.png)
 ![Paddy heights against houses and the palace](screenshots/185-paddies-proportions.png)
 
+## PACK 07C1 — reserved lumber camps L6–L10
+
+Five advanced lumber camps delivered for Phase 2. Like the other reserved packs
+they stay out of the runtime pack: no binding, no preload, no upgrade path, and
+production is unchanged.
+
+- **Files**: `public/assets/buildings/lumber_l6_v1.png` … `lumber_l10_v1.png`,
+  512×640 RGBA at density 2, the same canvas as camps L1–L5, footprint 2×2.
+- **Merged reserved pack**: `asset-pack.reserved.json` now holds 20 images and
+  20 bindings. The runtime pack is still 65/65 and `BUILDINGS.lumber.maxLevel`
+  is still 5.
+- **Pivot on the platform corner**: the alpha box is 378–382 px of the 384 px
+  plot diagonal and centred, but the water wheel and the waterfall spill widen
+  the right side. The offsets follow the measured stone corner (x 3–5.5) and the
+  delivered bottom gap (y 4.5–5). No resize.
+- **Heights**: 137.5–170 world px. L6 is shorter than the live L5 (150) as
+  delivered; the tallest camp stays below the live paddy L5 (172.5 world px) and
+  far below a palace.
+- **`/?dev=lumber`**: camps L1–L10 on the real plot, four adjacent camps with the
+  outer access road and the woodcutters, a height strip with camp L5, house L10,
+  paddy L10 and palace L1, a click selection and day/dusk/night. 6.25 MB for the
+  five files, 28.55 MB for the whole reserved pack.
+- **Machines are static.** `lumber_l6_wheel` … `lumber_l10_worker` are declared in
+  `lumberReserved.ts` for a future moving layer; no such art exists, so nothing
+  is bound or animated.
+
+![The ten lumber camp levels in the sandbox](screenshots/191-lumber-levels-day.png)
+![Lumber camp L10 at zoom 1.8](screenshots/192-lumber-l10-zoom18.png)
+![Four adjacent reserved camps with the access road](screenshots/193-lumber-neighbours.png)
+![Camp heights against a house, a paddy and the palace](screenshots/194-lumber-hierarchy.png)
+
 ## Environmental pass: water, shores, roads, city, backdrop
 
 A visual pass over the world after PACK 05B. The logical grid, the economy, the
