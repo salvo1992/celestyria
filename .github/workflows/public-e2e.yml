@@ -10,7 +10,7 @@ on:
 jobs:
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     services:
       postgres:
         image: postgres:16
@@ -29,55 +29,62 @@ jobs:
       DATABASE_DIRECT_URL: postgres://celestyria:celestyria@localhost:5432/celestyria
       APP_URL: http://127.0.0.1:3004
       E2E_BASE_URL: http://127.0.0.1:3004
+      NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v4
 
+      # No explicit version: pnpm/action-setup reads packageManager from package.json.
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Install browsers
+      - name: Install browsers and system libraries
         run: pnpm --filter @celestyria/web exec playwright install --with-deps chromium webkit
 
-      - name: Build
-        run: pnpm build
-
+      # Static pages read the database at build time, so the data must exist first.
       - name: Prepare database
         run: |
           pnpm db:migrate
           pnpm db:seed
 
+      - name: Build
+        run: pnpm build
+
       - name: Start the site
-        run: pnpm start &
+        run: pnpm start > /tmp/site.log 2>&1 &
 
       - name: Wait for the site
-        run: npx --yes wait-on http://127.0.0.1:3004/api/v1/health --timeout 120000
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3004/api/v1/health > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/site.log
+          exit 1
 
       - name: Run Chromium tests
-        run: pnpm --filter @celestyria/web test:e2e
+        run: pnpm --filter @celestyria/web exec playwright test --project=chromium
 
       - name: Run WebKit tests
         continue-on-error: true
-        env:
-          E2E_PROJECT: webkit
         run: pnpm --filter @celestyria/web exec playwright test --project=webkit
 
       - name: Screenshots
         if: always()
-        run: node scripts/screenshots.mjs
+        run: pnpm --filter @celestyria/web exec node scripts/screenshots.mjs
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: public-experience-evidence
           path: |
-            test-results/**
-            screenshots/**
+            apps/web/test-results/**
+            apps/web/playwright-report/**
+            apps/web/screenshots/**
+          retention-days: 14
