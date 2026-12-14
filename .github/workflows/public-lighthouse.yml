@@ -1,0 +1,106 @@
+name: Public performance (Lighthouse)
+
+# Runs Lighthouse on the free GitHub-hosted runner against a local production build.
+# No paid service is used. Reports are uploaded as JSON.
+on:
+  workflow_dispatch:
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: celestyria
+          POSTGRES_PASSWORD: celestyria
+          POSTGRES_DB: celestyria
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://celestyria:celestyria@localhost:5432/celestyria
+      DATABASE_DIRECT_URL: postgres://celestyria:celestyria@localhost:5432/celestyria
+      APP_URL: http://127.0.0.1:3004
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm --filter @celestyria/web exec playwright install --with-deps chromium
+
+      - name: Prepare database
+        run: |
+          pnpm db:migrate
+          pnpm db:seed
+
+      - name: Build
+        run: pnpm build
+
+      - name: Start the site
+        run: pnpm start > /tmp/site.log 2>&1 &
+
+      - name: Wait for the site
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3004/api/v1/health > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/site.log
+          exit 1
+
+      - name: Run Lighthouse (mobile and desktop)
+        run: |
+          mkdir -p lighthouse
+          CHROME_PATH="$(ls -d "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux*/chrome | head -1)"
+          echo "Chrome: $CHROME_PATH"
+          export CHROME_PATH
+          run_lh() {
+            local name="$1" url="$2"; shift 2
+            npx --yes lighthouse@12 "$url" \
+              --output=json --output-path="lighthouse/${name}.json" \
+              --only-categories=performance,accessibility,best-practices,seo \
+              --chrome-flags="--headless=new --no-sandbox --disable-dev-shm-usage" \
+              --quiet "$@" || echo "Lighthouse failed for ${name}"
+          }
+          run_lh home-mobile "http://127.0.0.1:3004/"
+          run_lh home-desktop "http://127.0.0.1:3004/" --preset=desktop
+          run_lh catalogo-mobile "http://127.0.0.1:3004/catalogo"
+          run_lh candela-mobile "http://127.0.0.1:3004/candela/luce-d-autunno"
+          run_lh quiz-mobile "http://127.0.0.1:3004/quiz"
+          run_lh en-desktop "http://127.0.0.1:3004/en" --preset=desktop
+
+      - name: Summarise scores
+        if: always()
+        run: |
+          node -e '
+            const fs=require("fs");
+            for (const file of fs.readdirSync("lighthouse").filter(f=>f.endsWith(".json"))) {
+              const j=JSON.parse(fs.readFileSync("lighthouse/"+file,"utf8"));
+              const c=j.categories||{};
+              const n=k=>c[k]?Math.round(c[k].score*100):null;
+              const a=j.audits||{};
+              console.log(file, JSON.stringify({performance:n("performance"),accessibility:n("accessibility"),bestPractices:n("best-practices"),seo:n("seo"),lcp:a["largest-contentful-paint"]?.displayValue,cls:a["cumulative-layout-shift"]?.displayValue,tbt:a["total-blocking-time"]?.displayValue}));
+            }
+          ' | tee lighthouse/summary.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: lighthouse/**
+          retention-days: 14

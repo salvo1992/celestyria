@@ -5,8 +5,9 @@
  *   E2E_BASE_URL=http://127.0.0.1:3004 node scripts/screenshots.mjs
  *
  * Output:
- *   screenshots/<page>-<width>.png            viewport, one per width
+ *   screenshots/<page>-<width>.png            viewport
  *   screenshots/full-<page>-<width>.png       full page at 390 and 1440
+ *   screenshots/configuratore-avanzato-*.png  advanced tab
  *   screenshots/console-report.json           console errors, failed requests, page errors
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -28,7 +29,6 @@ const core = [
   ['home', '/'],
   ['catalogo', '/catalogo'],
   ['collezioni', '/collezioni'],
-  ['candela', '/catalogo'], // resolved to the first product below
   ['configuratore', '/crea-la-tua-candela'],
   ['richiedi-prenotazione', '/richiedi-prenotazione'],
   ['richiedi-preventivo', '/richiedi-preventivo'],
@@ -38,8 +38,10 @@ const core = [
   ['galleria', '/galleria'],
 ];
 
+// Pages required by the brief: captured at 390 and 1440, with the product page
+// resolved to the first seeded creation.
 const all = [
-  ...core.filter(([name]) => name !== 'candela'),
+  ...core,
   ['candela', '/catalogo'],
   ['matrimoni', '/matrimoni'],
   ['cerimonie', '/cerimonie'],
@@ -53,7 +55,7 @@ const all = [
   ['inglese', '/en'],
 ];
 
-const fullPagePages = new Set(['home', 'catalogo', 'candela', 'fragranze', 'matrimoni', 'bomboniere']);
+const fullPagePages = new Set(['home', 'catalogo', 'candela', 'fragranze']);
 
 mkdirSync('screenshots', { recursive: true });
 
@@ -67,6 +69,7 @@ await context.addInitScript(() => {
   );
 });
 const page = await context.newPage();
+page.setDefaultTimeout(15000);
 
 const problems = [];
 const failures = [];
@@ -82,9 +85,9 @@ page.on('requestfailed', (request) => {
 
 // Resolve a real product page from the seeded catalogue.
 let productPath = '/candela/luce-d-autunno';
-await page.setViewportSize({ width: 390, height: 844 });
 try {
-  await page.goto(`${base}/catalogo`, { waitUntil: 'load', timeout: 45000 });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${base}/catalogo`, { waitUntil: 'domcontentloaded', timeout: 20000 });
   const productHref = await page.locator('a[href*="/candela/"]').first().getAttribute('href', { timeout: 8000 });
   if (productHref) productPath = productHref;
 } catch (error) {
@@ -95,42 +98,52 @@ async function shot(name, path, width, height, fullPage = false) {
   const file = `screenshots/${fullPage ? 'full-' : ''}${name}-${width}.png`;
   try {
     await page.setViewportSize({ width, height });
-    await page.goto(`${base}${path}`, { waitUntil: 'load', timeout: 45000 });
-    await page.waitForTimeout(500);
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-      // Scroll through the page so lazy images are requested before the shot.
-      window.scrollTo(0, document.body.scrollHeight);
-      await new Promise((resolve) => setTimeout(resolve, 250));
-      window.scrollTo(0, 0);
-    });
-    await page.waitForTimeout(300);
-    await page.screenshot({ path: file, fullPage, animations: 'disabled', timeout: 45000 });
+    await page.goto(`${base}${path}`, { waitUntil: 'domcontentloaded', timeout: 20000 });
+    await page.waitForTimeout(fullPage ? 900 : 350);
+    if (fullPage) {
+      // Load lazy images below the fold before the full-page capture.
+      await page.evaluate(async () => {
+        const step = window.innerHeight;
+        for (let y = 0; y < document.body.scrollHeight; y += step) {
+          window.scrollTo(0, y);
+          await new Promise((resolve) => setTimeout(resolve, 120));
+        }
+        window.scrollTo(0, 0);
+      });
+      await page.waitForTimeout(500);
+    }
+    await page.screenshot({ path: file, fullPage, animations: 'disabled', timeout: 20000 });
   } catch (error) {
     failures.push({ file, text: String(error).slice(0, 300) });
   }
 }
 
+const resolve = (name, path) => (name === 'candela' ? productPath : path);
+
+// Full-width coverage for the core pages.
 for (const [width, height] of viewports) {
   for (const [name, path] of core) {
-    await shot(name, name === 'candela' ? productPath : path, width, height);
+    await shot(name, resolve(name, path), width, height);
   }
 }
 
+// The mandatory pages at the mobile and desktop viewports.
 for (const width of [390, 1440]) {
   const height = width === 390 ? 844 : 900;
   for (const [name, path] of all) {
-    await shot(name, name === 'candela' ? productPath : path, width, height);
+    if (width === 390 || !['home', 'catalogo', 'quiz', 'fragranze', 'preferiti'].includes(name)) {
+      await shot(name, resolve(name, path), width, height);
+    }
   }
   for (const [name, path] of all.filter(([name]) => fullPagePages.has(name))) {
-    await shot(name, name === 'candela' ? productPath : path, width, height, true);
+    await shot(name, resolve(name, path), width, height, true);
   }
 }
 
 // The advanced configurator: switch the tab before the shot.
 try {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`${base}/crea-la-tua-candela`, { waitUntil: 'load', timeout: 45000 });
+  await page.goto(`${base}/crea-la-tua-candela`, { waitUntil: 'domcontentloaded', timeout: 20000 });
   const advancedTab = page.getByRole('tab', { name: /avanzata|advanced/i });
   if (await advancedTab.count()) {
     await advancedTab.first().click();

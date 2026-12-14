@@ -1,0 +1,75 @@
+name: Public screenshots
+
+# Standalone screenshot run on the free GitHub-hosted runner.
+# Kept apart from the E2E workflow so a slow image never delays the test report.
+on:
+  workflow_dispatch:
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: celestyria
+          POSTGRES_PASSWORD: celestyria
+          POSTGRES_DB: celestyria
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://celestyria:celestyria@localhost:5432/celestyria
+      DATABASE_DIRECT_URL: postgres://celestyria:celestyria@localhost:5432/celestyria
+      APP_URL: http://127.0.0.1:3004
+      E2E_BASE_URL: http://127.0.0.1:3004
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm --filter @celestyria/web exec playwright install --with-deps chromium
+
+      - name: Prepare database
+        run: |
+          pnpm db:migrate
+          pnpm db:seed
+
+      - name: Build
+        run: pnpm build
+
+      - name: Start the site
+        run: pnpm start > /tmp/site.log 2>&1 &
+
+      - name: Wait for the site
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3004/api/v1/health > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/site.log
+          exit 1
+
+      - name: Capture screenshots
+        run: pnpm --filter @celestyria/web exec node scripts/screenshots.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-screenshots
+          path: apps/web/screenshots/**
+          retention-days: 14
