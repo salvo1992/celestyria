@@ -1,0 +1,72 @@
+# CELESTYRIA — PUBLIC WEBSITE TEST REPORT (Power Up 2.1)
+
+Data: 14 dicembre 2026
+Ambito: sito pubblico, commit `3707374`.
+Ambiente di prova: deployment di preview Vercel con protezione bypassata.
+Ambiente di produzione: https://celestyria-teal.vercel.app
+
+## 1. Che cosa è stato eseguito
+
+| Controllo | Esito | Note |
+| --- | --- | --- |
+| `tsc --noEmit` (`@celestyria/web`) | PASS | nessun errore |
+| `next build` | PASS | 40 rotte; 5 funzioni lato locale |
+| `vitest run` | PASS | 4 file, 28 test |
+| Build Vercel con cache | FAIL | `exceeded_serverless_functions_per_deployment` |
+| Build Vercel `forceNew=1` | PASS | deployment preview `dpl_EYqMjuAHU9jYgYQ1CTaz3hK8zMSG`, stato READY |
+| Richieste HTTP alle pagine pubbliche | PASS | 200 su tutte le rotte elencate nell'audit |
+| Verifica HTML home | PASS | vedi §2 |
+| Verifica HTML scheda candela | PASS | vedi §2 |
+| Verifica HTML footer inglese | PASS | vedi §2 |
+| Compilazione APK / AAB / IPA | NON ESEGUITA | fuori ambito di questa fase |
+| Lighthouse, Core Web Vitals | NON ESEGUITO | nessun browser nella macchina |
+| Test Chrome, Safari, dispositivi fisici | NON ESEGUITO | nessun browser nella macchina |
+| Screenshot desktop e mobile | NON DISPONIBILI | nessun browser nella macchina |
+| Test end-to-end Playwright | NON ESEGUITO | browser non installabile in questa sessione |
+| Invio reale di una prenotazione | NON RIPETUTO | i due invii di prova del 14 dicembre restano nel DB Neon |
+
+## 2. Verifiche HTML sul deployment di preview
+
+Base: `https://celestyria-7dohudb9e-salvatore-s-projects.vercel.app`
+
+### Home `/`
+- Ordine collezioni: `Notte d'inverno` e `Natale in atelier` (stagione inverno) prima delle collezioni primaverili. **PASS**
+- Etichette stagione: `Inverno`, non più `Stagione primavera`. **PASS**
+- Sezione «Cosa dicono di noi»: assente. **PASS**
+- Modulo newsletter: una sola occorrenza, nel footer. **PASS**
+
+### Home inglese `/en`
+- Etichetta stagione: `Winter`. **PASS**
+- Footer: `Atelier · About · How we work · 3D lab · Gallery · Journal · Projects · Collections · Catalogue · Design your candle · Request a quote · Favourites · Information · Questions · Contact · Special occasions · Corporate gifts`. **PASS**
+- Nota social e nota sui dati fiscali futuri: assenti. **PASS**
+
+### Scheda candela `/candela/luce-d-autunno`
+- Badge «Concept IA» ripetuto solo nell'immagine principale e nelle schede correlate: duplicato nel titolo rimosso. **PASS**
+- Badge «Solo decorativo» presente. **PASS**
+- Selettori: colori `Ambra · Avorio · Oro champagne`; dimensioni `H 11 cm · H 15 cm`; profumazioni `Cannella · Anice · Arancia`; quantità numerica. **PASS**
+- Collegamenti: `/richiedi-prenotazione?candela=luce-d-autunno` e `/richiedi-preventivo?candela=luce-d-autunno`; con opzioni scelte aggiungono `colore`, `dimensione`, `profumazione`, `quantita`. **PASS** (parametri verificati nel codice; il click non è stato eseguito)
+
+### Prenotazione con opzioni
+`/richiedi-prenotazione?candela=luce-d-autunno&colore=Ambra&dimensione=H%2011%20cm&profumazione=Cannella&quantita=3`
+- Valori precompilati nei campi colore, dimensione, variante e quantità. **PASS**
+
+### Cambio lingua
+- Da `/candela/luce-d-autunno` il link punta a `/en/candela/luce-d-autunno`. **PASS**
+- Da `/en/catalogo` il link punta a `/catalogo`. **PASS**
+
+### Collezioni `/collezioni`
+- Ordine: `Inverno · Inverno · Primavera …`; badge localizzato. **PASS**
+
+## 3. Deployment e cache
+
+- Il commit `3707374` non è stato pubblicato dal build automatico: Vercel restituisce `exceeded_serverless_functions_per_deployment` (12 funzioni, piano Hobby) quando riusa la cache di build.
+- Rimedio: `POST /v13/deployments?forceNew=1` con `deploymentId` del build fallito. Il build completo termina **READY**.
+- Le pagine pubbliche rispondono con `cache-control: private, no-cache, no-store, max-age=0, must-revalidate` e `x-vercel-cache: MISS`: nessuna cache CDN da invalidare per le pagine dinamiche.
+- Il service worker è presente come file ma non viene registrato sulle pagine pubbliche durante la prova.
+
+## 4. Rischi aperti
+
+1. Limite di 12 funzioni: ogni nuova rotta dinamica può far fallire il build automatico. Il workaround `forceNew` funziona, ma la causa resta.
+2. Nessuna verifica visiva: layout, overflow orizzontale e menu mobile non sono stati guardati.
+3. Nessuna misura di prestazioni: non sono dichiarati punteggi Lighthouse.
+4. Due richieste di test (`CS-2612-TP99E`, `CS-2612-QKKNY`) restano nel database di produzione.
