@@ -77,8 +77,10 @@ Base: `https://celestyria-7dohudb9e-salvatore-s-projects.vercel.app`
 Questa sezione sostituisce i riferimenti al deployment `dpl_BXCqyhus` del §3.
 
 Produzione: https://celestyria-teal.vercel.app
-Commit: `5c6c61e` · deploy `dpl_HBwtPxbnK6NgiYzqvWL5iegps2B5` (READY, creato
-automaticamente da GitHub) · release `celestyria-5c6c61e-20261214205023`.
+Commit: `483a8d1` · deploy `dpl_DwYUUSXpRHohCiGB3pk8nKiayX4J` (READY) ·
+release `celestyria-483a8d1-20261214210402`.
+Il deploy automatico di `5c6c61e` è stato READY; quello di `483a8d1` è fallito
+per il limite di 12 funzioni del piano Hobby ed è passato con `forceNew=1`.
 
 | Controllo | Esito |
 | --- | --- |
@@ -87,14 +89,14 @@ automaticamente da GitHub) · release `celestyria-5c6c61e-20261214205023`.
 | `vitest run` | PASS — 28 test |
 | 22 rotte pubbliche in locale | 200 |
 | 11 rotte nuove o modificate in produzione | 200 |
-| `/release.json` | 200, commit `5c6c61e…` |
-| meta `celestyria-release` | `celestyria-5c6c61e` |
+| `/release.json` | 200, commit `483a8d1…` |
+| meta `celestyria-release` | `celestyria-483a8d1` |
 | Filtri `uso=decorativo` vs `uso=accensione` | insiemi di prodotti diversi |
 | `POST /api/v1/bookings` valido | 201, `CS-2612-LPFJ2` (DB locale) |
 | `POST /api/v1/bookings` colore inesistente | 422 |
 | `POST /api/v1/wishlist` valido | 201, `CS-2612-LHK54` (DB locale) |
 | `POST /api/v1/wishlist` vuoto | 422 |
-| Deploy automatico GitHub | READY senza `forceNew` |
+| Deploy automatico GitHub | READY su `5c6c61e`, ERROR sul limite funzioni con `483a8d1`, poi READY con `forceNew=1` |
 | Playwright, screenshot, Lighthouse | NON ESEGUITI |
 
 Il primo deploy automatico di questa fase (`8975156`) è fallito con

@@ -11,8 +11,10 @@ mancanti) · **TODO** = non ancora iniziato.
 - Report di fase: `POWERUP_2.2_REPORT.md`.
 - Release distribuita: `celestyria-5c6c61e-20261214205023` su
   https://celestyria-teal.vercel.app (deploy automatico da GitHub, READY).
-- Limite Vercel risolto alla causa: da 45 rotte a richiesta a **4 funzioni**
-  serverless (admin ×2, admin/login, API) più il middleware. **PASS**
+- Limite Vercel: causa individuata e ridotta (da 45 rotte a richiesta a **4**
+  rotte dinamiche più il middleware). **PARZIALE**: lo stesso commit che ha
+  fallito in automatico è passato con `forceNew=1`, quindi il conteggio dipende
+  anche dalle funzioni di prerender in cache. Non dichiarato risolto.
 - `/release.json` e meta `celestyria-release`: **PASS** (produzione).
 - Lista delle Meraviglie, quiz, fragranze, Custode, configuratore rapido,
   drawer filtri, moduli evento e regalo: **PASS** (build, typecheck, HTML, API

@@ -2,7 +2,7 @@
 
 Final Public Experience & Production Stability · 14 dicembre 2026
 Produzione: https://celestyria-teal.vercel.app
-Release distribuita: `celestyria-5c6c61e-20261214205023`
+Release distribuita: `celestyria-483a8d1-20261214210402` (deploy `dpl_DwYUUSXpRHohCiGB3pk8nKiayX4J`, READY)
 
 ## 1. Checkpoint
 
@@ -20,7 +20,9 @@ Release distribuita: `celestyria-5c6c61e-20261214205023`
 - `src/lib/release.ts` espone un `<meta name="celestyria-release">` con lo SHA
   breve. Nessuna variabile d'ambiente o configurazione è pubblicata.
 - Verifica in produzione: `/release.json` risponde 200 con il commit
-  `5c6c61e…`; la home contiene `celestyria-release = celestyria-5c6c61e`.
+  `483a8d1…`; la home contiene `celestyria-release = celestyria-483a8d1`.
+  Il primo controllo è stato fatto su `5c6c61e`, poi ripetuto dopo l'ultimo
+deployment.
 
 ## 3. Limite Vercel risolto
 
@@ -49,18 +51,33 @@ saltava solo la cache dei build precedenti.
 | Rotte dinamiche (funzioni) | 4 | admin ×2, admin/login, API catch-all |
 | Middleware | 1 | 34 kB, solo riscrittura di locale |
 
-Riduzione: da 45 rotte a richiesta a 4. Il limite di 12 non è più un problema.
+Riduzione: da 45 rotte a richiesta a 4.
 
-**Verifica del deployment automatico da GitHub.** Il push su `main` ha creato da
-sé il deployment `dpl_HBwtPxbnK6NgiYzqvWL5iegps2B5` (commit `5c6c61e`), stato
-**READY**, senza `forceNew`. Un primo tentativo su `8975156` è fallito per un
-motivo reale (`Cannot find module scripts/build-release.mjs`: file non
-committato), corretto in `5c6c61e`.
+**Verifica del deployment automatico da GitHub.**
 
-**Limiti residui.** Una modifica al CMS compare sul sito entro 300 secondi (le
-fragranze entro 600, i preferiti entro un'ora). Se serve immediatezza si può
-richiamare la revalidation on-demand dalla pagina admin, ma è una modifica
-all'amministrazione: fuori da questa fase.
+| Commit | Origine | Esito |
+| --- | --- | --- |
+| `8975156` | push su `main` | ERROR — `Cannot find module scripts/build-release.mjs` (script non committato) |
+| `5c6c61e` | push su `main` | **READY** (`dpl_HBwtPxbnK6NgiYzqvWL5iegps2B5`), senza `forceNew` |
+| `483a8d1` | push su `main` | ERROR — *«No more than 12 Serverless Functions … Hobby plan»* |
+| `483a8d1` | `forceNew=1` | **READY** (`dpl_DwYUUSXpRHohCiGB3pk8nKiayX4J`) |
+
+**Conclusione onesta: il limite è ridotto, non eliminato.** Lo stesso commit
+che ha fallito è passato ricostruendolo: il conteggio dipende anche dalle
+funzioni di prerender/ISR conservate nella cache di build, non solo dalle rotte.
+La riduzione strutturale (45 rotte a richiesta → 4) è reale e misurata, ma su
+piano Hobby un build con cache fredda può ancora superare le 12 funzioni.
+Non dichiaro quindi il problema risolto in modo definitivo.
+
+**Limiti residui e alternative.**
+
+1. Ridurre ancora le pagine con `revalidate`, lasciando statiche quelle che
+   cambiano di rado: si perde l'aggiornamento automatico dei contenuti.
+2. Revalidation on-demand dalla pagina admin: è una modifica
+   all'amministrazione, fuori da questa fase.
+3. Piano Vercel Pro: a pagamento, non autorizzato.
+4. Una modifica al CMS compare sul sito entro 300 secondi (fragranze 600,
+   preferiti un'ora).
 
 ## 4. Funzionalità pubbliche
 
@@ -111,7 +128,7 @@ all'amministrazione: fuori da questa fase.
 | --- | --- | --- | --- | --- | --- |
 | 1 Checkpoint | sì | sì | — | — | — |
 | 2 Release | sì | sì (`/release.json`, meta) | sì | — | — |
-| 3 Limite Vercel | sì | sì (build + deploy automatico) | sì | — | — |
+| 3 Limite Vercel | parziale (45 → 4 rotte; resta latente con cache fredda) | sì (build, deploy, due esiti misurati) | sì | piano Hobby (12 funzioni) | — |
 | 4 Filtri mobile | sì | parziale (HTML, typecheck) | sì | — | interazione nel browser |
 | 5 Configuratore rapido | sì | parziale (build, typecheck) | sì | — | invio dal browser |
 | 6 Grafica configuratore | parziale (miniature illustrate, non fotografie per forma) | parziale | sì | immagini dedicate | revisione visiva |
@@ -150,7 +167,7 @@ all'amministrazione: fuori da questa fase.
 | `POST /api/v1/bookings` con colore inesistente | 422 con messaggio sul colore |
 | `POST /api/v1/wishlist` con una creazione | 201, codice `CS-2612-LHK54` (database locale) |
 | `POST /api/v1/wishlist` con lista vuota | 422 |
-| Deploy automatico da GitHub | READY (`dpl_HBwtPxbnK6NgiYzqvWL5iegps2B5`) |
+| Deploy automatico da GitHub | READY su `5c6c61e`; ERROR sul limite funzioni con `483a8d1`, poi READY con `forceNew=1` |
 | Playwright, screenshot, Lighthouse | NON ESEGUITI |
 
 Le richieste di prova sono state scritte nel database PGlite locale della VM:
