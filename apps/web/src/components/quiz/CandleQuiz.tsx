@@ -29,13 +29,6 @@ function unique(values: string[][]): string[] {
   return [...new Set(values.flat())].filter(Boolean).slice(0, 10);
 }
 
-/** Prices are compared only when the catalogue states one: no invented bands. */
-function priceOf(product: CatalogueProduct): number | null {
-  if (product.priceCents) return product.priceCents;
-  if (product.priceFromCents) return product.priceFromCents;
-  return null;
-}
-
 export function CandleQuiz({ locale, copy }: { locale: Locale; copy: QuizCopy }) {
   const [products, setProducts] = useState<CatalogueProduct[] | null>(null);
   const [step, setStep] = useState(0);
@@ -101,17 +94,8 @@ export function CandleQuiz({ locale, copy }: { locale: Locale; copy: QuizCopy })
         score += 2;
         reasons.push(copy.useOptions.accensione);
       }
-      if (answers.budget) {
-        const price = priceOf(product);
-        if (price !== null) {
-          const visible = price / 100;
-          const fits = answers.budget === 'basso' ? visible <= 30 : answers.budget === 'medio' ? visible > 30 && visible <= 60 : visible > 60;
-          if (fits) {
-            score += 1;
-            reasons.push((copy.budgetOptions as Record<string, string>)[answers.budget] ?? '');
-          }
-        }
-      }
+      // The catalogue publishes no prices: the budget is never scored and no
+      // suggestion claims to fit it. It stays a preference the atelier reads.
       return { product, reasons: [...new Set(reasons)], score };
     });
 

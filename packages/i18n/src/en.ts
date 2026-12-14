@@ -241,7 +241,7 @@ export const en: Dictionary = {
   configurator: {
     title: 'Design your candle',
     intro:
-      'Ten steps to tell us your idea. At the end you receive a project sheet: it is not an order, it is the start of a conversation.',
+      'Two paths to tell us your idea: the quick three-step mode or the advanced ten-step one. At the end you receive a project sheet: it is not an order, it is the start of a conversation.',
     step: 'Step',
     of: 'of',
     progress: 'Progress',

@@ -239,7 +239,7 @@ export const it = {
   configurator: {
     title: 'Crea la tua candela',
     intro:
-      'Dieci passaggi per raccontarci la tua idea. Alla fine ricevi una scheda progetto: non è un ordine, è l’inizio di una conversazione.',
+      'Due percorsi per raccontarci la tua idea: la modalità rapida in tre passaggi o quella avanzata in dieci. Alla fine ricevi una scheda progetto: non è un ordine, è l’inizio di una conversazione.',
     step: 'Passo',
     of: 'di',
     progress: 'Avanzamento',

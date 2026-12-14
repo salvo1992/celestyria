@@ -88,6 +88,13 @@ export default async function ProductPage({
   const bookingLabel = locale === 'it' ? 'Richiedi prenotazione' : 'Request a booking';
   // One flag, used everywhere: a decorative creation never gets burning advice.
   const decorative = product.decorativeOnly || !product.burnable;
+  // A decorative piece never shows technical text about contact with a flame:
+  // that wording suggests it can be lit. The decorative statement replaces it.
+  const technicalCopy = decorative
+    ? locale === 'it'
+      ? 'Creazione realizzata per la sola decorazione. Non ha stoppino utilizzabile e non va accesa. Le finiture sono applicate a mano e possono variare da un pezzo all’altro.'
+      : 'A piece made for decoration only. It has no usable wick and must not be burned. Finishes are applied by hand and may vary from one piece to another.'
+    : technical || '—';
 
   const priceLabel =
     product.priceMode === 'nascosto'
@@ -194,7 +201,7 @@ export default async function ProductPage({
               <p>{emotional || short}</p>
             </Accordion>
             <Accordion title={t.product.technical}>
-              <p>{technical || '—'}</p>
+              <p>{technicalCopy}</p>
               <dl className="mt-4 grid gap-2 text-[0.8125rem] sm:grid-cols-2">
                 {product.materials.length > 0 ? (
                   <Row label={t.product.materials} value={product.materials.join(', ')} />

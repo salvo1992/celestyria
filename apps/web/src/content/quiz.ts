@@ -7,7 +7,7 @@ export function quizCopy(locale: Locale) {
         kicker: 'Quiz',
         title: 'Trova la tua candela ideale',
         intro:
-          'Cinque domande, nessun account. Le proposte arrivano dai dati del catalogo: occasioni, stile, colori, profumazione e fascia di prezzo indicate dalle schede.',
+          'Cinque domande, nessun account. Le proposte arrivano dai dati pubblicati: occasioni, stile, colori e destinazione d’uso. Il budget resta una preferenza per la valutazione dell’atelier.',
         start: 'Inizia',
         next: 'Avanti',
         back: 'Indietro',
@@ -27,7 +27,7 @@ export function quizCopy(locale: Locale) {
         browse: 'Sfoglia il catalogo',
         loading: 'Cerco nel catalogo…',
         disclaimer:
-          'Le proposte sono calcolate con regole sui dati pubblicati, non con un’intelligenza artificiale. Nessuna disponibilità è dichiarata.',
+          'Le proposte sono calcolate con regole sui dati pubblicati, non con un’intelligenza artificiale. Il catalogo non pubblica prezzi, quindi nessuna proposta è dichiarata compatibile con il budget. Nessuna disponibilità è dichiarata.',
         questions: [
           {
             key: 'occasion',
@@ -56,7 +56,7 @@ export function quizCopy(locale: Locale) {
           {
             key: 'budget',
             title: 'Qual è il tuo budget indicativo, se desideri comunicarlo?',
-            body: 'Serve solo a ordinare le proposte: nessun prezzo è vincolante.',
+            body: 'Il catalogo non pubblica prezzi: il budget serve alla valutazione dell’atelier e non esclude nessuna proposta.',
             anyLabel: 'Preferisco non dirlo',
           },
         ],
@@ -74,7 +74,7 @@ export function quizCopy(locale: Locale) {
         kicker: 'Quiz',
         title: 'Find your ideal candle',
         intro:
-          'Five questions, no account. The suggestions come from the catalogue data: occasions, style, colours, fragrance and the price band each card states.',
+          'Five questions, no account. The suggestions come from published data: occasions, style, colours and intended use. Budget remains a preference for the atelier to evaluate.',
         start: 'Start',
         next: 'Next',
         back: 'Back',
@@ -94,7 +94,7 @@ export function quizCopy(locale: Locale) {
         browse: 'Browse the catalogue',
         loading: 'Searching the catalogue…',
         disclaimer:
-          'Suggestions are calculated with rules on published data, not with artificial intelligence. No availability is claimed.',
+          'Suggestions are calculated with rules on published data, not with artificial intelligence. The catalogue does not publish prices, so no suggestion is claimed to fit the budget. No availability is claimed.',
         questions: [
           {
             key: 'occasion',
@@ -123,7 +123,7 @@ export function quizCopy(locale: Locale) {
           {
             key: 'budget',
             title: 'What is your indicative budget, if you wish to share it?',
-            body: 'It only sorts the suggestions: no price is binding.',
+            body: 'The catalogue does not publish prices: budget helps the atelier evaluate and excludes no suggestion.',
             anyLabel: 'I would rather not say',
           },
         ],
