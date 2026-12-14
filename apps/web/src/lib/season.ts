@@ -39,10 +39,11 @@ export function currentSeason(date = new Date()): string {
 export function seasonRank(season: string | null | undefined, date = new Date()): number {
   const key = season?.trim().toLowerCase();
   if (!key) return 1;
-  const current = currentSeason(date);
-  if (key === current) return 0;
-  // Winter months share the calendar with Christmas and Valentine's Day.
-  if (current === 'inverno' && (key === 'natale' || key === 'san-valentino')) return 0;
-  if (current === 'primavera' && key === 'pasqua') return 0;
+  if (key === currentSeason(date)) return 0;
+  // Calendar events are promoted only in their own window, never months early.
+  const month = date.getMonth();
+  if (key === 'natale' && (month === 10 || month === 11)) return 0;
+  if (key === 'san-valentino' && (month === 0 || month === 1)) return 0;
+  if (key === 'pasqua' && (month === 2 || month === 3)) return 0;
   return 2;
 }
