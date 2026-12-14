@@ -126,6 +126,7 @@ entries are untouched.
 | `public/assets/buildings/house_l1_v2.png` | Second art of house level 1, bound as variant 2 | Same | Same |
 | `public/assets/buildings/{paddy,lumber,quarry,warehouse}_l1..l5_v1.png` | 20 production sprites, PACK 03, bound L1–L5 | Same | Same |
 | `public/assets/buildings/{market,temple}_l1..l5_v1.png` | 10 civic sprites, PACK 04, bound L1–L5 | Same | Same |
+| `public/assets/buildings/warehouse_l6..l10_v1.png` | 5 reserved warehouse sprites, PACK 07C3, not bound | Image generated with ChatGPT ImageGen for Jade Dynasties, cut, alpha rebuilt from a checkerboard board | © The Viking of the Web; see the note below |
 | `public/assets/vegetation/*.png` | 10 plants and bushes, PACK 05A, 5 bound | Same | Same |
 | `public/assets/rocks/*.png` | 2 rock sprites, PACK 05A, both bound | Same | Same |
 | `public/assets/terrain/*.png` | 10 terrain tiles, PACK 05A, grass bound | Same | Same |

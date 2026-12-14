@@ -1,5 +1,35 @@
 # Test Report — Phase 1 (10 December 2026)
 
+## Phase 1.3.12 — PACK 07C3 reserved warehouses (14 December 2026)
+
+| Check | Command / input | Result |
+| --- | --- | --- |
+| TypeScript (strict) | `npx tsc --noEmit` | Pass, 0 errors |
+| Unit / simulation tests | `npx vitest run` | **332 / 332 pass**, 26 files |
+| New warehouse suite | `npx vitest run tests/warehouseReserved.test.ts` | 16 tests pass |
+| Production build | `npm run build` | Pass, 2,011.87 kB JS (504.44 kB gzip), 60.17 kB CSS |
+| Dev sandboxes in the bundle | `grep -c "PACK 07C3\|WarehouseSandboxPage"` in `dist/` | 0 matches |
+| Reserved pack | `asset-pack.reserved.json` | **30 images / 30 bindings**, 41.05 MB decoded |
+| Runtime pack | `asset-pack.json` | 65 images / 65 bindings, warehouse L1–L5 only |
+| File hashes | `sha256sum` on the five PNGs | Equal to `MISURE_ASSET.json` |
+| Canvas and alpha | `scripts/measure-sprite.mjs` | 512 × 640 RGBA, transparent border, bbox 384 × 310–375 |
+| Pivot | `anchorOffset()` on the measured bottom apex | x 7.5 / 7.5 / 7.5 / 8.5 / 2, y 4 world px |
+| Plot fit | bbox width against the 384 px plot diagonal | 384 px on all five, no pixel outside the plot |
+| Deformation | bbox ratio against the delivered file | Unchanged, no `visualScale` |
+| Edge halo | Composite on a dark field, 4× crop | Warm anti-aliasing, no white or grey fringe band |
+| Sandbox, desktop | `/?dev=warehouses`, 1440 × 1000 | 10 cells, 4 columns, 0 broken images |
+| Sandbox, neighbours | Four L7–L10 edge to edge | 4 sprites, loading lane on the outer border, porters front and back |
+| Sandbox, proportions | Height strip | L10 187.5 (1.00×), L5 139 (0.74×), house L10 169 (0.90×), quarry L10 174.5 (0.93×), palace L1 293 (1.56×) |
+| Sandbox, light | Day, dusk, night | Three backgrounds, sprite unchanged |
+| Sandbox, zoom | 0.45× and 1.8× | Sprite keeps its 0.8 ratio; at 1.8 the row scrolls on a phone |
+| Sandbox, mobile | 390 × 844 | Single column, controls stacked, no page overflow |
+| Sandbox, selection | Click on the L8 cell | Note reports L8, offset 7.5/4, 163 px |
+| Reserved art in the city | `essentialAssets()` on the city fixture | No reserved file requested |
+| Level cap | `BUILDINGS.warehouse.maxLevel` | 5, `resolveAsset(warehouse, 6)` is null |
+
+Not verified: a real phone, a real touch screen and the APK. The sandbox was
+driven in the cloud browser only.
+
 ## Phase 1.3.11 — touch feel and frame cost (13 December 2026)
 
 | Check | Command / input | Result |

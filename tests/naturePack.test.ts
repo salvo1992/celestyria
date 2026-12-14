@@ -66,10 +66,11 @@ describe('nature pack files', () => {
   it('does not touch the art of the earlier packs', () => {
     // 45 building sprites from PACK 01-05B plus the five reserved palaces
     // L6-L10 of PACK 07A, the five reserved houses of PACK 07B1, the five
-    // reserved paddies of PACK 07B2 and the five reserved lumber camps of
-    // PACK 07C1. The environment pack adds folders, never files here. The
-    // reserved files have no binding and are not in asset-pack.json.
-    expect(readdirSync(path.join(ASSETS, 'buildings')).filter((file) => file.endsWith('.png')).length).toBe(70);
+    // reserved paddies of PACK 07B2, the five reserved lumber camps of
+    // PACK 07C1, the five reserved quarries of PACK 07C2 and the five reserved
+    // warehouses of PACK 07C3. The environment pack adds folders, never files
+    // here. The reserved files have no binding and are not in asset-pack.json.
+    expect(readdirSync(path.join(ASSETS, 'buildings')).filter((file) => file.endsWith('.png')).length).toBe(75);
     expect(binding('building', 'palace').textureKey).toBe('palace_l1');
     expect(binding('building', 'temple').textureKey).toBe('temple_l1');
   });

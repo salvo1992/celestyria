@@ -100,6 +100,26 @@
     {
       "key": "quarry_l10",
       "url": "buildings/quarry_l10_v1.png"
+    },
+    {
+      "key": "warehouse_l6",
+      "url": "buildings/warehouse_l6_v1.png"
+    },
+    {
+      "key": "warehouse_l7",
+      "url": "buildings/warehouse_l7_v1.png"
+    },
+    {
+      "key": "warehouse_l8",
+      "url": "buildings/warehouse_l8_v1.png"
+    },
+    {
+      "key": "warehouse_l9",
+      "url": "buildings/warehouse_l9_v1.png"
+    },
+    {
+      "key": "warehouse_l10",
+      "url": "buildings/warehouse_l10_v1.png"
     }
   ],
   "bindings": [
@@ -476,6 +496,81 @@
       "offset": {
         "x": -1,
         "y": 4.5
+      }
+    },
+    {
+      "category": "building",
+      "id": "warehouse",
+      "level": 6,
+      "textureKey": "warehouse_l6",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 7.5,
+        "y": 4
+      }
+    },
+    {
+      "category": "building",
+      "id": "warehouse",
+      "level": 7,
+      "textureKey": "warehouse_l7",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 7.5,
+        "y": 4
+      }
+    },
+    {
+      "category": "building",
+      "id": "warehouse",
+      "level": 8,
+      "textureKey": "warehouse_l8",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 7.5,
+        "y": 4
+      }
+    },
+    {
+      "category": "building",
+      "id": "warehouse",
+      "level": 9,
+      "textureKey": "warehouse_l9",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 8.5,
+        "y": 4
+      }
+    },
+    {
+      "category": "building",
+      "id": "warehouse",
+      "level": 10,
+      "textureKey": "warehouse_l10",
+      "sourceDensity": 2,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "offset": {
+        "x": 2,
+        "y": 4
       }
     }
   ]

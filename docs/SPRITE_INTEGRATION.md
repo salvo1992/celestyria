@@ -391,13 +391,13 @@ Rules the engine applies:
   runs the release step now and reports the result.
 - The import script and its rules are described in `docs/ASSET_PIPELINE.md`.
 
-## Reserved packs (PACK 07A, 07B1, 07B2 and 07C1)
+## Reserved packs (PACK 07A, 07B1, 07B2, 07C1, 07C2 and 07C3)
 
 A pack can ship with the game and stay out of the running city. PACK 07A uses a
 second file, `public/assets/asset-pack.reserved.json`, in the same runtime
-format. PACK 07B1 adds five houses, PACK 07B2 five paddies and PACK 07C1 five
-lumber camps to the same file: 20 images, 20 bindings. It is **not** merged into
-`asset-pack.json`:
+format. PACK 07B1 adds five houses, PACK 07B2 five paddies, PACK 07C1 five
+lumber camps, PACK 07C2 five quarries and PACK 07C3 five warehouses to the same
+file: 30 images, 30 bindings. It is **not** merged into `asset-pack.json`:
 
 - no binding means `resolveAsset()` returns null, so the procedural palace and
   house stay the fallback for levels 6–10;
@@ -407,10 +407,12 @@ lumber camps to the same file: 20 images, 20 bindings. It is **not** merged into
   save can reach the reserved art through an upgrade;
 - `/?dev=palaces` loads the palaces, `/?dev=houses` loads the houses and the
   palace comparison, `/?dev=paddies` loads the paddies with the field cluster,
-  `/?dev=lumber` loads the lumber camps with the camp cluster. Each page reads
-  its offsets from `src/game/rendering/palaceReserved.ts`,
-  `src/game/rendering/houseReserved.ts`, `src/game/rendering/paddyReserved.ts`
-  and `src/game/rendering/lumberReserved.ts`.
+  `/?dev=lumber` loads the lumber camps with the camp cluster, `/?dev=quarries`
+  the pits and `/?dev=warehouses` the stores with the loading lane. Each page
+  reads its offsets from `src/game/rendering/palaceReserved.ts`,
+  `src/game/rendering/houseReserved.ts`, `src/game/rendering/paddyReserved.ts`,
+  `src/game/rendering/lumberReserved.ts`, `src/game/rendering/quarryReserved.ts`
+  and `src/game/rendering/warehouseReserved.ts`.
 
 When Phase 2 unlocks the levels, merge the reserved file into the runtime pack
 with `node scripts/merge-asset-pack.mjs public/assets/asset-pack.reserved.json
@@ -489,6 +491,26 @@ and **not** the lowest pixel:
 
 `tests/lumberReserved.test.ts` re-measures the corner, the centring and the gap,
 so a replacement file with a different base fails before a build.
+
+### Anchoring a warehouse on a 2x2 plot
+
+The five reserved warehouses use the 512 x 640 canvas and density 2 of the live
+L1-L5 stores. Their alpha box is exactly 384 source px wide, the west-east
+diagonal of the 2x2 plot, and 310-375 px high.
+
+- the pivot is the front corner of the stone platform, not the eaves and not the
+  barrels: the bottom apex sits 15 source px left of the canvas centre on
+  L6-L8, 17 on L9 and 4 on L10, because the tall pavilion widens the right side;
+- the offset follows that apex (`anchorOffset()`): x 7.5 / 7.5 / 7.5 / 8.5 / 2,
+  y 4 for all five (the delivered transparent gap is 8 source px);
+- the archive candidate 0/4 is therefore replaced for four levels;
+- no `visualScale` and no resize: the files are 155-187.5 world px high, taller
+  than the live L1-L5 (134.5-140) as delivered;
+- the alpha was rebuilt from an RGB checkerboard board; the edges were checked
+  on a dark field at 4x and keep the warm stone colour without a white band.
+
+`tests/warehouseReserved.test.ts` re-measures the apex, the plot fit and the
+gap, so a replacement file with a different base fails before a build.
 
 ### Production motion: prepared, not simulated
 

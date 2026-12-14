@@ -12,6 +12,14 @@ existing single-player feature.
 - Permissions: `INTERNET` only (Capacitor's own receiver permission is added by
   the library; no storage, location, camera or notification permission)
 
+## PACK 07C3 does not change the APK
+
+The reserved warehouses of PACK 07C3 are files and bindings only. No level is
+unlocked, no runtime asset changes and the app version stays `0.1.17-alpha.1`
+with version code 2, so Alpha 002 remains the current build. A new APK is built
+only when the phone test reports a defect, with the version code raised and the
+same key.
+
 ## Build
 
 Requirements, all outside the repository:
@@ -50,6 +58,33 @@ The Alpha uses one stable test key:
   which deletes IndexedDB saves.
 - Valid for 10,000 days. It is a test key: replace it before any store release,
   and never publish it.
+
+### Keystore recovery
+
+The key lives only in `.keys/` inside the development environment, and that
+folder is gitignored. If the environment is replaced, the key is gone unless a
+copy exists outside it.
+
+1. Make a copy now: `zip -j jade-alpha-keystore-backup.zip .keys/jade-alpha.keystore .keys/keystore.properties`.
+   The archive holds the key **and its passwords in clear text**: keep it in a
+   password manager or a private drive, never in the repository or a chat.
+2. To restore, put both files back in `.keys/` at the project root. Gradle reads
+   them from there and the release build signs again.
+3. Check that the restored key is the same one: `keytool -list -v -keystore
+   .keys/jade-alpha.keystore -alias jade-alpha` must print the certificate
+   SHA-256 recorded at the Alpha 002 build, which starts with
+   `2C:4B:8F:12:B4:45:47:E9` and ends with `C2:12:67:45:0A`. A different
+   fingerprint means Android will refuse the update over the installed app.
+   The full value was not re-read after the environment restore: `keytool` and
+   the JDK were gone from this machine, so compare it on the next build.
+4. If the key is lost, the only way forward is a new key and a new application
+   ID, or an uninstall that deletes the IndexedDB saves. Export a save from
+   Settings before any risky change.
+
+A copy of the current key is in `downloads/jade-alpha-keystore-backup.zip`
+(3,105 bytes, SHA-256 `798528c3455b91774f44682913db243cb28af7f2e7127014ff5e8cc853ee5d3c`).
+`downloads/` is gitignored, so the archive never enters a commit; move it out of
+the workspace and delete it there once it is stored safely.
 
 ## Install the first time
 

@@ -1,6 +1,31 @@
 # Known Issues — Phase 1 / 1.1
 
-## Phase 1.3.11 — touch feel and frame cost (current)
+## Phase 1.3.12 — PACK 07C3 reserved warehouses (current)
+
+- **The reserved warehouses are not in the game.** They are files and bindings
+  only. `BUILDINGS.warehouse.maxLevel` is 5, no city requests them and the
+  commercial bundle does not contain the sandbox. Phase 2 must merge the
+  reserved pack before a player can see them.
+- **The archive offset was wrong for four levels.** `MISURE_ASSET.json` proposes
+  0/4 for every file. Measured on the delivered alpha, the platform corner sits
+  4–17 source px left of the canvas centre, so the bindings use x 7.5 / 7.5 /
+  7.5 / 8.5 / 2. A replacement file needs a new measurement.
+- **The heights are not equal to the live L1–L5.** L6–L10 are 155–187.5 world px
+  against 134.5–140 for L1–L5, so a level 6 warehouse is visibly taller than a
+  level 5 one. The art is reported as delivered and never rescaled.
+- **The alpha was rebuilt from a checkerboard board.** Edges were checked on a
+  dark field at 4× and show warm anti-aliasing without a white band, but a
+  single-pixel light fringe can still appear on some screens at zoom 1.8.
+- **Carts, cranes, goods and workers do not move.** They are painted into the
+  static sprite. The moving layers are declared in `warehouseReserved.ts` and
+  have no art yet.
+- **The sandbox is a development page.** It is excluded from the production
+  build, it reads the reserved pack directly and it does not use the game
+  renderer, so its depth order is a preview, not the engine result.
+- **No phone test.** The sandbox was driven in the cloud browser at 390 × 844
+  with a mouse; touch, pinch and the APK are unverified on hardware.
+
+## Phase 1.3.11 — touch feel and frame cost
 
 - **The APK was never run.** It was built, signed, signature-checked and its
   manifest and packaged web assets were inspected, but this environment has no

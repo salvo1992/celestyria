@@ -146,7 +146,9 @@ The game can now receive external art without code changes. See
 - Missing assets fall back to the procedural painter.
 - Development tools: Asset Studio (`Ctrl+Shift+A`), graphics test scene
   (`/?dev=catalog`), art kit reference sheet (`/?dev=artkit`), footprint check
-  (`/?dev=fit`), demo city (`/?dev=city`). All are excluded from the build.
+  (`/?dev=fit`), demo city (`/?dev=city`), reserved packs (`/?dev=palaces`,
+  `/?dev=houses`, `/?dev=paddies`, `/?dev=lumber`, `/?dev=quarries`,
+  `/?dev=warehouses`). All are excluded from the build.
 - Download the production kit: `jade-dynasties-art-kit.zip` (also served at
   `/jade-dynasties-art-kit.zip`).
 - Regenerate the manifest with `npm run manifest`; rebuild the kit with
@@ -422,6 +424,38 @@ production is unchanged.
 ![Lumber camp L10 at zoom 1.8](screenshots/192-lumber-l10-zoom18.png)
 ![Four adjacent reserved camps with the access road](screenshots/193-lumber-neighbours.png)
 ![Camp heights against a house, a paddy and the palace](screenshots/194-lumber-hierarchy.png)
+
+## PACK 07C3 — reserved warehouses L6–L10
+
+Five advanced warehouses delivered for Phase 2. They stay out of the running
+city, like the reserved palaces, houses, paddies, lumber camps and quarries.
+
+- **Files**: `public/assets/buildings/warehouse_l6_v1.png` …
+  `warehouse_l10_v1.png`, 512×640 RGBA at density 2, the same canvas as stores
+  L1–L5, footprint 2×2.
+- **Merged reserved pack**: `asset-pack.reserved.json` now holds 30 images and
+  30 bindings. The runtime pack is still 65/65 and
+  `BUILDINGS.warehouse.maxLevel` is still 5.
+- **Pivot on the platform corner**: the alpha box is exactly the 384 px plot
+  diagonal, but the tall pavilion widens the right side, so the front corner of
+  the platform sits 4–17 source px left of the canvas centre. The offsets follow
+  the measured corner (x 7.5 / 7.5 / 7.5 / 8.5 / 2, y 4) and replace the archive
+  candidate 0/4. No resize.
+- **Heights**: 155–187.5 world px, taller than the live L1–L5 (134.5–140) as
+  delivered. The tallest store stays below the palace and below house L10.
+- **`/?dev=warehouses`**: stores L1–L10 on the real plot, four adjacent stores
+  with the loading lane and the porters, a height strip with store L5, house
+  L10, quarry L10 and palace L1, a click selection and day/dusk/night. 6.25 MB
+  for the five files, 41.05 MB for the whole reserved pack.
+- **Carts, cranes, goods and workers are static.** `warehouse_l6_cart` …
+  `warehouse_l10_workers` are declared in `warehouseReserved.ts` for a future
+  moving layer; no such art exists, so nothing is bound or animated.
+
+![The ten warehouse levels in the sandbox](screenshots/pack07c3-warehouses-desktop.png)
+![Warehouse L6 at zoom 1.8 on the plot](screenshots/pack07c3-l6-cell-zoom18.png)
+![Four adjacent reserved warehouses with the loading lane](screenshots/pack07c3-warehouses-neighbours.png)
+![Store heights against a house, a quarry and the palace](screenshots/pack07c3-warehouses-hierarchy.png)
+![The sandbox on a phone at night](screenshots/pack07c3-warehouses-mobile-night.png)
 
 ## Environmental pass: water, shores, roads, city, backdrop
 

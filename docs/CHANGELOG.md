@@ -3,6 +3,43 @@
 All notable changes to Jade Dynasties are documented here.
 Format based on Keep a Changelog; project versions follow the development phase.
 
+## [Unreleased] — 2026-12-14 — PACK 07C3: reserved warehouses L6–L10
+
+Five advanced warehouses arrive for Phase 2. No economy, production,
+progression, save-schema or level 6–10 change. The runtime pack stays at 65
+images / 65 bindings and the app version stays `0.1.17-alpha.1`, because no new
+APK is built for reserved art.
+
+### Added
+
+- **PACK 07C3 art.** `warehouse_l6_v1.png` … `warehouse_l10_v1.png` (512 × 640,
+  density 2) copied with matching SHA-256 into `public/assets/buildings/`. The
+  reserved manifest now holds **30 images and 30 bindings** (palace, house,
+  paddy, lumber, quarry, warehouse), 41.05 MB decoded on the 64 MB budget.
+- **Measured pivots.** The archive candidate offset 0/4 is replaced by the
+  measured platform corner: x 7.5 / 7.5 / 7.5 / 8.5 / 2 and y 4 world px for
+  L6–L10. The tall pavilion widens the right side, so the front corner of the
+  platform sits 4–17 source px left of the canvas centre.
+- **`/?dev=warehouses`.** Ten levels on the real 2×2 plot, four adjacent
+  warehouses with the loading lane and the porters, a height strip with
+  warehouse L5, house L10, quarry L10 and palace L1, click selection, zoom
+  0.45–1.8, day, dusk and night.
+- **Motion plan.** `cart`, `crane`, `goods` and `workers` are declared in
+  `warehouseReserved.ts` for a future moving layer. No such art exists, so
+  nothing is bound or animated and the painted sprite stays still.
+
+### Changed
+
+- **Mobile sandbox layout.** At zoom 1.8 a stage is wider than a phone. The row
+  of stages now scrolls sideways instead of clipping the sprite inside its cell
+  (`src/styles.css`, screens below 720 px only).
+
+### Unchanged
+
+- Runtime pack 65/65, `BUILDINGS.warehouse.maxLevel` 5, no reserved file in the
+  preload of the city, no reserved file in the commercial bundle, Android
+  applicationId, signing key, WebView origin and save format.
+
 ## [0.1.17-alpha.1] — 2026-12-13 — Phase 1.3.11: touch feel and frame cost
 
 A phone can move the map with one finger while a building waits to be placed,

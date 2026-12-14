@@ -20,6 +20,7 @@ import { LumberSandboxPage } from './dev/LumberSandboxPage';
 import { AnimationSandboxPage } from './dev/AnimationSandboxPage';
 import { BoatSandboxPage } from './dev/BoatSandboxPage';
 import { QuarrySandboxPage } from './dev/QuarrySandboxPage';
+import { WarehouseSandboxPage } from './dev/WarehouseSandboxPage';
 import { hideSplash, initNative } from './native/platform';
 
 export default function App() {
@@ -61,6 +62,7 @@ export default function App() {
     if (dev === 'animations') return <AnimationSandboxPage />;
     if (dev === 'boats') return <BoatSandboxPage />;
     if (dev === 'quarries') return <QuarrySandboxPage />;
+    if (dev === 'warehouses') return <WarehouseSandboxPage />;
   }
 
   // The city mounts only when the essential art is in memory, so the player

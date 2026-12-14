@@ -3806,6 +3806,14 @@ select {
   .pad-root .pal-grid {
     padding: 0 14px 28px;
     gap: 12px;
+    /* At zoom 1.8 a stage is wider than a phone: keep the cell at its real
+       width and scroll the row sideways instead of clipping the sprite. */
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pad-root .pal-cell {
+    flex: 0 0 auto;
   }
 
   .pad-stages {
