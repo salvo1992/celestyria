@@ -102,10 +102,30 @@ avviene nella fase di pubblicazione dell'output Vercel.**
 | --- | --- | --- |
 | Solo CI | `2781ecd` | vedere esito Vercel sotto |
 | Modifiche funzionali e grafiche | `9f2e56c` | **READY** automatico |
-| Solo CI | `f69b00c` | vedere esito Vercel sotto |
-| Soli documenti | commit di chiusura | vedere esito Vercel sotto |
+| Solo CI | `f69b00c` | ERROR (limite funzioni) |
+| Solo CI e workflow | `56c3d6d`, `83d52c7` | ERROR (limite funzioni) |
+| Soli documenti | `39251c9` | ERROR (limite funzioni) |
+| Soli documenti, `forceNew=1` | `39251c9` | **READY** (`dpl_AhgwKBWMchB1AErW1nF8S2DUv57A`) |
 
-(I risultati Vercel degli ultimi commit sono registrati in `POWERUP_2.3_REPORT.md`.)
+La prova richiesta è completa: **una modifica funzionale è passata da sola**
+(`9f2e56c`, READY), **un commit di soli documenti è fallito** con lo stesso
+errore (`39251c9`), e lo stesso commit è stato pubblicato con il rimedio
+`forceNew`. Il fallimento non dipende dal contenuto del commit.
+
+## 4-bis. Deployment finale
+
+| Voce | Valore |
+| --- | --- |
+| Commit distribuito | `39251c9` |
+| Deployment | `dpl_AhgwKBWMchB1AErW1nF8S2DUv57A` (READY) |
+| Release | `celestyria-39251c9-20261214234158` |
+| Funzioni serverless | 4 + 1 middleware Edge |
+| Rotte pubbliche verificate | 18, tutte 200 |
+| `/api/v1/capabilities` | `{"uploads":false,"email":false}` |
+| Asset Custode | 200 |
+
+Il deployment automatico dello stesso commit era in ERROR; la pubblicazione è
+stata forzata una sola volta, dopo aver verificato build, test e Lighthouse.
 
 ## 5. Caching e aggiornamento contenuti (capitolo 19)
 
