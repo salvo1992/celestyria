@@ -154,6 +154,7 @@ export default async function LocaleLayout({
             occasions: t.nav.occasions,
             atelier: t.nav.atelier,
             events: t.nav.events,
+            eventsShort: locale === 'it' ? 'Eventi' : 'Events',
             occasionLinks: [
               { href: '/bomboniere', label: t.nav.occasionsLinks.bomboniere },
               { href: '/matrimoni', label: t.nav.occasionsLinks.matrimoni },

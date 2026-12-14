@@ -26,6 +26,7 @@ export interface HeaderLabels {
   contact: string;
   occasions: string;
   events: string;
+  eventsShort: string;
   atelier: string;
   occasionLinks: Array<{ href: string; label: string }>;
   language: string;
@@ -124,7 +125,7 @@ export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderL
         <div className="contenitore flex items-center justify-between gap-3 py-3 sm:gap-6 lg:py-4 2xl:max-w-[88rem]">
           <LogoCompact locale={locale} className="shrink-0" />
 
-          <nav aria-label="Navigazione principale" className="hidden items-center gap-4 2xl:flex 2xl:gap-5">
+          <nav aria-label="Navigazione principale" className="hidden items-center gap-4 xl:flex xl:gap-5">
             {desktopStart(labels).map((item) => (
               <Link
                 key={item.href}
@@ -142,7 +143,7 @@ export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderL
                 aria-expanded={eventsOpen}
                 className="flex items-center gap-1 whitespace-nowrap text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-bosco/85 transition-colors hover:text-bosco"
               >
-                {labels.events}
+                {labels.eventsShort}
                 <ChevronDown size={13} aria-hidden="true" />
               </button>
               {eventsOpen ? (
@@ -220,7 +221,7 @@ export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderL
               aria-label={labels.menu}
               aria-expanded={menuOpen}
               aria-controls={panelId}
-              className="flex h-10 w-10 items-center justify-center rounded-full text-bosco transition-colors hover:bg-lilla-chiaro/50 2xl:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-bosco transition-colors hover:bg-lilla-chiaro/50 xl:hidden"
             >
               <Menu size={20} aria-hidden="true" />
             </button>
@@ -231,7 +232,7 @@ export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderL
       {/* Mobile drawer */}
       <div
         id={panelId}
-        className={`fixed inset-0 z-[80] 2xl:hidden ${menuOpen ? '' : 'pointer-events-none'}`}
+        className={`fixed inset-0 z-[80] xl:hidden ${menuOpen ? '' : 'pointer-events-none'}`}
         aria-hidden={!menuOpen}
         inert={!menuOpen}
       >

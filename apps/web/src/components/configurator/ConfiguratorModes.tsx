@@ -30,7 +30,7 @@ export function ConfiguratorModes({
             role="tab"
             aria-selected={mode === 'quick'}
             onClick={() => setMode('quick')}
-            className={`rounded-full px-4 py-2 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] transition-colors ${
+            className={`whitespace-nowrap rounded-full px-3 py-2 text-[0.625rem] font-semibold uppercase tracking-[0.1em] transition-colors sm:px-4 sm:text-[0.6875rem] sm:tracking-[0.12em] ${
               mode === 'quick' ? 'bg-bosco text-avorio' : 'text-testo-soft hover:text-bosco'
             }`}
           >
@@ -41,7 +41,7 @@ export function ConfiguratorModes({
             role="tab"
             aria-selected={mode === 'advanced'}
             onClick={() => setMode('advanced')}
-            className={`rounded-full px-4 py-2 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] transition-colors ${
+            className={`whitespace-nowrap rounded-full px-3 py-2 text-[0.625rem] font-semibold uppercase tracking-[0.1em] transition-colors sm:px-4 sm:text-[0.6875rem] sm:tracking-[0.12em] ${
               mode === 'advanced' ? 'bg-bosco text-avorio' : 'text-testo-soft hover:text-bosco'
             }`}
           >
