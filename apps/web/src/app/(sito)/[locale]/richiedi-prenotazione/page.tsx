@@ -36,10 +36,19 @@ export default async function BookingPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ candela?: string }>;
+  searchParams: Promise<{
+    candela?: string;
+    colore?: string;
+    dimensione?: string;
+    profumazione?: string;
+    quantita?: string;
+  }>;
 }) {
   const { locale: raw } = await params;
-  const { candela } = await searchParams;
+  const { candela, colore, dimensione, profumazione, quantita } = await searchParams;
+  const clean = (value: string | undefined, max = 80) => (value ? value.trim().slice(0, max) : undefined);
+  const quantity = Number(quantita);
+  const initialQuantity = Number.isFinite(quantity) && quantity >= 1 && quantity <= 500 ? Math.floor(quantity) : undefined;
   const locale = resolveLocale(raw);
   const t = getDictionary(locale);
   const copy = bookingCopy(locale);
@@ -72,7 +81,16 @@ export default async function BookingPage({
               </Link>
             </div>
           ) : (
-            <BookingForm locale={locale} labels={copy} products={products} initialSlug={initial} />
+            <BookingForm
+              locale={locale}
+              labels={copy}
+              products={products}
+              initialSlug={initial}
+              initialColor={clean(colore)}
+              initialSize={clean(dimensione)}
+              initialVariant={clean(profumazione, 120)}
+              initialQuantity={initialQuantity}
+            />
           )}
         </div>
 

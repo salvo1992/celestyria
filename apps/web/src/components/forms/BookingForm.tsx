@@ -15,11 +15,19 @@ export function BookingForm({
   labels,
   products,
   initialSlug,
+  initialColor,
+  initialSize,
+  initialVariant,
+  initialQuantity,
 }: {
   locale: Locale;
   labels: BookingCopy;
   products: BookingProduct[];
   initialSlug?: string;
+  initialColor?: string;
+  initialSize?: string;
+  initialVariant?: string;
+  initialQuantity?: number;
 }) {
   const [status, setStatus] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
   const [code, setCode] = useState('');
@@ -107,15 +115,21 @@ export function BookingForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <label>
           <span className="etichetta">{labels.variant}</span>
-          <input name="variant" maxLength={120} placeholder={labels.variantHint} className="campo" />
+          <input
+            name="variant"
+            maxLength={120}
+            placeholder={labels.variantHint}
+            defaultValue={initialVariant ?? ''}
+            className="campo"
+          />
         </label>
         <label>
           <span className="etichetta">{labels.color}</span>
-          <input name="color" maxLength={80} className="campo" />
+          <input name="color" maxLength={80} defaultValue={initialColor ?? ''} className="campo" />
         </label>
         <label>
           <span className="etichetta">{labels.size}</span>
-          <input name="size" maxLength={80} className="campo" />
+          <input name="size" maxLength={80} defaultValue={initialSize ?? ''} className="campo" />
         </label>
         <label>
           <span className="etichetta">
@@ -127,7 +141,7 @@ export function BookingForm({
             min={1}
             max={500}
             step={1}
-            defaultValue={1}
+            defaultValue={initialQuantity ?? 1}
             required
             inputMode="numeric"
             className="campo"

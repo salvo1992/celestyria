@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Instagram, Mail } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import type { Locale } from '@celestyria/shared-types';
 import { getDictionary } from '@celestyria/i18n';
 import { LogoMaster } from '@/components/brand/Logo';
@@ -8,6 +8,7 @@ import { footerNav } from '@/lib/site';
 
 export function SiteFooter({ locale, prefix }: { locale: Locale; prefix: (path: string) => string }) {
   const t = getDictionary(locale);
+  const nav = footerNav(t);
   const year = new Date().getFullYear();
 
   return (
@@ -25,7 +26,6 @@ export function SiteFooter({ locale, prefix }: { locale: Locale; prefix: (path: 
           <div>
             <LogoMaster variant="chiaro" width={210} className="opacity-95" />
             <p className="mt-6 max-w-sm text-[0.875rem] leading-relaxed text-avorio/70">{t.footer.brandNote}</p>
-            <p className="mt-4 max-w-sm text-[0.8125rem] leading-relaxed text-avorio/55">{t.footer.vat}</p>
             <div className="mt-6 flex items-center gap-4">
               <a
                 href="mailto:atelier@celestyria.it"
@@ -34,16 +34,12 @@ export function SiteFooter({ locale, prefix }: { locale: Locale; prefix: (path: 
                 <Mail size={14} aria-hidden="true" /> atelier@celestyria.it
               </a>
             </div>
-            <p className="mt-4 flex items-center gap-2 text-[0.75rem] text-avorio/45">
-              <Instagram size={14} aria-hidden="true" />
-              {t.footer.socialSoon}
-            </p>
           </div>
 
           <div className="grid gap-10 sm:grid-cols-3">
-            <FooterColumn title={t.footer.atelier} items={footerNav.atelier} prefix={prefix} />
-            <FooterColumn title={t.footer.projects} items={footerNav.progetti} prefix={prefix} />
-            <FooterColumn title={t.footer.info} items={footerNav.info} prefix={prefix} />
+            <FooterColumn title={t.footer.atelier} items={nav.atelier} prefix={prefix} />
+            <FooterColumn title={t.footer.projects} items={nav.progetti} prefix={prefix} />
+            <FooterColumn title={t.footer.info} items={nav.info} prefix={prefix} />
           </div>
         </div>
 
@@ -69,7 +65,7 @@ export function SiteFooter({ locale, prefix }: { locale: Locale; prefix: (path: 
 
         <div className="flex flex-col gap-6 py-8 text-[0.75rem] text-avorio/55 lg:flex-row lg:items-center lg:justify-between">
           <nav aria-label={t.footer.legal} className="flex flex-wrap gap-x-6 gap-y-2">
-            {footerNav.legale.map((item) => (
+            {nav.legale.map((item) => (
               <Link key={item.href} href={prefix(item.href)} className="transition-colors hover:text-oro">
                 {item.label}
               </Link>

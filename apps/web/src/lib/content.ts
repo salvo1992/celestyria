@@ -13,6 +13,7 @@ import {
 } from '@celestyria/database/schema';
 import type { Category, Collection, Locale, Product, ProductMedia } from '@celestyria/shared-types';
 import { db } from './db';
+import { seasonRank } from './season';
 
 const productColumns = {
   id: products.id,
@@ -326,7 +327,9 @@ export async function getCollections(): Promise<Collection[]> {
       heroImage: row.heroImage,
       published: row.published,
       position: row.position,
-    }));
+    }))
+    // The current season leads; evergreen collections follow; other seasons last.
+    .sort((a, b) => seasonRank(a.season, now) - seasonRank(b.season, now) || a.position - b.position);
 }
 
 export async function getCollectionBySlug(slug: string): Promise<Collection | null> {

@@ -52,35 +52,40 @@ export const occasionNav: Array<{ href: string; label: string }> = [
   { href: '/promozioni', label: 'promozioni' },
 ];
 
-export const footerNav = {
-  atelier: [
-    { href: '/chi-siamo', label: 'Chi siamo' },
-    { href: '/come-lavoriamo', label: 'Come lavoriamo' },
-    { href: '/laboratorio-3d', label: 'Laboratorio 3D' },
-    { href: '/galleria', label: 'Galleria' },
-    { href: '/blog', label: 'Diario' },
-  ],
-  progetti: [
-    { href: '/collezioni', label: 'Collezioni' },
-    { href: '/catalogo', label: 'Catalogo' },
-    { href: '/crea-la-tua-candela', label: 'Crea la tua candela' },
-    { href: '/richiedi-preventivo', label: 'Richiedi preventivo' },
-    { href: '/preferiti', label: 'Preferiti' },
-  ],
-  info: [
-    { href: '/faq', label: 'Domande frequenti' },
-    { href: '/contatti', label: 'Contatti' },
-    { href: '/occasioni-speciali', label: 'Occasioni speciali' },
-    { href: '/regali-aziendali', label: 'Regali aziendali' },
-  ],
-  legale: [
-    { href: '/privacy-policy', label: 'Privacy policy' },
-    { href: '/cookie-policy', label: 'Cookie policy' },
-    { href: '/termini-e-condizioni', label: 'Termini e condizioni' },
-    { href: '/sicurezza-e-utilizzo', label: 'Sicurezza e utilizzo' },
-    { href: '/eliminazione-account', label: 'Eliminazione account' },
-  ],
-};
+export type FooterNav = Record<'atelier' | 'progetti' | 'info' | 'legale', Array<{ href: string; label: string }>>;
+
+/** Footer links, labelled in the active locale. Paths stay the same in both. */
+export function footerNav(t: Dictionary): FooterNav {
+  return {
+    atelier: [
+      { href: '/chi-siamo', label: t.nav.about },
+      { href: '/come-lavoriamo', label: t.nav.how },
+      { href: '/laboratorio-3d', label: t.nav.lab },
+      { href: '/galleria', label: t.nav.gallery },
+      { href: '/blog', label: t.nav.blog },
+    ],
+    progetti: [
+      { href: '/collezioni', label: t.nav.collections },
+      { href: '/catalogo', label: t.nav.catalog },
+      { href: '/crea-la-tua-candela', label: t.nav.create },
+      { href: '/richiedi-preventivo', label: t.cta.quote },
+      { href: '/preferiti', label: t.nav.favorites },
+    ],
+    info: [
+      { href: '/faq', label: t.nav.faq },
+      { href: '/contatti', label: t.nav.contact },
+      { href: '/occasioni-speciali', label: t.nav.occasionsLinks.speciali },
+      { href: '/regali-aziendali', label: t.nav.occasionsLinks.regali },
+    ],
+    legale: [
+      { href: '/privacy-policy', label: t.footer.privacy },
+      { href: '/cookie-policy', label: t.footer.cookies },
+      { href: '/termini-e-condizioni', label: t.footer.terms },
+      { href: '/sicurezza-e-utilizzo', label: t.footer.security },
+      { href: '/eliminazione-account', label: t.footer.deleteAccount },
+    ],
+  };
+}
 
 export const locales = ['it', 'en'] as const;
 

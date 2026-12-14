@@ -8,7 +8,6 @@ import { Hero } from '@/components/home/Hero';
 import { ProductCard } from '@/components/catalog/ProductCard';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { Reveal } from '@/components/ui/Reveal';
-import { NewsletterForm } from '@/components/forms/NewsletterForm';
 import { LogoMaster } from '@/components/brand/Logo';
 import { ConceptBadge } from '@/components/ui/ConceptBadge';
 import {
@@ -20,6 +19,7 @@ import {
   getNewProducts,
 } from '@/lib/content';
 import { absoluteUrl, link, resolveLocale } from '@/lib/site';
+import { seasonLabel } from '@/lib/season';
 
 export const dynamic = 'force-dynamic';
 
@@ -140,9 +140,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     <div className="absolute inset-0 bg-gradient-to-t from-notte/85 via-notte/25 to-transparent" />
                     <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
                       <p className="text-[0.5625rem] font-semibold uppercase tracking-[0.28em] text-oro">
-                        {collection.season
-                          ? (locale === 'it' ? `Stagione ${collection.season}` : `Season ${collection.season}`)
-                          : t.nav.collections}
+                        {seasonLabel(collection.season, locale) ?? t.nav.collections}
                       </p>
                       <h3 className={`mt-2 font-titoli text-avorio ${isLead ? 'text-[1.9rem] sm:text-[2.4rem]' : 'text-[1.35rem]'}`}>
                         {locale === 'it' ? collection.nameIt : collection.nameEn}
@@ -453,41 +451,25 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* Reviews — honest empty state */}
-      <section className="border-y border-bosco/10 bg-perla/70 py-14">
-        <div className="contenitore flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-4">
-            <span className="mt-1 flex h-10 w-10 items-center justify-center rounded-full border border-oro/40 text-oro-scuro">
-              <Star size={16} aria-hidden="true" />
-            </span>
-            <div>
-              <p className="kicker">{t.home.reviewsKicker}</p>
-              <p className="mt-1 max-w-2xl font-titoli text-[1.25rem] text-bosco">{t.home.reviewsTitle}</p>
-              <p className="mt-1 max-w-2xl text-[0.8125rem] leading-relaxed text-testo-soft">{t.home.reviewsEmpty}</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Newsletter + contact */}
+      {/* Appointment + contact. The newsletter lives once, in the footer. */}
       <section className="contenitore grid gap-10 py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
-        <Reveal className="scheda p-7 sm:p-10">
-          <p className="sopratitolo">{t.home.newsletterKicker}</p>
-          <h2 className="font-titoli text-[1.95rem] text-bosco sm:text-[2.3rem]">{t.home.newsletterTitle}</h2>
-          <p className="mt-3 text-[0.875rem] leading-relaxed text-testo-soft">{t.home.newsletterBody}</p>
-          <div className="mt-6">
-            <NewsletterForm
-              source="home"
-              labels={{
-                label: t.newsletter.label,
-                placeholder: t.newsletter.placeholder,
-                consent: t.newsletter.consent,
-                submit: t.newsletter.submit,
-                success: t.newsletter.success,
-                error: t.newsletter.error,
-                already: t.newsletter.already,
-              }}
-            />
+        <Reveal className="scheda flex flex-col justify-center p-7 sm:p-10">
+          <p className="sopratitolo">{t.home.personalizeKicker}</p>
+          <h2 className="font-titoli text-[1.95rem] text-bosco sm:text-[2.3rem]">
+            {locale === 'it' ? 'Un appuntamento in atelier' : 'A visit at the atelier'}
+          </h2>
+          <p className="mt-3 text-[0.875rem] leading-relaxed text-testo-soft">
+            {locale === 'it'
+              ? 'Fissa un appuntamento in atelier o chiedi la disponibilità di una creazione. Ti rispondiamo con tempi e modi chiari, senza impegno.'
+              : 'Book a visit at the atelier or ask about the availability of a creation. We reply with clear times and terms, with no obligation.'}
+          </p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <Link href={link(locale, '/richiedi-prenotazione')} className="bottone bottone-primario">
+              {locale === 'it' ? 'Richiedi prenotazione' : 'Request a booking'}
+            </Link>
+            <Link href={link(locale, '/contatti')} className="bottone bottone-contorno">
+              {t.cta.info}
+            </Link>
           </div>
         </Reveal>
 
@@ -503,6 +485,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               {t.cta.quote}
             </Link>
           </div>
+
           <div className="mt-10 space-y-3">
             {posts.slice(0, 2).map((post) => (
               <Link

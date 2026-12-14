@@ -6,6 +6,7 @@ import { getDictionary } from '@celestyria/i18n';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Reveal } from '@/components/ui/Reveal';
 import { getCollections } from '@/lib/content';
+import { seasonLabel } from '@/lib/season';
 import { absoluteUrl, link, resolveLocale } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
@@ -62,9 +63,9 @@ export default async function CollectionsPage({ params }: { params: Promise<{ lo
                     />
                   ) : null}
                   <div className="absolute inset-0 bg-gradient-to-t from-notte/70 via-transparent to-transparent" />
-                  {collection.season ? (
+                  {seasonLabel(collection.season, locale) ? (
                     <span className="absolute left-3 top-3 rounded-full bg-carta/90 px-3 py-1 text-[0.5625rem] font-semibold uppercase tracking-[0.18em] text-oro-scuro">
-                      {locale === 'it' ? collection.season : collection.season}
+                      {seasonLabel(collection.season, locale)}
                     </span>
                   ) : null}
                 </div>

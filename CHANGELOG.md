@@ -3,6 +3,35 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 Versionamento: [SemVer](https://semver.org/lang/it/).
 
+## [1.2.0] — 2026-12-14
+
+### Added
+
+- Opzioni interattive nella scheda candela: colore, dimensione, profumazione e
+  quantità. Le scelte arrivano già compilate in «Richiedi prenotazione» e
+  «Richiedi preventivo». Nessuna variante inventata: solo i valori del catalogo.
+- Badge «Solo decorativo» nelle schede e nelle carte prodotto.
+- Cambio lingua che conserva la pagina corrente (`LocaleSwitch`).
+- Priorità stagionale reale per le collezioni (`lib/season.ts`): a dicembre le
+  collezioni d'inverno vengono prima, le senza stagione subito dopo, le altre
+  restano raggiungibili in coda.
+- `PUBLIC_WEBSITE_AUDIT.md` e `PUBLIC_WEBSITE_TEST_REPORT.md`.
+
+### Changed
+
+- Home: rimosse la seconda newsletter (resta nel footer) e la sezione recensioni
+  priva di contenuti reali; la scheda newsletter diventa un invito
+  all'appuntamento in atelier.
+- Footer: voci di navigazione tradotte dal dizionario; rimossi la nota sui
+  canali social non attivi e il testo sui dati fiscali futuri.
+- Stagioni delle collezioni localizzate su home e pagina collezioni.
+
+### Fixed
+
+- Doppio badge «Concept IA» e doppio «Nuova creazione» nella scheda candela.
+- Campi vuoti mostrati come «—» nella scheda candela: ora sono nascosti.
+- Deployment di produzione non allineato all'ultimo commit completato.
+
 ## [1.1.0] — 2026-12-14
 
 ### Added

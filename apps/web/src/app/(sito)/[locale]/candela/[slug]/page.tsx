@@ -6,12 +6,13 @@ import { ArrowRight, Ruler, ShieldAlert, Sparkles, Timer } from 'lucide-react';
 import { getDictionary } from '@celestyria/i18n';
 import type { Locale } from '@celestyria/shared-types';
 import { ProductGallery } from '@/components/catalog/ProductGallery';
+import { ProductActions } from '@/components/catalog/ProductActions';
 import { ProductCard } from '@/components/catalog/ProductCard';
 import { FavoriteButton } from '@/components/catalog/FavoriteButton';
 import { ProductQuestionForm } from '@/components/forms/ProductQuestionForm';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
-import { ConceptBadge } from '@/components/ui/ConceptBadge';
 import { ShareButton } from '@/components/catalog/ShareButton';
+import { bookingCopy } from '@/content/booking';
 import { getCategories, getProductBySlug, getRelatedProducts } from '@/lib/content';
 import { absoluteUrl, link, resolveLocale } from '@/lib/site';
 
@@ -114,7 +115,11 @@ export default async function ProductPage({
               {categoryName}
             </Link>
             {product.isNew ? <span className="badge badge-lilla">{t.common.new}</span> : null}
-            {product.isConcept ? <ConceptBadge locale={locale} /> : null}
+            {product.decorativeOnly || !product.burnable ? (
+              <span className="badge bg-carta text-testo-soft">
+                {locale === 'it' ? 'Solo decorativo' : 'Decorative only'}
+              </span>
+            ) : null}
           </div>
 
           <h1 className="mt-4 font-titoli text-[2.4rem] leading-[1.05] text-bosco sm:text-[3rem]">{name}</h1>
@@ -132,29 +137,27 @@ export default async function ProductPage({
             </div>
           </div>
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            {product.customizable ? (
-              <Link
-                href={link(locale, `/crea-la-tua-candela?ispirazione=${product.slug}`)}
-                className="bottone bottone-primario flex-1"
-              >
-                {t.cta.personalize}
-              </Link>
-            ) : null}
-            <Link
-              href={link(locale, `/richiedi-prenotazione?candela=${product.slug}`)}
-              className="bottone bottone-contorno flex-1"
-            >
-              {bookingLabel}
-            </Link>
-            <Link href={link(locale, `/richiedi-preventivo?candela=${product.slug}`)} className="bottone bottone-contorno flex-1">
-              {t.cta.quote}
-            </Link>
-          </div>
+          <ProductActions
+            locale={locale}
+            slug={product.slug}
+            customizable={product.customizable}
+            colors={product.colors}
+            sizes={product.sizes}
+            fragrances={product.fragrance}
+            labels={bookingCopy(locale)}
+          />
 
           <div className="mt-7 grid grid-cols-2 gap-4 border-t border-bosco/10 pt-5">
-            <Detail icon={Ruler} label={t.product.dimensions} value={product.dimensionsLabel || product.sizes.join(' · ') || '—'} />
-            <Detail icon={Sparkles} label={t.product.colors} value={product.colors.join(' · ') || '—'} />
+            {product.dimensionsLabel || product.sizes.length > 0 ? (
+              <Detail
+                icon={Ruler}
+                label={t.product.dimensions}
+                value={product.dimensionsLabel || product.sizes.join(' · ')}
+              />
+            ) : null}
+            {product.colors.length > 0 ? (
+              <Detail icon={Sparkles} label={t.product.colors} value={product.colors.join(' · ')} />
+            ) : null}
             <Detail icon={Timer} label={t.product.leadTime} value={product.leadTimeLabel || t.product.leadTimeValue} />
             <Detail
               icon={ShieldAlert}

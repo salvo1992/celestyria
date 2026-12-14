@@ -36,6 +36,10 @@ export function bookingCopy(locale: Locale) {
         empty: 'Non ci sono creazioni pubblicate da prenotare in questo momento.',
         backToCatalogue: 'Torna al catalogo',
         requiredHint: 'I campi con * sono obbligatori.',
+        optionsTitle: 'Scegli le opzioni',
+        optionsHint: 'Le opzioni che scegli qui arrivano già compilate nella richiesta.',
+        fragrance: 'Profumazione',
+        noPreference: 'Nessuna preferenza',
       }
     : {
         kicker: 'Booking',
@@ -69,6 +73,10 @@ export function bookingCopy(locale: Locale) {
         empty: 'There are no published creations to book right now.',
         backToCatalogue: 'Back to the catalogue',
         requiredHint: 'Fields marked * are required.',
+        optionsTitle: 'Choose the options',
+        optionsHint: 'The options you choose here arrive already filled in the request.',
+        fragrance: 'Fragrance',
+        noPreference: 'No preference',
       };
 }
 

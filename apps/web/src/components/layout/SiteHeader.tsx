@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Heart, Menu, Search, User, X, ChevronDown } from 'lucide-react';
 import type { Locale } from '@celestyria/shared-types';
 import { LogoCompact } from '@/components/brand/Logo';
+import { LocaleSwitch } from '@/components/layout/LocaleSwitch';
 
 export interface HeaderLabels {
   menu: string;
@@ -32,6 +33,7 @@ export interface HeaderLabels {
   searchSubmit: string;
   searchHint: string;
   brandLine: string;
+  slogan: string;
 }
 
 // Main menu: the seven paths a client needs, in commercial order.
@@ -104,7 +106,7 @@ export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderL
         <div className="contenitore flex items-center justify-between py-2 text-[0.625rem] uppercase tracking-[0.22em] text-avorio/80">
           <p>{labels.brandLine}</p>
           <p className="flex items-center gap-4">
-            <span className="text-oro">Dove la fantasia prende forma.</span>
+            <span className="text-oro">{labels.slogan}</span>
           </p>
         </div>
       </div>
@@ -197,13 +199,12 @@ export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderL
             >
               <User size={17} aria-hidden="true" />
             </Link>
-            <Link
-              href={prefix(locale === 'it' ? '/en' : '/')}
-              aria-label={`${labels.language}: ${labels.otherLocaleName}`}
+            <LocaleSwitch
+              locale={locale}
+              label={labels.language}
+              otherName={labels.otherLocaleName}
               className="hidden border-l border-bosco/15 pl-3 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-testo-soft transition-colors hover:text-bosco md:block"
-            >
-              {labels.otherLocale}
-            </Link>
+            />
             <Link
               href={prefix('/crea-la-tua-candela')}
               className="bottone bottone-primario hidden !px-5 !py-2.5 !text-[0.6875rem] xl:inline-flex"
@@ -324,13 +325,12 @@ export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderL
             >
               {locale === 'it' ? 'Richiedi prenotazione' : 'Request a booking'}
             </Link>
-            <Link
-              href={prefix(locale === 'it' ? '/en' : '/')}
+            <LocaleSwitch
+              locale={locale}
+              label={labels.language}
+              otherName={labels.otherLocaleName}
               className="mt-3 block text-center text-[0.6875rem] uppercase tracking-[0.18em] text-testo-muto"
-              onClick={() => setMenuOpen(false)}
-            >
-              {labels.language}: {labels.otherLocaleName}
-            </Link>
+            />
           </div>
         </div>
       </div>

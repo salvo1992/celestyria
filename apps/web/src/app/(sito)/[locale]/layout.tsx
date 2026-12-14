@@ -165,6 +165,7 @@ export default async function LocaleLayout({
               locale === 'it'
                 ? 'Cerca per nome, collezione o occasione.'
                 : 'Search by name, collection or occasion.',
+            slogan: t.common.slogan,
           }}
         />
         <main id="contenuto" tabIndex={-1}>

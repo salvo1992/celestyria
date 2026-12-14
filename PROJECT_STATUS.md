@@ -6,6 +6,22 @@ Legenda: **PASS** = fatto e verificato · **FAIL** = fatto ma non funziona ·
 **BLOCKED** = non eseguibile in questo ambiente (credenziali o strumenti
 mancanti) · **TODO** = non ancora iniziato.
 
+## Power Up 2.1 — sito pubblico (14 dicembre 2026)
+
+- Audit del frontend pubblico: `PUBLIC_WEBSITE_AUDIT.md`.
+- Report di collaudo: `PUBLIC_WEBSITE_TEST_REPORT.md`.
+- Priorità stagionale delle collezioni: **PASS** (HTML: le collezioni d'inverno
+  aprono la home a dicembre).
+- Pulizia contenuti: newsletter duplicata rimossa dalla home, recensioni senza
+  contenuti nascoste, note tecniche rimosse dal footer: **PASS** (HTML).
+- Footer tradotto in inglese: **PASS** (HTML su `/en`).
+- Cambio lingua che conserva la pagina: **PASS** (codice e typecheck; click non
+  eseguito, nessun browser nella VM).
+- Opzioni interattive nella scheda candela e precompilazione di prenotazione e
+  preventivo: **PASS** (typecheck, build, HTML dei link).
+- Drawer filtri mobile, configuratore rapido, richiesta cumulativa dai preferiti,
+  quiz, biblioteca fragranze, Custode: **TODO** (vedi audit §5).
+
 ## Power Up 2.0 — milestone 1 (14 dicembre 2026)
 
 - Audit completo e matrice dei 35 capitoli: `AUDIT_PRE_POWERUP.md`.

@@ -54,6 +54,11 @@ export function ProductCard({
           {product.isNew ? (
             <span className="badge badge-lilla self-start">{t.common.new}</span>
           ) : null}
+          {product.decorativeOnly || !product.burnable ? (
+            <span className="badge self-start bg-carta/90 text-testo-soft">
+              {locale === 'it' ? 'Solo decorativo' : 'Decorative only'}
+            </span>
+          ) : null}
         </div>
         <div className="absolute right-3 top-3">
           <FavoriteButton
