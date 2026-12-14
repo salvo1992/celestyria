@@ -1,0 +1,83 @@
+name: Public experience (E2E, screenshots, responsive)
+
+# The build VM has no browser: this workflow runs Chromium and WebKit where the
+# system libraries exist. It uses the free GitHub-hosted runners only.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: celestyria
+          POSTGRES_PASSWORD: celestyria
+          POSTGRES_DB: celestyria
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://celestyria:celestyria@localhost:5432/celestyria
+      DATABASE_DIRECT_URL: postgres://celestyria:celestyria@localhost:5432/celestyria
+      APP_URL: http://127.0.0.1:3004
+      E2E_BASE_URL: http://127.0.0.1:3004
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install browsers
+        run: pnpm --filter @celestyria/web exec playwright install --with-deps chromium webkit
+
+      - name: Build
+        run: pnpm build
+
+      - name: Prepare database
+        run: |
+          pnpm db:migrate
+          pnpm db:seed
+
+      - name: Start the site
+        run: pnpm start &
+
+      - name: Wait for the site
+        run: npx --yes wait-on http://127.0.0.1:3004/api/v1/health --timeout 120000
+
+      - name: Run Chromium tests
+        run: pnpm --filter @celestyria/web test:e2e
+
+      - name: Run WebKit tests
+        continue-on-error: true
+        env:
+          E2E_PROJECT: webkit
+        run: pnpm --filter @celestyria/web exec playwright test --project=webkit
+
+      - name: Screenshots
+        if: always()
+        run: node scripts/screenshots.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-experience-evidence
+          path: |
+            test-results/**
+            screenshots/**
