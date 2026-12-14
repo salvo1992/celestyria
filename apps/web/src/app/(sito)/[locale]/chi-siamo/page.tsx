@@ -7,7 +7,6 @@ import { LogoMaster } from '@/components/brand/Logo';
 import { Reveal } from '@/components/ui/Reveal';
 import { absoluteUrl, link, resolveLocale } from '@/lib/site';
 
-export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;

@@ -4,7 +4,6 @@ import { OccasionPage } from '@/components/occasions/OccasionPage';
 import { OccasionRequestForm } from '@/components/occasions/OccasionRequestForm';
 import { absoluteUrl, resolveLocale } from '@/lib/site';
 
-export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;

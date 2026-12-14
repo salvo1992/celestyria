@@ -9,7 +9,6 @@ import { ConceptBadge } from '@/components/ui/ConceptBadge';
 import { getBlogPost, getBlogPosts } from '@/lib/content';
 import { absoluteUrl, formatDate, link, resolveLocale } from '@/lib/site';
 
-export const revalidate = 300;
 
 export async function generateStaticParams() {
   try {

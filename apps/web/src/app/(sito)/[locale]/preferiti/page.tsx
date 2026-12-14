@@ -5,7 +5,6 @@ import { wishlistCopy } from '@/content/wishlist';
 import { resolveLocale } from '@/lib/site';
 
 // Only the browser holds the list: the page itself is static.
-export const revalidate = 3600;
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 

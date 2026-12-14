@@ -8,7 +8,6 @@ import { ConceptBadge } from '@/components/ui/ConceptBadge';
 import { getBlogPosts } from '@/lib/content';
 import { absoluteUrl, formatDate, link, resolveLocale } from '@/lib/site';
 
-export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;

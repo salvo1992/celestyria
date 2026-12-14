@@ -21,7 +21,6 @@ import {
 import { absoluteUrl, link, resolveLocale } from '@/lib/site';
 import { seasonLabel } from '@/lib/season';
 
-export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;

@@ -7,7 +7,6 @@ import { fragranceCopy, fragranceFamilies } from '@/content/fragrances';
 import { getCatalogue } from '@/lib/content';
 import { absoluteUrl, link, resolveLocale } from '@/lib/site';
 
-export const revalidate = 600;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;

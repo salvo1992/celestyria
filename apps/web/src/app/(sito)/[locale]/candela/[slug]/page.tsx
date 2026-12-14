@@ -16,7 +16,6 @@ import { bookingCopy } from '@/content/booking';
 import { getCatalogue, getCategories, getProductBySlug, getRelatedProducts } from '@/lib/content';
 import { absoluteUrl, link, resolveLocale } from '@/lib/site';
 
-export const revalidate = 300;
 
 /** Prerendered at build so the card is served as a static page, not a function. */
 export async function generateStaticParams() {

@@ -10,7 +10,6 @@ import { ConceptBadge } from '@/components/ui/ConceptBadge';
 import { getCollectionBySlug, getCollections, getProductsForCollection } from '@/lib/content';
 import { absoluteUrl, link, resolveLocale } from '@/lib/site';
 
-export const revalidate = 300;
 
 export async function generateStaticParams() {
   try {

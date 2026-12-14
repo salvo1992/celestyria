@@ -5,7 +5,6 @@ import { GalleryGrid } from '@/components/gallery/GalleryGrid';
 import { getGalleryImages } from '@/lib/content';
 import { absoluteUrl, link, resolveLocale } from '@/lib/site';
 
-export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
