@@ -2,7 +2,7 @@
 
 Final Public Experience & Production Stability · 14 dicembre 2026
 Produzione: https://celestyria-teal.vercel.app
-Release distribuita: `celestyria-483a8d1-20261214210402` (deploy `dpl_DwYUUSXpRHohCiGB3pk8nKiayX4J`, READY)
+Release distribuita: `celestyria-6ce3176-20261214210942` (deploy `dpl_F5RWjoN1DKieG8DEv2Wq2WddkL8r`, READY, automatico)
 
 ## 1. Checkpoint
 
@@ -33,11 +33,13 @@ saltava solo la cache dei build precedenti.
 
 **Correzione.**
 
-- Le pagine pubbliche di contenuto usano `revalidate` (300 s; 600 s per le
-  fragranze; 3600 s per i preferiti, la sitemap e le pagine legali).
-- Le schede dinamiche esportano `generateStaticParams` (`candela/[slug]`,
-  `collezioni/[slug]`, `blog/[slug]`), con `try/catch` che restituisce `[]` se il
-  database non risponde al build: il build non si blocca.
+- Le pagine pubbliche di contenuto sono **statiche**, generate al build dal
+  database. Le schede dinamiche esportano `generateStaticParams`
+  (`candela/[slug]`, `collezioni/[slug]`, `blog/[slug]`), con `try/catch` che
+  restituisce `[]` se il database non risponde: il build non si blocca.
+- Un primo tentativo con `revalidate` (ISR) è stato respinto: sul piano Hobby
+  ogni pagina ISR costa una funzione, e un build a cache fredda ha superato le
+  12. Le pagine ISR sono state quindi riportate a output statico.
 - Restano dinamiche solo le rotte che dipendono da sessione o da parametri:
   `/admin`, `/admin/[...segments]`, `/admin/login`, `/api/v1/[...path]` e il
   middleware.
@@ -46,7 +48,7 @@ saltava solo la cache dei build precedenti.
 
 | Tipo | Numero | Note |
 | --- | --- | --- |
-| Rotte statiche prerenderizzate (SSG) | 38 | due locale per pagina (`/it`, `/en`) |
+| Rotte statiche prerenderizzate (SSG) | 38 | due locale per pagina (`/it`, `/en`), nessuna ISR |
 | Percorsi prerenderizzati | 158 | voci in `prerender-manifest.json` |
 | Rotte dinamiche (funzioni) | 4 | admin ×2, admin/login, API catch-all |
 | Middleware | 1 | 34 kB, solo riscrittura di locale |
@@ -61,23 +63,23 @@ Riduzione: da 45 rotte a richiesta a 4.
 | `5c6c61e` | push su `main` | **READY** (`dpl_HBwtPxbnK6NgiYzqvWL5iegps2B5`), senza `forceNew` |
 | `483a8d1` | push su `main` | ERROR — *«No more than 12 Serverless Functions … Hobby plan»* |
 | `483a8d1` | `forceNew=1` | **READY** (`dpl_DwYUUSXpRHohCiGB3pk8nKiayX4J`) |
+| `6a0268b` (solo documenti) | push su `main` | ERROR — stesso limite funzioni |
+| `6ce3176` (pagine statiche) | push su `main` | **READY** (`dpl_F5RWjoN1DKieG8DEv2Wq2WddkL8r`), senza `forceNew` |
 
-**Conclusione onesta: il limite è ridotto, non eliminato.** Lo stesso commit
-che ha fallito è passato ricostruendolo: il conteggio dipende anche dalle
-funzioni di prerender/ISR conservate nella cache di build, non solo dalle rotte.
-La riduzione strutturale (45 rotte a richiesta → 4) è reale e misurata, ma su
-piano Hobby un build con cache fredda può ancora superare le 12 funzioni.
-Non dichiaro quindi il problema risolto in modo definitivo.
+**Conclusione.** Due build automatiche consecutive sono passate senza
+`forceNew` dopo il passaggio all'output statico. Il conteggio reale è 4 funzioni
+più il middleware, sotto il limite di 12. Resta una prova non disponibile: un
+build con cache completamente vuota non è stato eseguibile da qui.
 
-**Limiti residui e alternative.**
+**Compromesso dichiarato.** Senza pagine ISR, una modifica pubblicata dal CMS
+compare sul sito **al deployment successivo**, non entro pochi minuti. Il
+catalogo resta a richiesta, quindi filtri e ricerca sono sempre aggiornati.
 
-1. Ridurre ancora le pagine con `revalidate`, lasciando statiche quelle che
-   cambiano di rado: si perde l'aggiornamento automatico dei contenuti.
-2. Revalidation on-demand dalla pagina admin: è una modifica
+**Alternative non adottate.**
+
+1. Revalidation on-demand dalla pagina admin: è una modifica
    all'amministrazione, fuori da questa fase.
-3. Piano Vercel Pro: a pagamento, non autorizzato.
-4. Una modifica al CMS compare sul sito entro 300 secondi (fragranze 600,
-   preferiti un'ora).
+2. Piano Vercel Pro: a pagamento, non autorizzato.
 
 ## 4. Funzionalità pubbliche
 

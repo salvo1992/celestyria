@@ -77,10 +77,12 @@ Base: `https://celestyria-7dohudb9e-salvatore-s-projects.vercel.app`
 Questa sezione sostituisce i riferimenti al deployment `dpl_BXCqyhus` del §3.
 
 Produzione: https://celestyria-teal.vercel.app
-Commit: `483a8d1` · deploy `dpl_DwYUUSXpRHohCiGB3pk8nKiayX4J` (READY) ·
-release `celestyria-483a8d1-20261214210402`.
-Il deploy automatico di `5c6c61e` è stato READY; quello di `483a8d1` è fallito
-per il limite di 12 funzioni del piano Hobby ed è passato con `forceNew=1`.
+Commit: `6ce3176` · deploy `dpl_F5RWjoN1DKieG8DEv2Wq2WddkL8r` (READY,
+automatico da GitHub) · release `celestyria-6ce3176-20261214210942`.
+Le pagine pubbliche sono ora statiche; il catalogo resta a richiesta. Il deploy
+automatico di `5c6c61e` era READY, quello di `483a8d1` è caduto sul limite di 12
+funzioni ed è passato con `forceNew=1`; dopo il passaggio allo statico due build
+automatiche consecutive (`6ce3176`) sono READY.
 
 | Controllo | Esito |
 | --- | --- |
@@ -88,15 +90,15 @@ per il limite di 12 funzioni del piano Hobby ed è passato con `forceNew=1`.
 | `next build` | PASS — 38 rotte SSG, 4 rotte dinamiche, middleware |
 | `vitest run` | PASS — 28 test |
 | 22 rotte pubbliche in locale | 200 |
-| 11 rotte nuove o modificate in produzione | 200 |
-| `/release.json` | 200, commit `483a8d1…` |
-| meta `celestyria-release` | `celestyria-483a8d1` |
+| 19 rotte pubbliche in produzione | 200 |
+| `/release.json` | 200, commit `6ce3176…` |
+| meta `celestyria-release` | `celestyria-6ce3176` |
 | Filtri `uso=decorativo` vs `uso=accensione` | insiemi di prodotti diversi |
 | `POST /api/v1/bookings` valido | 201, `CS-2612-LPFJ2` (DB locale) |
 | `POST /api/v1/bookings` colore inesistente | 422 |
 | `POST /api/v1/wishlist` valido | 201, `CS-2612-LHK54` (DB locale) |
 | `POST /api/v1/wishlist` vuoto | 422 |
-| Deploy automatico GitHub | READY su `5c6c61e`, ERROR sul limite funzioni con `483a8d1`, poi READY con `forceNew=1` |
+| Deploy automatico GitHub | READY su `6ce3176` senza `forceNew` |
 | Playwright, screenshot, Lighthouse | NON ESEGUITI |
 
 Il primo deploy automatico di questa fase (`8975156`) è fallito con
