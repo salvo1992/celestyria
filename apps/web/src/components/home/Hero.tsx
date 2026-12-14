@@ -35,19 +35,23 @@ export function Hero({
         fill
         priority
         sizes="100vw"
-        className="object-cover object-[58%_50%] sm:object-center"
+        className="object-cover object-[62%_50%] sm:object-center"
       />
       <div className="absolute inset-0 velo-scuro" aria-hidden="true" />
       <div
-        className="absolute inset-0 opacity-70"
+        className="absolute inset-0 opacity-80"
         aria-hidden="true"
         style={{
           background:
-            'radial-gradient(circle at 18% 38%, rgba(199,166,107,0.22), transparent 45%), radial-gradient(circle at 82% 78%, rgba(184,161,217,0.18), transparent 50%)',
+            'radial-gradient(circle at 16% 34%, rgba(199,166,107,0.24), transparent 42%), radial-gradient(circle at 84% 80%, rgba(184,161,217,0.2), transparent 52%)',
         }}
       />
+      <div
+        className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-notte/70 to-transparent"
+        aria-hidden="true"
+      />
 
-      {/* discrete gold particles */}
+      {/* Discrete gold particles, no layout impact. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         {[
           { top: '18%', left: '12%', delay: '0s', size: 4 },
@@ -66,9 +70,14 @@ export function Hero({
       </div>
 
       <div className="contenitore relative flex min-h-[calc(100svh-4.5rem)] flex-col justify-center py-16 sm:py-24">
-        <div className="max-w-2xl">
-          <div className="mb-8 hidden w-[190px] sm:block lg:w-[210px]">
-            <LogoMaster variant="trasparente" width={210} priority className="[filter:drop-shadow(0_6px_24px_rgba(0,0,0,0.35))]" />
+        <div className="max-w-[42rem]">
+          <div className="mb-8 hidden w-[170px] sm:block lg:w-[190px]">
+            <LogoMaster
+              variant="chiaro"
+              width={190}
+              priority
+              className="[filter:drop-shadow(0_6px_24px_rgba(0,0,0,0.35))]"
+            />
           </div>
 
           <p className="flex items-center gap-3 text-[0.625rem] font-semibold uppercase tracking-[0.32em] text-oro">
@@ -76,11 +85,13 @@ export function Hero({
             {kicker}
           </p>
 
-          <h1 className="mt-5 font-titoli text-[2.55rem] leading-[1.03] text-avorio sm:text-[3.4rem] lg:text-[4.1rem]">
+          <h1 className="mt-5 font-titoli text-[2.55rem] leading-[1.02] text-avorio sm:text-[3.4rem] lg:text-[4.25rem]">
             {title}
           </h1>
 
-          <p className="mt-6 max-w-xl text-[0.975rem] leading-[1.85] text-avorio/85 sm:text-[1.05rem]">{subtitle}</p>
+          <span className="mt-6 block h-px w-16 bg-gradient-to-r from-oro/80 to-transparent" aria-hidden="true" />
+
+          <p className="mt-5 max-w-xl text-[0.975rem] leading-[1.85] text-avorio/85 sm:text-[1.05rem]">{subtitle}</p>
 
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Link href={link(locale, ctaPrimaryHref)} className="bottone bottone-oro w-full sm:w-auto">
@@ -92,18 +103,29 @@ export function Hero({
             </Link>
           </div>
 
-          <p className="mt-8 max-w-md border-l border-oro/45 pl-4 text-[0.75rem] leading-relaxed text-avorio/60">
+          <p className="mt-9 max-w-md border-l border-oro/45 pl-4 text-[0.75rem] leading-relaxed text-avorio/65">
             {t.home.heroNote}
           </p>
         </div>
       </div>
 
-      <div className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-avorio/50 sm:flex">
-        <span className="text-[0.5625rem] uppercase tracking-[0.34em]">
-          {locale === 'it' ? 'Scorri' : 'Scroll'}
+      {/* Editorial rail: visible only where it cannot collide with the text. */}
+      <div className="pointer-events-none absolute right-8 top-1/2 hidden -translate-y-1/2 flex-col items-center gap-4 xl:flex">
+        <span className="h-16 w-px bg-gradient-to-b from-transparent to-oro/60" aria-hidden="true" />
+        <span className="[writing-mode:vertical-rl] text-[0.5625rem] font-semibold uppercase tracking-[0.4em] text-avorio/55">
+          {locale === 'it' ? 'Atelier di cera · su richiesta' : 'Wax atelier · made to order'}
         </span>
+        <span className="h-16 w-px bg-gradient-to-t from-transparent to-oro/60" aria-hidden="true" />
+      </div>
+
+      <div className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-avorio/50 sm:flex">
+        <span className="text-[0.5625rem] uppercase tracking-[0.34em]">{locale === 'it' ? 'Scorri' : 'Scroll'}</span>
         <span className="block h-10 w-px bg-gradient-to-b from-oro/70 to-transparent" aria-hidden="true" />
       </div>
+
+      <p className="absolute bottom-5 right-4 rounded-full bg-notte/45 px-3 py-1 text-[0.5rem] font-semibold uppercase tracking-[0.16em] text-avorio/65 backdrop-blur-sm sm:right-6">
+        {locale === 'it' ? 'Concept illustrativo' : 'Illustrative concept'}
+      </p>
     </section>
   );
 }

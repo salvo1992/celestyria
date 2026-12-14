@@ -28,6 +28,15 @@
   --sh-media: 0 28px 60px -34px rgba(32, 61, 50, 0.5);
   --sh-alta: 0 40px 90px -40px rgba(21, 42, 34, 0.55);
   --sh-bagliore: 0 0 60px -12px rgba(199, 166, 107, 0.45);
+  --sh-sollevata: 0 26px 55px -32px rgba(32, 61, 50, 0.55);
+  --r-xs: 2px;
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-pill: 999px;
+  --b-hair: 1px solid rgba(32, 61, 50, 0.1);
+  --sp-sezione: clamp(4rem, 8vw, 7rem);
+  --g-oro: linear-gradient(100deg, rgba(199, 166, 107, 0), rgba(199, 166, 107, 0.55), rgba(199, 166, 107, 0));
+  --tr-base: 260ms cubic-bezier(0.22, 0.61, 0.36, 1);
   --e-standard: cubic-bezier(0.22, 0.61, 0.36, 1);
   --e-entrata: cubic-bezier(0.16, 1, 0.3, 1);
   --d-rapida: 160ms;

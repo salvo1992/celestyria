@@ -1,12 +1,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Flower2, Gift, Hand, Layers, Sparkles, Star } from 'lucide-react';
+import { ArrowRight, Flower2, Gift, Hand, Layers, Star } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getDictionary } from '@celestyria/i18n';
 import type { Locale } from '@celestyria/shared-types';
 import { Hero } from '@/components/home/Hero';
 import { ProductCard } from '@/components/catalog/ProductCard';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { HomePaths } from '@/components/home/Paths';
 import { Reveal } from '@/components/ui/Reveal';
 import { LogoMaster } from '@/components/brand/Logo';
 import { ConceptBadge } from '@/components/ui/ConceptBadge';
@@ -78,13 +79,19 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             { icon: Flower2, label: locale === 'it' ? 'Cere vegetali selezionate' : 'Selected plant waxes' },
             { icon: Gift, label: locale === 'it' ? 'Confezioni su misura' : 'Bespoke packaging' },
           ].map((item) => (
-            <div key={item.label} className="flex items-center gap-3 text-[0.75rem] uppercase tracking-[0.12em] text-testo-soft">
-              <item.icon size={18} className="shrink-0 text-oro-scuro" aria-hidden="true" />
-              {item.label}
+            <div key={item.label} className="flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-oro/35 bg-oro/5">
+                <item.icon size={16} className="text-oro-scuro" aria-hidden="true" />
+              </span>
+              <span className="text-[0.6875rem] uppercase leading-snug tracking-[0.14em] text-testo-soft">
+                {item.label}
+              </span>
             </div>
           ))}
         </div>
       </section>
+
+      <HomePaths locale={locale} />
 
       {/* Collections */}
       <section className="contenitore py-20 lg:py-28">
@@ -386,94 +393,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </Link>
             </Reveal>
           ))}
-        </div>
-      </section>
-
-      {/* Editorial paths: the new public experiences, grouped in one band. */}
-      <section className="border-t border-bosco/10 bg-carta/60 py-14">
-        <div className="contenitore">
-          <Reveal>
-            <SectionHeading
-              kicker={locale === 'it' ? 'Percorsi' : 'Paths'}
-              title={locale === 'it' ? 'Da dove cominciare' : 'Where to start'}
-              body={
-                locale === 'it'
-                  ? 'Sei percorsi brevi per orientarsi: il quiz, il giardino delle fragranze, il laboratorio, le cerimonie, i regali e la tua lista.'
-                  : 'Six short paths to find your way: the quiz, the garden of fragrances, the lab, ceremonies, gifts and your list.'
-              }
-            />
-          </Reveal>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              {
-                href: '/quiz',
-                icon: Sparkles,
-                title: locale === 'it' ? 'Trova la tua candela' : 'Find your candle',
-                body:
-                  locale === 'it'
-                    ? 'Cinque domande, proposte dal catalogo reale.'
-                    : 'Five questions, suggestions from the real catalogue.',
-              },
-              {
-                href: '/fragranze',
-                icon: Flower2,
-                title: locale === 'it' ? 'Il giardino delle fragranze' : 'The garden of fragrances',
-                body:
-                  locale === 'it'
-                    ? 'Sette famiglie olfattive, collegate alle creazioni.'
-                    : 'Seven fragrance families, linked to the creations.',
-              },
-              {
-                href: '/matrimoni',
-                icon: Star,
-                title: locale === 'it' ? 'Wedding Studio' : 'Wedding Studio',
-                body:
-                  locale === 'it'
-                    ? 'Evento, palette, confezioni e dediche.'
-                    : 'Event, palette, packaging and dedications.',
-              },
-              {
-                href: '/bomboniere',
-                icon: Gift,
-                title: locale === 'it' ? 'Gift Experience' : 'Gift Experience',
-                body:
-                  locale === 'it'
-                    ? 'Composizioni regalo con più creazioni.'
-                    : 'Gift sets with several creations.',
-              },
-              {
-                href: '/preferiti',
-                icon: Hand,
-                title: locale === 'it' ? 'Lista delle Meraviglie' : 'Wish List',
-                body:
-                  locale === 'it'
-                    ? 'Salva, scegli le quantità, invia una richiesta.'
-                    : 'Save, choose quantities, send one request.',
-              },
-              {
-                href: '/laboratorio-3d',
-                icon: Layers,
-                title: locale === 'it' ? 'Laboratorio 3D' : '3D lab',
-                body:
-                  locale === 'it'
-                    ? 'Come nasce una forma nuova, passo per passo.'
-                    : 'How a new shape is born, step by step.',
-              },
-            ].map((path, index) => (
-              <Reveal key={path.href} delay={index * 50}>
-                <Link
-                  href={link(locale, path.href)}
-                  className="group flex h-full items-start gap-3 rounded-sm border border-bosco/12 bg-avorio p-4 transition-colors hover:border-oro"
-                >
-                  <path.icon size={16} className="mt-0.5 shrink-0 text-oro-scuro" aria-hidden="true" />
-                  <span>
-                    <span className="block font-titoli text-[1.15rem] leading-tight text-bosco">{path.title}</span>
-                    <span className="mt-1 block text-[0.8125rem] leading-relaxed text-testo-soft">{path.body}</span>
-                  </span>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
         </div>
       </section>
 
