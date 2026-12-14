@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getDictionary } from '@celestyria/i18n';
 import { PageHero } from '@/components/layout/PageHero';
-import { Configurator } from '@/components/configurator/Configurator';
+import { ConfiguratorModes } from '@/components/configurator/ConfiguratorModes';
 import { getSessionUser } from '@/lib/auth';
 import { getProductBySlug } from '@/lib/content';
 import { absoluteUrl, resolveLocale } from '@/lib/site';
@@ -60,7 +60,7 @@ export default async function ConfiguratorPage({
           </p>
         </div>
       ) : null}
-      <Configurator
+      <ConfiguratorModes
         locale={locale}
         t={t.configurator}
         authenticated={Boolean(user)}

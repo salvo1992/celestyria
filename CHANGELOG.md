@@ -3,6 +3,46 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 Versionamento: [SemVer](https://semver.org/lang/it/).
 
+## [1.3.0] — 2026-12-14
+
+### Added
+
+- Lista delle Meraviglie: quantità, variante e nota per creazione, selezione
+  multipla e una sola richiesta cumulativa (`POST /api/v1/wishlist`).
+- Quiz «Trova la tua candela» con cinque domande e regole sui dati del catalogo.
+- «Il giardino delle fragranze»: sette famiglie collegate alle creazioni reali.
+- «La Custode delle Meraviglie»: guida automatica con nove argomenti dichiarata
+  come non IA.
+- Configuratore rapido a tre passaggi accanto a quello avanzato da dieci, con
+  miniature illustrate per le forme.
+- Drawer dei filtri del catalogo su mobile con contatore, focus trap e URL
+  condivisibili.
+- Wedding Studio e Gift Experience: moduli contestuali con evento, palette,
+  confezione, nastro, dedica e riferimenti fotografici.
+- `public/release.json` generato al build e meta `celestyria-release`.
+- Workflow GitHub Actions per test E2E Chromium/WebKit, controlli responsive e
+  screenshot.
+
+### Changed
+
+- Le pagine pubbliche passano da `force-dynamic` a `revalidate` con
+  `generateStaticParams` sulle schede: il deployment usa quattro funzioni
+  serverless invece di quarantacinque.
+- La prenotazione mostra solo le varianti della creazione scelta, con fotografia
+  e destinazione d'uso.
+- Home: fascia «Percorsi», voci quiz e fragranze in menu e footer.
+
+### Fixed
+
+- Le creazioni decorative mostrano «Non accendere» e non più le istruzioni di
+  accensione.
+- Il server rifiuta colore, misura e profumazione non presenti nella scheda.
+- `/release.json` non viene più riscritto dal middleware di locale.
+
+### Note
+
+- Dettaglio completo, matrice e limiti: `POWERUP_2.2_REPORT.md`.
+
 ## [1.2.0] — 2026-12-14
 
 ### Added

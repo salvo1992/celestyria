@@ -6,6 +6,26 @@ Legenda: **PASS** = fatto e verificato · **FAIL** = fatto ma non funziona ·
 **BLOCKED** = non eseguibile in questo ambiente (credenziali o strumenti
 mancanti) · **TODO** = non ancora iniziato.
 
+## Power Up 2.2 — esperienza pubblica e stabilità (14 dicembre 2026)
+
+- Report di fase: `POWERUP_2.2_REPORT.md`.
+- Release distribuita: `celestyria-5c6c61e-20261214205023` su
+  https://celestyria-teal.vercel.app (deploy automatico da GitHub, READY).
+- Limite Vercel risolto alla causa: da 45 rotte a richiesta a **4 funzioni**
+  serverless (admin ×2, admin/login, API) più il middleware. **PASS**
+- `/release.json` e meta `celestyria-release`: **PASS** (produzione).
+- Lista delle Meraviglie, quiz, fragranze, Custode, configuratore rapido,
+  drawer filtri, moduli evento e regalo: **PASS** (build, typecheck, HTML, API
+  locale 201/422).
+- Creazioni decorative: «Non accendere», nessuna istruzione di accensione.
+  **PASS** (HTML).
+- Opzioni della prenotazione validate lato server. **PASS** (422 sul colore
+  inesistente).
+- Test browser, E2E, screenshot, Lighthouse, misure CLS/INP: **NON ESEGUITI**
+  (Chromium non parte: `libglib-2.0.so.0` assente, nessun root). Workflow CI
+  pronto, mai eseguito.
+- Rifinitura estetica completa (cap. 18): **NON ESEGUITA**.
+
 ## Power Up 2.1 — sito pubblico (14 dicembre 2026)
 
 - Audit del frontend pubblico: `PUBLIC_WEBSITE_AUDIT.md`.

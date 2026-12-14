@@ -71,3 +71,34 @@ Base: `https://celestyria-7dohudb9e-salvatore-s-projects.vercel.app`
 2. Nessuna verifica visiva: layout, overflow orizzontale e menu mobile non sono stati guardati.
 3. Nessuna misura di prestazioni: non sono dichiarati punteggi Lighthouse.
 4. Due richieste di test (`CS-2612-TP99E`, `CS-2612-QKKNY`) restano nel database di produzione.
+
+## 5. Aggiornamento Power Up 2.2 (14 dicembre 2026)
+
+Questa sezione sostituisce i riferimenti al deployment `dpl_BXCqyhus` del §3.
+
+Produzione: https://celestyria-teal.vercel.app
+Commit: `5c6c61e` · deploy `dpl_HBwtPxbnK6NgiYzqvWL5iegps2B5` (READY, creato
+automaticamente da GitHub) · release `celestyria-5c6c61e-20261214205023`.
+
+| Controllo | Esito |
+| --- | --- |
+| `tsc --noEmit` | PASS |
+| `next build` | PASS — 38 rotte SSG, 4 rotte dinamiche, middleware |
+| `vitest run` | PASS — 28 test |
+| 22 rotte pubbliche in locale | 200 |
+| 11 rotte nuove o modificate in produzione | 200 |
+| `/release.json` | 200, commit `5c6c61e…` |
+| meta `celestyria-release` | `celestyria-5c6c61e` |
+| Filtri `uso=decorativo` vs `uso=accensione` | insiemi di prodotti diversi |
+| `POST /api/v1/bookings` valido | 201, `CS-2612-LPFJ2` (DB locale) |
+| `POST /api/v1/bookings` colore inesistente | 422 |
+| `POST /api/v1/wishlist` valido | 201, `CS-2612-LHK54` (DB locale) |
+| `POST /api/v1/wishlist` vuoto | 422 |
+| Deploy automatico GitHub | READY senza `forceNew` |
+| Playwright, screenshot, Lighthouse | NON ESEGUITI |
+
+Il primo deploy automatico di questa fase (`8975156`) è fallito con
+`Cannot find module scripts/build-release.mjs`: lo script non era stato
+committato. Il fix è `5c6c61e`; da lì il deployment automatico funziona.
+
+Nessuna richiesta di prova è stata scritta nel database di produzione.

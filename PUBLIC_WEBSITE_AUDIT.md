@@ -84,3 +84,22 @@ Legenda stato: ✅ verificata via HTTP · ⚠️ verificata solo in parte · ⛔
 2. Provider email (Resend o equivalente) con dominio verificato SPF/DKIM/DMARC.
 3. Ragione sociale, sede, P. IVA, contatti ufficiali, social verificati.
 4. Storage per allegati (S3/R2) se si attiva il percorso foto → candela.
+
+## 7. Aggiornamento Power Up 2.2 (14 dicembre 2026)
+
+Difetti della §5 corretti in questa fase:
+
+| Difetto | Stato | Prova |
+| --- | --- | --- |
+| Filtri catalogo non in drawer su mobile | **CORRETTO** — `FilterDrawer` con contatore, focus trap, Escape, scroll interno | HTML (`desk-filters`, pulsante «Filtra»), typecheck; interazione non guardata |
+| Configuratore rapido a 3 passaggi | **CORRETTO** — modalità rapida accanto all'avanzata, stessa API | build, typecheck; invio non eseguito dal browser |
+| Richiesta cumulativa dai preferiti | **CORRETTO** — `POST /api/v1/wishlist`, una richiesta con più creazioni | 201 con codice, 422 con lista vuota |
+| Quiz, fragranze, Custode | **CORRETTI** — `/quiz`, `/fragranze`, guida automatica | pagine 200, HTML in produzione |
+| Schede decorative con istruzioni di accensione | **CORRETTO** — «Non accendere», istruzioni rimosse | HTML scheda `luce-d-autunno` |
+| Varianti non validate lato server | **CORRETTO** — `checkProductOptions` | 422 su colore inesistente |
+| Limite di 12 funzioni serverless | **RISOLTO** — 4 rotte dinamiche, deploy automatico READY | build Vercel senza `forceNew` |
+| Screenshot, Lighthouse, test cross-browser | **ANCORA APERTI** — nessun browser nella VM | workflow CI pronto |
+
+Restano aperti: rifinitura estetica completa (cap. 18), esecuzione dei test
+browser, misure Lighthouse/CLS/INP, invio reale di email, storage allegati, dati
+del titolare.
