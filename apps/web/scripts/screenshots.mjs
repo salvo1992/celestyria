@@ -7,7 +7,7 @@
  * Output:
  *   screenshots/<page>-<width>.png            viewport, one per width
  *   screenshots/full-<page>-<width>.png       full page at 390 and 1440
- *   screenshots/console-report.json           console errors and failed requests
+ *   screenshots/console-report.json           console errors, failed requests, page errors
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
@@ -59,11 +59,22 @@ mkdirSync('screenshots', { recursive: true });
 
 const browser = await chromium.launch();
 const context = await browser.newContext({ reducedMotion: 'reduce' });
+// Accept only necessary cookies so the banner does not cover the pages.
+await context.addInitScript(() => {
+  window.localStorage.setItem(
+    'celestyria:consent:v2026-01',
+    JSON.stringify({ statistics: false, marketing: false, savedAt: '2026-12-14T00:00:00.000Z' }),
+  );
+});
 const page = await context.newPage();
 
 const problems = [];
+const failures = [];
 page.on('console', (message) => {
   if (message.type() === 'error') problems.push({ type: 'console', url: page.url(), text: message.text() });
+});
+page.on('pageerror', (error) => {
+  problems.push({ type: 'pageerror', url: page.url(), text: error.message });
 });
 page.on('requestfailed', (request) => {
   problems.push({ type: 'request', url: request.url(), text: request.failure()?.errorText ?? 'failed' });
@@ -72,19 +83,32 @@ page.on('requestfailed', (request) => {
 // Resolve a real product page from the seeded catalogue.
 let productPath = '/candela/luce-d-autunno';
 await page.setViewportSize({ width: 390, height: 844 });
-await page.goto(`${base}/catalogo`, { waitUntil: 'domcontentloaded' });
-const productHref = await page.locator('a[href*="/candela/"]').first().getAttribute('href');
-if (productHref) productPath = productHref;
+try {
+  await page.goto(`${base}/catalogo`, { waitUntil: 'load', timeout: 45000 });
+  const productHref = await page.locator('a[href*="/candela/"]').first().getAttribute('href', { timeout: 8000 });
+  if (productHref) productPath = productHref;
+} catch (error) {
+  failures.push({ step: 'resolve product', text: String(error).slice(0, 300) });
+}
 
 async function shot(name, path, width, height, fullPage = false) {
-  await page.setViewportSize({ width, height });
-  await page.goto(`${base}${path}`, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(350);
-  await page.screenshot({
-    path: `screenshots/${fullPage ? 'full-' : ''}${name}-${width}.png`,
-    fullPage,
-    animations: 'disabled',
-  });
+  const file = `screenshots/${fullPage ? 'full-' : ''}${name}-${width}.png`;
+  try {
+    await page.setViewportSize({ width, height });
+    await page.goto(`${base}${path}`, { waitUntil: 'load', timeout: 45000 });
+    await page.waitForTimeout(500);
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      // Scroll through the page so lazy images are requested before the shot.
+      window.scrollTo(0, document.body.scrollHeight);
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      window.scrollTo(0, 0);
+    });
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: file, fullPage, animations: 'disabled', timeout: 45000 });
+  } catch (error) {
+    failures.push({ file, text: String(error).slice(0, 300) });
+  }
 }
 
 for (const [width, height] of viewports) {
@@ -104,17 +128,24 @@ for (const width of [390, 1440]) {
 }
 
 // The advanced configurator: switch the tab before the shot.
-await page.setViewportSize({ width: 1440, height: 900 });
-await page.goto(`${base}/crea-la-tua-candela`, { waitUntil: 'networkidle' });
-const advancedTab = page.getByRole('tab', { name: /avanzata|advanced/i });
-if (await advancedTab.count()) {
-  await advancedTab.first().click();
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: 'screenshots/configuratore-avanzato-1440.png', animations: 'disabled' });
+try {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${base}/crea-la-tua-candela`, { waitUntil: 'load', timeout: 45000 });
+  const advancedTab = page.getByRole('tab', { name: /avanzata|advanced/i });
+  if (await advancedTab.count()) {
+    await advancedTab.first().click();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: 'screenshots/configuratore-avanzato-1440.png', animations: 'disabled' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: 'screenshots/configuratore-avanzato-390.png', animations: 'disabled' });
+  }
+} catch (error) {
+  failures.push({ file: 'configuratore-avanzato', text: String(error).slice(0, 300) });
 }
-await page.setViewportSize({ width: 390, height: 844 });
-await page.screenshot({ path: 'screenshots/configuratore-avanzato-390.png', animations: 'disabled' });
 
-writeFileSync('screenshots/console-report.json', JSON.stringify(problems, null, 2));
+writeFileSync('screenshots/console-report.json', JSON.stringify({ problems, failures }, null, 2));
 await browser.close();
-console.log(`Screenshots written to screenshots/. Console and request problems: ${problems.length}.`);
+console.log(
+  `Screenshots written to screenshots/. Failures: ${failures.length}. Console and request problems: ${problems.length}.`,
+);

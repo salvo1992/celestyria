@@ -60,7 +60,7 @@ test.describe('public pages', () => {
 test.describe('catalogue filters', () => {
   test('desktop filters narrow the result count through the URL', async ({ page }) => {
     await page.goto('/catalogo', { waitUntil: 'domcontentloaded' });
-    const counter = page.locator('section [aria-live="polite"] p').first();
+    const counter = page.locator('section[aria-live="polite"] p').first();
     await expect(counter).toBeVisible();
     await page.selectOption('#desk-categoria', { index: 1 });
     await page.click('#desk-filters button[type="submit"]');
@@ -91,7 +91,7 @@ test.describe('product and variants', () => {
   test('the chosen variant travels to the booking page', async ({ page }) => {
     await page.goto('/catalogo', { waitUntil: 'domcontentloaded' });
     await page.locator('a[href*="/candela/"]').first().click();
-    const booking = page.locator('a[href*="richiedi-prenotazione"]').first();
+    const booking = page.locator('main a[href*="richiedi-prenotazione"]').first();
     const href = await booking.getAttribute('href');
     expect(href).toContain('candela=');
     await booking.click();
@@ -113,10 +113,16 @@ test.describe('wish list, quiz and custodian', () => {
     for (let step = 0; step < 5; step += 1) {
       await page.getByRole('button', { name: /avanti|next/i }).click();
     }
-    await expect(page.getByRole('heading', { level: 2 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /le tue creazioni|your creations/i })).toBeVisible();
   });
 
   test('the custodian is labelled as an automatic guide', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        'celestyria:consent:v2026-01',
+        JSON.stringify({ statistics: false, marketing: false, savedAt: '2026-12-14T00:00:00.000Z' }),
+      );
+    });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: /custode|custodian/i }).click();
     await expect(page.getByText(/non è un’intelligenza artificiale|not an ai/i)).toBeVisible();
@@ -129,10 +135,23 @@ test.describe('responsive layout', () => {
       await page.setViewportSize({ width, height: 900 });
       for (const path of ['/', '/catalogo', '/candela', '/quiz', '/fragranze', '/preferiti']) {
         await page.goto(path, { waitUntil: 'domcontentloaded' });
-        const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        );
-        expect(overflow, `${path} overflows by ${overflow}px at ${width}px`).toBeLessThanOrEqual(2);
+        const report = await page.evaluate(() => {
+          const root = document.documentElement;
+          const overflow = root.scrollWidth - root.clientWidth;
+          const limit = root.clientWidth + 1;
+          const offenders = [...document.querySelectorAll<HTMLElement>('body *')]
+            .filter((element) => {
+              const rect = element.getBoundingClientRect();
+              return rect.width > 0 && rect.right > limit;
+            })
+            .slice(0, 5)
+            .map((element) => `${element.tagName.toLowerCase()}.${String(element.className).split(' ').slice(0, 3).join('.')} right=${Math.round(element.getBoundingClientRect().right)}`);
+          return { overflow, offenders };
+        });
+        expect(
+          report.overflow,
+          `${path} overflows by ${report.overflow}px at ${width}px: ${report.offenders.join(' | ')}`,
+        ).toBeLessThanOrEqual(2);
       }
     });
   }
@@ -168,7 +187,7 @@ test.describe('api', () => {
   test('quote endpoint rejects an invalid payload', async ({ request }) => {
     const response = await request.post('/api/v1/quotes', {
       data: { projectTitle: 'x' },
-      headers: { Origin: 'http://localhost:3004' },
+      headers: { Origin: process.env.E2E_BASE_URL ?? 'http://localhost:3004' },
     });
     expect(response.status()).toBe(422);
   });
@@ -192,8 +211,36 @@ test.describe('api', () => {
   test('wish list endpoint rejects an empty list', async ({ request }) => {
     const response = await request.post('/api/v1/wishlist', {
       data: { items: [] },
-      headers: { Origin: 'http://localhost:3004' },
+      headers: { Origin: process.env.E2E_BASE_URL ?? 'http://localhost:3004' },
     });
     expect(response.status()).toBe(422);
+  });
+});
+
+test.describe('capabilities and honest wording', () => {
+  test('capabilities report uploads as unavailable', async ({ request }) => {
+    const response = await request.get('/api/v1/capabilities');
+    expect(response.status()).toBe(200);
+    const body = await response.json();
+    expect(body.uploads).toBe(false);
+  });
+
+  test('a decorative creation never shows flame-contact technical text', async ({ page }) => {
+    await page.goto('/catalogo?uso=decorativo', { waitUntil: 'domcontentloaded' });
+    await page.locator('a[href*="/candela/"]').first().click();
+    await expect(page.getByText(/non accendere|do not burn/i).first()).toBeVisible();
+    await expect(page.getByText(/non vanno a contatto con la fiamma|must not touch the flame/i)).toHaveCount(0);
+  });
+
+  test('the configurator introduces both the quick and the advanced mode', async ({ page }) => {
+    await page.goto('/crea-la-tua-candela', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText(/modalità rapida in tre passaggi|quick three-step mode/i).first()).toBeVisible();
+  });
+
+  test('the mobile menu opens and lists the catalogue', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.getByRole('button', { name: /apri il menu|open menu/i }).click();
+    await expect(page.getByRole('dialog', { name: /menu/i }).getByRole('link', { name: /catalogo|catalogue/i }).first()).toBeVisible();
   });
 });
