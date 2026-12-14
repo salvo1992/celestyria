@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Check, ImagePlus, Loader2 } from 'lucide-react';
 import type { Locale } from '@celestyria/shared-types';
 import type { CatalogueProduct } from '@/lib/content';
+import { useCapabilities } from '@/lib/use-capabilities';
 
 type Mode = 'wedding' | 'gift';
 
@@ -32,6 +33,7 @@ export function OccasionRequestForm({
   const [message, setMessage] = useState('');
   const [files, setFiles] = useState<Array<{ id: string; name: string }>>([]);
   const [uploadNote, setUploadNote] = useState('');
+  const capabilities = useCapabilities();
 
   useEffect(() => {
     if (mode !== 'gift') return;
@@ -398,19 +400,28 @@ export function OccasionRequestForm({
 
       <div className="mt-4">
         <span className="etichetta">{it ? 'Riferimenti fotografici (facoltativi)' : 'Photo references (optional)'}</span>
-        <label className="mt-1 flex cursor-pointer items-center gap-2 rounded-sm border border-dashed border-bosco/25 px-4 py-3 text-[0.8125rem] text-testo-soft hover:border-oro">
-          <ImagePlus size={16} aria-hidden="true" />
-          <span>{it ? 'Allega una fotografia o un disegno' : 'Attach a photograph or a drawing'}</span>
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp,application/pdf"
-            className="sr-only"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) void upload(file);
-            }}
-          />
-        </label>
+        {capabilities.uploads ? (
+          <label className="mt-1 flex cursor-pointer items-center gap-2 rounded-sm border border-dashed border-bosco/25 px-4 py-3 text-[0.8125rem] text-testo-soft hover:border-oro">
+            <ImagePlus size={16} aria-hidden="true" />
+            <span>{it ? 'Allega una fotografia o un disegno' : 'Attach a photograph or a drawing'}</span>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,application/pdf"
+              className="sr-only"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) void upload(file);
+              }}
+            />
+          </label>
+        ) : (
+          <p className="mt-1 flex items-start gap-2 rounded-sm border border-bosco/12 bg-perla/60 px-4 py-3 text-[0.8125rem] leading-relaxed text-testo-soft">
+            <ImagePlus size={16} className="mt-0.5 shrink-0 text-testo-muto" aria-hidden="true" />
+            {it
+              ? 'Gli allegati non sono attivi in questa fase. Puoi inviare la richiesta senza file: i riferimenti fotografici si concordano in un secondo momento con l’atelier.'
+              : 'Attachments are not active at this stage. You can send the request without files: photo references are agreed later with the atelier.'}
+          </p>
+        )}
         {files.length > 0 ? (
           <p className="mt-1 text-[0.75rem] text-testo-soft">{files.map((file) => file.name).join(', ')}</p>
         ) : null}

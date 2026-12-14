@@ -23,6 +23,7 @@ import {
 import type { Dictionary } from '@celestyria/i18n';
 import type { Locale } from '@celestyria/shared-types';
 import { FRAGRANCES, PALETTE, SHAPES, SIZE_PRESETS, shapeLabel } from '@/lib/configurator';
+import { useCapabilities } from '@/lib/use-capabilities';
 
 /**
  * Quick configurator: three steps, same backend as the advanced one.
@@ -55,6 +56,7 @@ export function QuickConfigurator({
   onSwitchToAdvanced: () => void;
 }) {
   const it = locale === 'it';
+  const capabilities = useCapabilities();
   const [step, setStep] = useState(0);
   const [shape, setShape] = useState('');
   const [idea, setIdea] = useState(suggestedProduct ? `Ispirato a ${suggestedProduct}` : '');
@@ -300,19 +302,28 @@ export function QuickConfigurator({
 
                 <div>
                   <span className="etichetta">{it ? 'Fotografia (facoltativa)' : 'Photograph (optional)'}</span>
-                  <label className="mt-1 flex cursor-pointer items-center gap-2 rounded-sm border border-dashed border-bosco/25 px-4 py-3 text-[0.8125rem] text-testo-soft hover:border-oro">
-                    <ImagePlus size={16} aria-hidden="true" />
-                    <span>{it ? 'Allega un’immagine di riferimento' : 'Attach a reference image'}</span>
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp,application/pdf"
-                      className="sr-only"
-                      onChange={(event) => {
-                        const file = event.target.files?.[0];
-                        if (file) void upload(file);
-                      }}
-                    />
-                  </label>
+                  {capabilities.uploads ? (
+                    <label className="mt-1 flex cursor-pointer items-center gap-2 rounded-sm border border-dashed border-bosco/25 px-4 py-3 text-[0.8125rem] text-testo-soft hover:border-oro">
+                      <ImagePlus size={16} aria-hidden="true" />
+                      <span>{it ? 'Allega un’immagine di riferimento' : 'Attach a reference image'}</span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,application/pdf"
+                        className="sr-only"
+                        onChange={(event) => {
+                          const file = event.target.files?.[0];
+                          if (file) void upload(file);
+                        }}
+                      />
+                    </label>
+                  ) : (
+                    <p className="mt-1 flex items-start gap-2 rounded-sm border border-bosco/12 bg-perla/60 px-4 py-3 text-[0.8125rem] leading-relaxed text-testo-soft">
+                      <ImagePlus size={16} className="mt-0.5 shrink-0 text-testo-muto" aria-hidden="true" />
+                      {it
+                        ? 'Gli allegati non sono attivi in questa fase. Puoi inviare la richiesta senza immagine: la fotografia di riferimento si concorda in un secondo momento.'
+                        : 'Attachments are not active at this stage. You can send the request without an image: the reference photograph is agreed later.'}
+                    </p>
+                  )}
                   {photo ? <p className="mt-1 text-[0.75rem] text-testo-soft">{photo.name}</p> : null}
                   {photoNote ? <p className="mt-1 text-[0.75rem] text-errore">{photoNote}</p> : null}
                 </div>

@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Check, Download, Loader2, Trash2, Upload, X } fr
 import type { Dictionary } from '@celestyria/i18n';
 import type { Locale } from '@celestyria/shared-types';
 import { CandlePreview } from './CandlePreview';
+import { useCapabilities } from '@/lib/use-capabilities';
 import {
   DRAFT_KEY,
   FRAGRANCES,
@@ -55,6 +56,7 @@ export function Configurator({
   suggestedShape?: string;
   suggestedProduct?: string;
 }) {
+  const capabilities = useCapabilities();
   const [stepIndex, setStepIndex] = useState(0);
   const [state, setState] = useState<ConfigurationState>(() => ({
     ...initialConfiguration,
@@ -656,28 +658,37 @@ export function Configurator({
                     </Link>
                   </div>
                 ) : null}
-                <label
-                  className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-sm border border-dashed border-bosco/30 bg-carta/60 px-6 py-10 text-center transition-colors ${
-                    authenticated ? 'hover:border-oro' : 'pointer-events-none opacity-50'
-                  }`}
-                >
-                  <Upload size={20} className="text-oro-scuro" aria-hidden="true" />
-                  <span className="text-[0.875rem] font-semibold text-bosco">
-                    {uploading ? t.fields.uploading : locale === 'it' ? 'Carica un file' : 'Upload a file'}
-                  </span>
-                  <span className="text-[0.75rem] text-testo-muto">{t.fields.uploadHint}</span>
-                  <input
-                    type="file"
-                    accept=".jpg,.jpeg,.png,.webp,.pdf,.stl,.obj,.3mf,.glb"
-                    className="sr-only"
-                    disabled={uploading || !authenticated}
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      if (file) void uploadFile(file);
-                      event.target.value = '';
-                    }}
-                  />
-                </label>
+                {capabilities.uploads ? (
+                  <label
+                    className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-sm border border-dashed border-bosco/30 bg-carta/60 px-6 py-10 text-center transition-colors ${
+                      authenticated ? 'hover:border-oro' : 'pointer-events-none opacity-50'
+                    }`}
+                  >
+                    <Upload size={20} className="text-oro-scuro" aria-hidden="true" />
+                    <span className="text-[0.875rem] font-semibold text-bosco">
+                      {uploading ? t.fields.uploading : locale === 'it' ? 'Carica un file' : 'Upload a file'}
+                    </span>
+                    <span className="text-[0.75rem] text-testo-muto">{t.fields.uploadHint}</span>
+                    <input
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.webp,.pdf,.stl,.obj,.3mf,.glb"
+                      className="sr-only"
+                      disabled={uploading || !authenticated}
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        if (file) void uploadFile(file);
+                        event.target.value = '';
+                      }}
+                    />
+                  </label>
+                ) : (
+                  <p className="flex items-start gap-2 rounded-sm border border-bosco/12 bg-perla/60 px-4 py-3 text-[0.8125rem] leading-relaxed text-testo-soft">
+                    <Upload size={16} className="mt-0.5 shrink-0 text-testo-muto" aria-hidden="true" />
+                    {locale === 'it'
+                      ? 'Gli allegati non sono attivi in questa fase. Puoi inviare il progetto senza file: fotografie e modelli si concordano in un secondo momento con l’atelier.'
+                      : 'Attachments are not active at this stage. You can send the project without files: photographs and models are agreed later with the atelier.'}
+                  </p>
+                )}
                 {uploadError ? <p className="mt-2 text-[0.8125rem] text-errore">{uploadError}</p> : null}
                 {uploads.length > 0 ? (
                   <ul className="mt-4 space-y-2">

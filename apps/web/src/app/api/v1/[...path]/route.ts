@@ -4,6 +4,7 @@ import * as authLogout from '@/server/api/auth-logout';
 import * as authRegister from '@/server/api/auth-register';
 import * as authSession from '@/server/api/auth-session';
 import * as bookings from '@/server/api/bookings';
+import * as capabilities from '@/server/api/capabilities';
 import * as consent from '@/server/api/consent';
 import * as contact from '@/server/api/contact';
 import * as favorites from '@/server/api/favorites';
@@ -40,6 +41,7 @@ type Route = {
 
 const routes: Route[] = [
   { match: (p) => (p.length === 1 && p[0] === 'health' ? {} : null), module: health },
+  { match: (p) => (p.length === 1 && p[0] === 'capabilities' ? {} : null), module: capabilities },
   { match: (p) => (p.length === 1 && p[0] === 'products' ? {} : null), module: products },
   { match: (p) => (p.length === 1 && p[0] === 'contact' ? {} : null), module: contact },
   { match: (p) => (p.length === 1 && p[0] === 'consent' ? {} : null), module: consent },
