@@ -6,6 +6,23 @@ Legenda: **PASS** = fatto e verificato · **FAIL** = fatto ma non funziona ·
 **BLOCKED** = non eseguibile in questo ambiente (credenziali o strumenti
 mancanti) · **TODO** = non ancora iniziato.
 
+## Power Up 2.0 — milestone 1 (14 dicembre 2026)
+
+- Audit completo e matrice dei 35 capitoli: `AUDIT_PRE_POWERUP.md`.
+- Checkpoint Git: tag `powerup2-checkpoint-1` (HEAD `8f7f91d`).
+- Percorso «Richiedi prenotazione» (`/richiedi-prenotazione`) con codice
+  univoco, persistenza in `quote_requests`, notifiche e audit log: **PASS**
+  (prova HTTP su preview e produzione, righe di test cancellate dal DB solo in
+  parte: senza credenziali Neon locali restano due richieste marcate
+  «TEST TECNICO»).
+- Richiesta informazioni contestuale nella scheda candela: **PASS**.
+- Menu principale a sette voci e rimozione delle note tecniche dall'header:
+  **PASS** (verifica HTML su produzione).
+- Scheda candela: CTA di personalizzazione solo se disponibile, dati tecnici
+  vuoti nascosti, barra azioni mobile con safe area: **PASS** (HTML).
+- Verifica visiva desktop/tablet/mobile, Lighthouse e test E2E: **BLOCKED**
+  (nessun browser nella VM).
+
 ## Cosa è completo (PASS)
 
 ### Fondamenta
