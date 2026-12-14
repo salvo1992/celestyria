@@ -1,9 +1,10 @@
 # CELESTYRIA — PUBLIC WEBSITE TEST REPORT (Power Up 2.1)
 
 Data: 14 dicembre 2026
-Ambito: sito pubblico, commit `3707374`.
-Ambiente di prova: deployment di preview Vercel con protezione bypassata.
-Ambiente di produzione: https://celestyria-teal.vercel.app
+Ambito: sito pubblico, commit `915bc61`.
+Ambiente di prova: deployment di preview Vercel `dpl_EYqMjuA` (commit `3707374`), protezione bypassata.
+Produzione: https://celestyria-teal.vercel.app, deployment `dpl_BXCqyhus` (READY, commit `915bc61`).
+Le verifiche del §2 sono state ripetute sul dominio di produzione: stesso esito.
 
 ## 1. Che cosa è stato eseguito
 
@@ -59,7 +60,7 @@ Base: `https://celestyria-7dohudb9e-salvatore-s-projects.vercel.app`
 
 ## 3. Deployment e cache
 
-- Il commit `3707374` non è stato pubblicato dal build automatico: Vercel restituisce `exceeded_serverless_functions_per_deployment` (12 funzioni, piano Hobby) quando riusa la cache di build.
+- Il build automatico del commit `3707374` è fallito con `exceeded_serverless_functions_per_deployment` (12 funzioni, piano Hobby). Il commit `915bc61` è stato invece costruito e pubblicato dal build automatico su `main` con esito READY.
 - Rimedio: `POST /v13/deployments?forceNew=1` con `deploymentId` del build fallito. Il build completo termina **READY**.
 - Le pagine pubbliche rispondono con `cache-control: private, no-cache, no-store, max-age=0, must-revalidate` e `x-vercel-cache: MISS`: nessuna cache CDN da invalidare per le pagine dinamiche.
 - Il service worker è presente come file ma non viene registrato sulle pagine pubbliche durante la prova.
