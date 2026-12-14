@@ -5,7 +5,7 @@ import { db } from '@/lib/db';
 import { products } from '@celestyria/database/schema';
 import { eq } from 'drizzle-orm';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 const staticPaths = [
   '/',

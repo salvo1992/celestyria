@@ -19,11 +19,23 @@ import { generateQuoteCode } from './quotes';
  * neither creates an order or a payment.
  */
 
-export type ProductRequestKind = 'prenotazione' | 'informazioni';
+export type ProductRequestKind = 'prenotazione' | 'informazioni' | 'lista';
+
+/** One creation inside a cumulative request from the Wish List. */
+export interface WishlistItemInput {
+  slug: string;
+  name: string;
+  quantity: number;
+  variant?: string;
+  note?: string;
+}
 
 export interface ProductRequestInput {
   kind: ProductRequestKind;
   productSlug: string;
+  items?: WishlistItemInput[];
+  /** Gift composition details: packaging, ribbon, dedication, occasion. */
+  gift?: Record<string, string | undefined>;
   productName: string;
   variant?: string;
   color?: string;
@@ -48,6 +60,13 @@ export interface CreatedProductRequest {
 const TITLES: Record<ProductRequestKind, { it: string; en: string }> = {
   prenotazione: { it: 'Richiesta di prenotazione', en: 'Booking request' },
   informazioni: { it: 'Richiesta informazioni', en: 'Information request' },
+  lista: { it: 'Richiesta dalla Lista delle Meraviglie', en: 'Request from the Wish List' },
+};
+
+const SOURCE_PAGES: Record<ProductRequestKind, string> = {
+  prenotazione: 'richiedi-prenotazione',
+  informazioni: 'richiesta-informazioni',
+  lista: 'preferiti',
 };
 
 export async function createProductRequest(
@@ -69,16 +88,19 @@ export async function createProductRequest(
   }
 
   const code = generateQuoteCode();
-  const configuration = {
-    kind: input.kind,
-    productSlug: input.productSlug,
-    productName: input.productName,
-    variant: input.variant || null,
-    color: input.color || null,
-    size: input.size || null,
-    packaging: input.packaging || null,
-    message: input.kind === 'informazioni' ? input.notes || null : null,
-  };
+  const configuration =
+    input.kind === 'lista'
+      ? { kind: 'lista', items: input.items ?? [], gift: input.gift ?? null }
+      : {
+          kind: input.kind,
+          productSlug: input.productSlug,
+          productName: input.productName,
+          variant: input.variant || null,
+          color: input.color || null,
+          size: input.size || null,
+          packaging: input.packaging || null,
+          message: input.kind === 'informazioni' ? input.notes || null : null,
+        };
 
   const [created] = await db
     .insert(quoteRequests)
@@ -88,7 +110,7 @@ export async function createProductRequest(
       customerName: input.customerName,
       customerEmail: input.customerEmail,
       customerPhone: input.customerPhone || null,
-      sourcePage: input.kind === 'prenotazione' ? 'richiedi-prenotazione' : 'richiesta-informazioni',
+      sourcePage: SOURCE_PAGES[input.kind],
       notes: input.notes || null,
       configuration,
       quantity: input.quantity,
@@ -115,7 +137,12 @@ export async function createProductRequest(
     await db.insert(notifications).values({
       userId: staffId,
       audience: 'atelier',
-      kind: input.kind === 'prenotazione' ? 'prenotazione_nuova' : 'informazioni_nuove',
+      kind:
+        input.kind === 'prenotazione'
+          ? 'prenotazione_nuova'
+          : input.kind === 'lista'
+            ? 'richiesta_ricevuta'
+            : 'informazioni_nuove',
       title: `${TITLES[input.kind].it} ${created.code}`,
       body: `${input.customerName} — ${input.productName}`,
       url: `/admin/richieste/${created.id}`,
@@ -138,10 +165,11 @@ export async function createProductRequest(
 
   await db.insert(auditLogs).values({
     actorId: user?.id ?? null,
-    action: input.kind === 'prenotazione' ? 'booking.create' : 'information.create',
+    action:
+      input.kind === 'prenotazione' ? 'booking.create' : input.kind === 'lista' ? 'wishlist.create' : 'information.create',
     entity: 'quote_requests',
     entityId: created.id,
-    payload: { code: created.code, productSlug: input.productSlug },
+    payload: { code: created.code, productSlug: input.productSlug, items: input.items?.length ?? 0 },
   });
 
   await sendEmail({

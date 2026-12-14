@@ -13,10 +13,20 @@ import { ProductQuestionForm } from '@/components/forms/ProductQuestionForm';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { ShareButton } from '@/components/catalog/ShareButton';
 import { bookingCopy } from '@/content/booking';
-import { getCategories, getProductBySlug, getRelatedProducts } from '@/lib/content';
+import { getCatalogue, getCategories, getProductBySlug, getRelatedProducts } from '@/lib/content';
 import { absoluteUrl, link, resolveLocale } from '@/lib/site';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
+
+/** Prerendered at build so the card is served as a static page, not a function. */
+export async function generateStaticParams() {
+  try {
+    const { items } = await getCatalogue({ perPagina: 48 }, 'it');
+    return items.map((product) => ({ slug: product.slug }));
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({
   params,
@@ -74,6 +84,8 @@ export default async function ProductPage({
   }));
 
   const bookingLabel = locale === 'it' ? 'Richiedi prenotazione' : 'Request a booking';
+  // One flag, used everywhere: a decorative creation never gets burning advice.
+  const decorative = product.decorativeOnly || !product.burnable;
 
   const priceLabel =
     product.priceMode === 'nascosto'
@@ -115,7 +127,7 @@ export default async function ProductPage({
               {categoryName}
             </Link>
             {product.isNew ? <span className="badge badge-lilla">{t.common.new}</span> : null}
-            {product.decorativeOnly || !product.burnable ? (
+            {decorative ? (
               <span className="badge bg-carta text-testo-soft">
                 {locale === 'it' ? 'Solo decorativo' : 'Decorative only'}
               </span>
@@ -136,6 +148,15 @@ export default async function ProductPage({
               <ShareButton label={t.common.share} copiedLabel={t.common.shareCopied} title={name} />
             </div>
           </div>
+
+          {decorative ? (
+            <p className="mt-5 flex items-start gap-2 rounded-sm border border-errore/30 bg-errore/5 p-3 text-[0.8125rem] leading-relaxed text-errore">
+              <ShieldAlert size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+              {locale === 'it'
+                ? 'Non accendere: è una creazione decorativa. Non ha stoppino utilizzabile e non va avvicinata a una fiamma.'
+                : 'Do not burn: this is a decorative creation. It has no usable wick and must not go near a flame.'}
+            </p>
+          ) : null}
 
           <ProductActions
             locale={locale}
@@ -190,16 +211,27 @@ export default async function ProductPage({
               </dl>
             </Accordion>
             <Accordion title={t.product.safety}>
-              <p>{t.product.safetyText}</p>
-              <p className="mt-3">
-                {product.decorativeOnly || !product.burnable
-                  ? locale === 'it'
-                    ? 'Questa creazione è destinata alla sola decorazione: non va accesa.'
-                    : 'This creation is for decoration only: do not burn it.'
-                  : locale === 'it'
-                    ? 'Questa creazione è adatta all’accensione, con le dovute precauzioni.'
-                    : 'This creation is suitable for burning, with the necessary precautions.'}
-              </p>
+              {decorative ? (
+                <>
+                  <p className="font-semibold text-errore">
+                    {locale === 'it' ? 'Non accendere.' : 'Do not burn.'}
+                  </p>
+                  <p className="mt-2">
+                    {locale === 'it'
+                      ? 'Questa creazione è destinata alla sola decorazione: non ha stoppino utilizzabile, non va accesa e non va avvicinata a una fiamma o a una fonte di calore. Tienila lontana da tessuti e da superfici calde.'
+                      : 'This creation is for decoration only: it has no usable wick, must not be burned and must not go near a flame or a heat source. Keep it away from fabrics and hot surfaces.'}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p>{t.product.safetyText}</p>
+                  <p className="mt-3">
+                    {locale === 'it'
+                      ? 'Questa creazione è adatta all’accensione, con le dovute precauzioni: non lasciarla incustodita e non superare le due ore per accensione.'
+                      : 'This creation is suitable for burning, with the necessary precautions: never leave it unattended and do not burn it for more than two hours at a time.'}
+                  </p>
+                </>
+              )}
             </Accordion>
           </div>
 

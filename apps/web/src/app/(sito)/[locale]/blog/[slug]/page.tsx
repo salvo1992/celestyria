@@ -6,10 +6,19 @@ import { ArrowLeft } from 'lucide-react';
 import { getDictionary } from '@celestyria/i18n';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { ConceptBadge } from '@/components/ui/ConceptBadge';
-import { getBlogPost } from '@/lib/content';
+import { getBlogPost, getBlogPosts } from '@/lib/content';
 import { absoluteUrl, formatDate, link, resolveLocale } from '@/lib/site';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  try {
+    const posts = await getBlogPosts(50);
+    return posts.map((post) => ({ slug: post.slug }));
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({
   params,

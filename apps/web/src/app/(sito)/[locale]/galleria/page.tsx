@@ -5,7 +5,7 @@ import { GalleryGrid } from '@/components/gallery/GalleryGrid';
 import { getGalleryImages } from '@/lib/content';
 import { absoluteUrl, link, resolveLocale } from '@/lib/site';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -32,6 +32,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
     url: image.url,
     alt: (locale === 'it' ? image.altIt : image.altEn) ?? (locale === 'it' ? 'Concept illustrativo' : 'Illustrative concept'),
     isConcept: image.isAiConcept,
+    productSlug: null,
   }));
 
   return (
@@ -49,7 +50,24 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
         {items.length === 0 ? (
           <p className="py-16 text-center text-testo-soft">{t.common.noResults}</p>
         ) : (
-          <GalleryGrid items={items} conceptLabel={t.common.conceptShort} />
+          <GalleryGrid
+            items={items}
+            conceptLabel={t.common.conceptShort}
+            labels={{
+              all: locale === 'it' ? 'Tutte' : 'All',
+              photos: locale === 'it' ? 'Fotografie' : 'Photographs',
+              concepts: locale === 'it' ? 'Concept IA' : 'AI concepts',
+              ask:
+                locale === 'it'
+                  ? 'Chiedi una creazione come questa'
+                  : 'Ask for a creation like this',
+              zoom: locale === 'it' ? 'Ingrandisci' : 'Zoom',
+              swipe:
+                locale === 'it'
+                  ? 'Scorri per cambiare immagine'
+                  : 'Swipe to change image',
+            }}
+          />
         )}
         <p className="mt-8 text-[0.75rem] text-testo-muto">{t.gallery.conceptNotice}</p>
       </div>

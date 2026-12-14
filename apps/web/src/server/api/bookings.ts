@@ -1,6 +1,7 @@
 import { bookingRequestSchema } from '@celestyria/validation';
 import { getSessionUser } from '@/lib/auth';
 import { createProductRequest } from '@/lib/product-requests';
+import { checkProductOptions } from '@/lib/product-options';
 import { clientKey, isSameOrigin, jsonError, jsonOk, rateLimit } from '@/lib/security';
 
 export const runtime = 'nodejs';
@@ -35,6 +36,17 @@ export async function POST(request: Request) {
     return jsonError('Scegli una data futura.', 422, {
       issues: { desiredDate: ['Scegli una data futura.'] },
     });
+  }
+
+  // The catalogue decides: the URL is only a suggestion.
+  const check = await checkProductOptions({
+    productSlug: parsed.data.productSlug,
+    color: parsed.data.color || undefined,
+    size: parsed.data.size || undefined,
+    fragrance: parsed.data.variant || undefined,
+  });
+  if (Object.keys(check.issues).length > 0) {
+    return jsonError('Controlla le opzioni scelte.', 422, { issues: check.issues });
   }
 
   const user = await getSessionUser();

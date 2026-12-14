@@ -57,6 +57,11 @@ export default async function BookingPage({
   const products = catalogue.items.map((product) => ({
     slug: product.slug,
     name: locale === 'it' ? product.nameIt : product.nameEn,
+    image: product.media[0]?.url,
+    colors: product.colors,
+    sizes: product.sizes,
+    fragrances: product.fragrance,
+    decorativeOnly: product.decorativeOnly || !product.burnable,
   }));
   const initial = products.find((product) => product.slug === candela)?.slug;
 

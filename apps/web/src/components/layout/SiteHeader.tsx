@@ -14,6 +14,8 @@ export interface HeaderLabels {
   favorites: string;
   account: string;
   create: string;
+  quiz: string;
+  fragrances: string;
   collections: string;
   catalog: string;
   lab: string;
@@ -52,6 +54,8 @@ const mobileItems = (labels: HeaderLabels) => [
   { href: '/collezioni', label: labels.collections },
   { href: '/catalogo', label: labels.catalog },
   { href: '/crea-la-tua-candela', label: labels.create },
+  { href: '/quiz', label: labels.quiz },
+  { href: '/fragranze', label: labels.fragrances },
   { href: '/bomboniere', label: labels.events },
   { href: '/laboratorio-3d', label: labels.lab },
   { href: '/chi-siamo', label: labels.atelier },

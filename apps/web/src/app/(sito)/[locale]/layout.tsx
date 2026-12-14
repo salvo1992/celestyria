@@ -3,10 +3,12 @@ import { notFound } from 'next/navigation';
 import localFont from 'next/font/local';
 import { getDictionary, isLocale, locales } from '@celestyria/i18n';
 import { SITE_NAME, absoluteUrl, resolveLocale } from '@/lib/site';
+import { releaseId } from '@/lib/release';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { CookieBanner } from '@/components/ui/CookieBanner';
 import { PwaRegister } from '@/components/pwa/PwaRegister';
+import { Custode } from '@/components/custode/Custode';
 import '../../globals.css';
 
 // Fonts are self-hosted in src/app/fonts: the Google loader downloads them at
@@ -60,6 +62,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     },
     description: t.seo.homeDescription,
     applicationName: SITE_NAME,
+    other: { 'celestyria-release': releaseId() },
     alternates: {
       canonical,
       languages: {
@@ -135,6 +138,8 @@ export default async function LocaleLayout({
             favorites: t.nav.favorites,
             account: t.nav.account,
             create: t.cta.create,
+            quiz: t.nav.quiz,
+            fragrances: t.nav.fragrances,
             collections: t.nav.collections,
             catalog: t.nav.catalog,
             lab: t.nav.lab,
@@ -172,6 +177,7 @@ export default async function LocaleLayout({
           {children}
         </main>
         <SiteFooter locale={locale} prefix={prefix} />
+        <Custode locale={locale} label={locale === 'it' ? 'La Custode' : 'The Custodian'} />
         <CookieBanner
           labels={{
             title: t.cookie.title,

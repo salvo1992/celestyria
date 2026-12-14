@@ -81,6 +81,8 @@ export const it = {
     contact: 'Contatti',
     quote: 'Preventivo',
     favorites: 'Preferiti',
+    quiz: 'Trova la tua candela',
+    fragrances: 'Fragranze',
     account: 'Account',
     search: 'Cerca',
     menu: 'Menu',

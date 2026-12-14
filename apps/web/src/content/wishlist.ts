@@ -1,0 +1,86 @@
+import type { Locale } from '@celestyria/shared-types';
+
+/** Copy for the Wish List («Lista delle Meraviglie»). Never a cart. */
+export function wishlistCopy(locale: Locale) {
+  return locale === 'it'
+    ? {
+        kicker: 'Lista delle Meraviglie',
+        title: 'Lista delle Meraviglie',
+        intro:
+          'Le creazioni che hai salvato. Scegli quelle che ti interessano, indica la quantità e aggiungi una nota: l’atelier riceve una sola richiesta con tutto quello che hai scelto. Non è un carrello e non comporta pagamenti.',
+        empty: 'La tua Lista delle Meraviglie è vuota.',
+        emptyCta: 'Esplora il catalogo',
+        guestNote: 'La lista vive in questo browser: non serve un account.',
+        loading: 'Caricamento della lista…',
+        remove: 'Rimuovi',
+        removed: 'Rimosso dalla lista',
+        select: 'Includi nella richiesta',
+        quantity: 'Quantità',
+        variant: 'Variante',
+        noVariant: 'Nessuna preferenza',
+        note: 'Nota per questa creazione',
+        notePlaceholder: 'Dedica, colore, dettaglio…',
+        summaryTitle: 'Riepilogo della richiesta',
+        summaryEmpty: 'Seleziona almeno una creazione per comporre la richiesta.',
+        summaryCount: 'Creazioni selezionate',
+        summaryQuantity: 'Pezzi in totale',
+        selectedAll: 'Seleziona tutte',
+        clearSelection: 'Deseleziona',
+        name: 'Nome e cognome',
+        email: 'Email',
+        phone: 'Telefono (facoltativo)',
+        notes: 'Note generali (facoltative)',
+        privacy: 'Ho letto l’informativa privacy e accetto di essere contattato per questa richiesta.',
+        submit: 'Invia la richiesta',
+        sending: 'Invio in corso…',
+        successTitle: 'Richiesta registrata',
+        successBody:
+          'L’atelier ha ricevuto la tua lista e risponderà con disponibilità e tempi. Nessun pagamento è stato richiesto.',
+        codeLabel: 'Codice richiesta',
+        error: 'Invio non riuscito. Controlla i dati e riprova.',
+        noPrice: 'Nessun prezzo è calcolato in questa lista: l’atelier risponde con una proposta.',
+        requiredHint: 'I campi con * sono obbligatori.',
+        backToCatalogue: 'Torna al catalogo',
+      }
+    : {
+        kicker: 'Wish List',
+        title: 'Wish List',
+        intro:
+          'The creations you saved. Pick the ones you care about, set a quantity and add a note: the atelier receives one request with everything you chose. It is not a cart and asks for no payment.',
+        empty: 'Your Wish List is empty.',
+        emptyCta: 'Browse the catalogue',
+        guestNote: 'The list lives in this browser: no account needed.',
+        loading: 'Loading the list…',
+        remove: 'Remove',
+        removed: 'Removed from the list',
+        select: 'Include in the request',
+        quantity: 'Quantity',
+        variant: 'Variant',
+        noVariant: 'No preference',
+        note: 'Note for this creation',
+        notePlaceholder: 'Dedication, colour, detail…',
+        summaryTitle: 'Request summary',
+        summaryEmpty: 'Select at least one creation to build the request.',
+        summaryCount: 'Selected creations',
+        summaryQuantity: 'Pieces in total',
+        selectedAll: 'Select all',
+        clearSelection: 'Clear',
+        name: 'Full name',
+        email: 'Email',
+        phone: 'Phone (optional)',
+        notes: 'General notes (optional)',
+        privacy: 'I have read the privacy notice and agree to be contacted about this request.',
+        submit: 'Send the request',
+        sending: 'Sending…',
+        successTitle: 'Request registered',
+        successBody:
+          'The atelier received your list and will reply with availability and timing. No payment was requested.',
+        codeLabel: 'Request code',
+        error: 'Sending failed. Check your data and try again.',
+        noPrice: 'No price is calculated in this list: the atelier replies with a proposal.',
+        requiredHint: 'Fields marked * are required.',
+        backToCatalogue: 'Back to the catalogue',
+      };
+}
+
+export type WishlistCopy = ReturnType<typeof wishlistCopy>;

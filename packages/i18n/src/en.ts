@@ -83,6 +83,8 @@ export const en: Dictionary = {
     contact: 'Contact',
     quote: 'Quote',
     favorites: 'Favourites',
+    quiz: 'Find your candle',
+    fragrances: 'Fragrances',
     account: 'Account',
     search: 'Search',
     menu: 'Menu',

@@ -1,6 +1,7 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import type { Locale } from '@celestyria/shared-types';
 import type { BookingCopy } from '@/content/booking';
@@ -8,8 +9,18 @@ import type { BookingCopy } from '@/content/booking';
 export interface BookingProduct {
   slug: string;
   name: string;
+  image?: string;
+  colors: string[];
+  sizes: string[];
+  fragrances: string[];
+  decorativeOnly: boolean;
 }
 
+/**
+ * Booking request. The options are the ones the chosen creation really offers,
+ * so a client can never ask for a colour or a size that does not exist.
+ * The server checks the same values again.
+ */
 export function BookingForm({
   locale,
   labels,
@@ -31,7 +42,10 @@ export function BookingForm({
 }) {
   const [status, setStatus] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
   const [code, setCode] = useState('');
+  const [slug, setSlug] = useState(initialSlug ?? '');
   const keyRef = useRef('');
+
+  const current = useMemo(() => products.find((item) => item.slug === slug) ?? null, [products, slug]);
 
   const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -40,10 +54,10 @@ export function BookingForm({
     if (!keyRef.current) keyRef.current = crypto.randomUUID();
     setStatus('loading');
 
-    const slug = String(data.get('productSlug') ?? '');
+    const chosen = String(data.get('productSlug') ?? '');
     const payload = {
-      productSlug: slug,
-      productName: products.find((item) => item.slug === slug)?.name ?? '',
+      productSlug: chosen,
+      productName: products.find((item) => item.slug === chosen)?.name ?? '',
       variant: String(data.get('variant') ?? ''),
       color: String(data.get('color') ?? ''),
       size: String(data.get('size') ?? ''),
@@ -97,10 +111,14 @@ export function BookingForm({
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <p className="text-[0.75rem] text-testo-muto">{labels.requiredHint}</p>
       <label className="block">
-        <span className="etichetta">
-          {labels.product} *
-        </span>
-        <select name="productSlug" required defaultValue={initialSlug ?? ''} className="campo">
+        <span className="etichetta">{labels.product} *</span>
+        <select
+          name="productSlug"
+          required
+          value={slug}
+          onChange={(event) => setSlug(event.target.value)}
+          className="campo"
+        >
           <option value="" disabled>
             {labels.productPlaceholder}
           </option>
@@ -112,25 +130,64 @@ export function BookingForm({
         </select>
       </label>
 
+      {current ? (
+        <div className="flex items-center gap-3 rounded-sm border border-bosco/10 bg-carta/70 p-3">
+          {current.image ? (
+            <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-sm bg-avorio-scuro/40">
+              <Image src={current.image} alt={current.name} fill sizes="56px" className="object-cover" />
+            </div>
+          ) : null}
+          <div className="min-w-0">
+            <p className="font-titoli text-[1.05rem] leading-tight text-bosco">{current.name}</p>
+            <p className="text-[0.6875rem] uppercase tracking-[0.14em] text-testo-muto">
+              {current.decorativeOnly ? labels.decorativeNote : labels.burnableNote}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       <div className="grid gap-4 sm:grid-cols-2">
-        <label>
-          <span className="etichetta">{labels.variant}</span>
-          <input
-            name="variant"
-            maxLength={120}
-            placeholder={labels.variantHint}
-            defaultValue={initialVariant ?? ''}
-            className="campo"
-          />
-        </label>
-        <label>
-          <span className="etichetta">{labels.color}</span>
-          <input name="color" maxLength={80} defaultValue={initialColor ?? ''} className="campo" />
-        </label>
-        <label>
-          <span className="etichetta">{labels.size}</span>
-          <input name="size" maxLength={80} defaultValue={initialSize ?? ''} className="campo" />
-        </label>
+        {current && current.colors.length > 0 ? (
+          <label>
+            <span className="etichetta">{labels.color}</span>
+            <select name="color" defaultValue={initialColor ?? ''} className="campo">
+              <option value="">{labels.noPreference}</option>
+              {current.colors.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+        {current && current.sizes.length > 0 ? (
+          <label>
+            <span className="etichetta">{labels.size}</span>
+            <select name="size" defaultValue={initialSize ?? ''} className="campo">
+              <option value="">{labels.noPreference}</option>
+              {current.sizes.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+        {current && current.fragrances.length > 0 ? (
+          <label>
+            <span className="etichetta">{labels.fragrance}</span>
+            <select name="variant" defaultValue={initialVariant ?? ''} className="campo">
+              <option value="">{labels.noPreference}</option>
+              {current.fragrances.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <input type="hidden" name="variant" value="" />
+        )}
         <label>
           <span className="etichetta">
             {labels.quantity} *

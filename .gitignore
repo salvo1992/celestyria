@@ -36,3 +36,4 @@ exports/*.zip
 exports/*.bundle
 
 .vercel
+apps/web/public/release.json

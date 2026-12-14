@@ -1,6 +1,7 @@
 import { informationRequestSchema } from '@celestyria/validation';
 import { getSessionUser } from '@/lib/auth';
 import { createProductRequest } from '@/lib/product-requests';
+import { checkProductOptions } from '@/lib/product-options';
 import { clientKey, isSameOrigin, jsonError, jsonOk, rateLimit } from '@/lib/security';
 
 export const runtime = 'nodejs';
@@ -26,6 +27,16 @@ export async function POST(request: Request) {
     });
   }
   if (parsed.data.website) return jsonOk({ ok: true }); // honeypot: silently ignore bots
+
+  const check = await checkProductOptions({
+    productSlug: parsed.data.productSlug,
+    color: parsed.data.color || undefined,
+    size: parsed.data.size || undefined,
+    fragrance: parsed.data.variant || undefined,
+  });
+  if (Object.keys(check.issues).length > 0) {
+    return jsonError('Controlla le opzioni scelte.', 422, { issues: check.issues });
+  }
 
   const user = await getSessionUser();
   const created = await createProductRequest(

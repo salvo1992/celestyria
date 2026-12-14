@@ -2,14 +2,15 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { getDictionary } from '@celestyria/i18n';
-import type { Locale } from '@celestyria/shared-types';
 import { ProductCard } from '@/components/catalog/ProductCard';
+import { FilterDrawer } from '@/components/catalog/FilterDrawer';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
-import { SectionHeading } from '@/components/ui/SectionHeading';
 import { getCatalogue, getCategories, getCollections, getFilterFacets } from '@/lib/content';
 import { absoluteUrl, link, resolveLocale } from '@/lib/site';
 
-export const dynamic = 'force-dynamic';
+// Search params make this route dynamic: every filter combination is its own
+// shareable URL, so there is nothing to cache here.
+export const revalidate = 0;
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -54,8 +55,18 @@ export default async function CataloguePage({
     occasione: single(sp.occasione),
     profumazione: single(sp.profumazione),
     stile: single(sp.stile),
-    personalizzabile: single(sp.personalizzabile) === 'si' ? ('si' as const) : single(sp.personalizzabile) === 'no' ? ('no' as const) : undefined,
-    uso: single(sp.uso) === 'decorativo' ? ('decorativo' as const) : single(sp.uso) === 'accensione' ? ('accensione' as const) : undefined,
+    personalizzabile:
+      single(sp.personalizzabile) === 'si'
+        ? ('si' as const)
+        : single(sp.personalizzabile) === 'no'
+          ? ('no' as const)
+          : undefined,
+    uso:
+      single(sp.uso) === 'decorativo'
+        ? ('decorativo' as const)
+        : single(sp.uso) === 'accensione'
+          ? ('accensione' as const)
+          : undefined,
     ordina:
       single(sp.ordina) === 'nome' || single(sp.ordina) === 'nome-desc'
         ? (single(sp.ordina) as 'nome' | 'nome-desc')
@@ -96,25 +107,147 @@ export default async function CataloguePage({
     return link(locale, `/catalogo${query ? `?${query}` : ''}`);
   };
 
+  const form = (prefix: string) => (
+    <form action={link(locale, '/catalogo')} method="get" className="space-y-4" id={`${prefix}-filters`}>
+      <div>
+        <label htmlFor={`${prefix}-q`} className="etichetta">
+          {t.common.search}
+        </label>
+        <input
+          id={`${prefix}-q`}
+          name="q"
+          type="search"
+          defaultValue={filters.q ?? ''}
+          placeholder={t.catalog.searchPlaceholder}
+          className="campo !py-2.5 !text-[0.875rem]"
+        />
+      </div>
+
+      <Select
+        id={`${prefix}-categoria`}
+        name="categoria"
+        label={t.catalog.category}
+        value={filters.categoria ?? ''}
+        options={categories.map((item) => ({
+          value: item.slug,
+          label: locale === 'it' ? item.nameIt : item.nameEn,
+        }))}
+      />
+      <Select
+        id={`${prefix}-collezione`}
+        name="collezione"
+        label={t.catalog.collection}
+        value={filters.collezione ?? ''}
+        options={collections.map((item) => ({
+          value: item.slug,
+          label: locale === 'it' ? item.nameIt : item.nameEn,
+        }))}
+      />
+      <Select
+        id={`${prefix}-materiale`}
+        name="materiale"
+        label={t.catalog.material}
+        value={filters.materiale ?? ''}
+        options={facets.materials.map((value) => ({ value, label: value }))}
+      />
+      <Select
+        id={`${prefix}-colore`}
+        name="colore"
+        label={t.catalog.color}
+        value={filters.colore ?? ''}
+        options={facets.colors.map((value) => ({ value, label: value }))}
+      />
+      <Select
+        id={`${prefix}-profumazione`}
+        name="profumazione"
+        label={t.catalog.fragrance}
+        value={filters.profumazione ?? ''}
+        options={facets.fragrances.map((value) => ({ value, label: value }))}
+      />
+      <Select
+        id={`${prefix}-occasione`}
+        name="occasione"
+        label={t.catalog.occasion}
+        value={filters.occasione ?? ''}
+        options={facets.occasions.map((value) => ({ value, label: value }))}
+      />
+      <Select
+        id={`${prefix}-stile`}
+        name="stile"
+        label={t.catalog.style}
+        value={filters.stile ?? ''}
+        options={facets.styles.map((value) => ({ value, label: value }))}
+      />
+      <Select
+        id={`${prefix}-dimensione`}
+        name="dimensione"
+        label={t.catalog.size}
+        value={filters.dimensione ?? ''}
+        options={facets.sizes.map((value) => ({ value, label: value }))}
+      />
+      <Select
+        id={`${prefix}-personalizzabile`}
+        name="personalizzabile"
+        label={t.catalog.customizable}
+        value={filters.personalizzabile ?? ''}
+        options={[
+          { value: 'si', label: t.common.yes },
+          { value: 'no', label: t.common.no },
+        ]}
+      />
+      <Select
+        id={`${prefix}-uso`}
+        name="uso"
+        label={t.catalog.usage}
+        value={filters.uso ?? ''}
+        options={[
+          { value: 'accensione', label: t.catalog.burnable },
+          { value: 'decorativo', label: t.catalog.decorative },
+        ]}
+      />
+      <Select
+        id={`${prefix}-ordina`}
+        name="ordina"
+        label={t.catalog.sort}
+        value={filters.ordina}
+        options={[
+          { value: 'novita', label: t.catalog.sortNew },
+          { value: 'nome', label: t.catalog.sortName },
+          { value: 'nome-desc', label: t.catalog.sortNameDesc },
+        ]}
+      />
+
+      <div className="flex flex-col gap-2 pt-1">
+        <button type="submit" className="bottone bottone-primario w-full !py-2.5 !text-[0.6875rem]">
+          {t.catalog.filterTitle}
+        </button>
+        {activeCount > 0 || filters.q ? (
+          <Link
+            href={link(locale, '/catalogo')}
+            className="inline-flex items-center justify-center gap-1 text-[0.6875rem] uppercase tracking-[0.14em] text-testo-muto hover:text-bosco"
+          >
+            <X size={12} aria-hidden="true" /> {t.catalog.clearAll}
+          </Link>
+        ) : null}
+      </div>
+    </form>
+  );
+
   return (
     <div className="pb-24">
       <header className="border-b border-bosco/10 bg-perla/60">
         <div className="contenitore py-10 lg:py-14">
           <Breadcrumbs
             locale={locale}
-            items={[
-              { label: t.nav.home, href: link(locale, '/') },
-              { label: t.catalog.title },
-            ]}
+            items={[{ label: t.nav.home, href: link(locale, '/') }, { label: t.catalog.title }]}
           />
           <h1 className="mt-5 font-titoli text-[2.2rem] leading-tight text-bosco sm:text-[3rem]">{t.catalog.title}</h1>
           <p className="mt-3 max-w-2xl text-[0.9375rem] leading-relaxed text-testo-soft">{t.catalog.intro}</p>
         </div>
       </header>
 
-      <div className="contenitore mt-10 grid gap-10 lg:grid-cols-[17rem_1fr]">
-        {/* Filters — a plain GET form, usable without JavaScript */}
-        <aside aria-label={t.catalog.filters} className="lg:sticky lg:top-28 lg:self-start">
+      <div className="contenitore mt-8 grid gap-8 lg:mt-10 lg:grid-cols-[17rem_1fr] lg:gap-10">
+        <aside aria-label={t.catalog.filters} className="hidden lg:sticky lg:top-28 lg:block lg:self-start">
           <details open className="scheda p-5">
             <summary className="flex cursor-pointer list-none items-center justify-between text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-bosco">
               <span className="flex items-center gap-2">
@@ -123,142 +256,41 @@ export default async function CataloguePage({
               </span>
               <ChevronDown size={15} aria-hidden="true" />
             </summary>
-
-            <form action={link(locale, '/catalogo')} method="get" className="mt-5 space-y-4">
-              <div>
-                <label htmlFor="filter-q" className="etichetta">
-                  {t.common.search}
-                </label>
-                <input
-                  id="filter-q"
-                  name="q"
-                  type="search"
-                  defaultValue={filters.q ?? ''}
-                  placeholder={t.catalog.searchPlaceholder}
-                  className="campo !py-2.5 !text-[0.875rem]"
-                />
-              </div>
-
-              <Select
-                id="filter-categoria"
-                name="categoria"
-                label={t.catalog.category}
-                value={filters.categoria ?? ''}
-                options={categories.map((item) => ({
-                  value: item.slug,
-                  label: locale === 'it' ? item.nameIt : item.nameEn,
-                }))}
-              />
-              <Select
-                id="filter-collezione"
-                name="collezione"
-                label={t.catalog.collection}
-                value={filters.collezione ?? ''}
-                options={collections.map((item) => ({
-                  value: item.slug,
-                  label: locale === 'it' ? item.nameIt : item.nameEn,
-                }))}
-              />
-              <Select
-                id="filter-materiale"
-                name="materiale"
-                label={t.catalog.material}
-                value={filters.materiale ?? ''}
-                options={facets.materials.map((value) => ({ value, label: value }))}
-              />
-              <Select
-                id="filter-colore"
-                name="colore"
-                label={t.catalog.color}
-                value={filters.colore ?? ''}
-                options={facets.colors.map((value) => ({ value, label: value }))}
-              />
-              <Select
-                id="filter-profumazione"
-                name="profumazione"
-                label={t.catalog.fragrance}
-                value={filters.profumazione ?? ''}
-                options={facets.fragrances.map((value) => ({ value, label: value }))}
-              />
-              <Select
-                id="filter-occasione"
-                name="occasione"
-                label={t.catalog.occasion}
-                value={filters.occasione ?? ''}
-                options={facets.occasions.map((value) => ({ value, label: value }))}
-              />
-              <Select
-                id="filter-stile"
-                name="stile"
-                label={t.catalog.style}
-                value={filters.stile ?? ''}
-                options={facets.styles.map((value) => ({ value, label: value }))}
-              />
-              <Select
-                id="filter-dimensione"
-                name="dimensione"
-                label={t.catalog.size}
-                value={filters.dimensione ?? ''}
-                options={facets.sizes.map((value) => ({ value, label: value }))}
-              />
-              <Select
-                id="filter-personalizzabile"
-                name="personalizzabile"
-                label={t.catalog.customizable}
-                value={filters.personalizzabile ?? ''}
-                options={[
-                  { value: 'si', label: t.common.yes },
-                  { value: 'no', label: t.common.no },
-                ]}
-              />
-              <Select
-                id="filter-uso"
-                name="uso"
-                label={t.catalog.usage}
-                value={filters.uso ?? ''}
-                options={[
-                  { value: 'accensione', label: t.catalog.burnable },
-                  { value: 'decorativo', label: t.catalog.decorative },
-                ]}
-              />
-              <Select
-                id="filter-ordina"
-                name="ordina"
-                label={t.catalog.sort}
-                value={filters.ordina}
-                options={[
-                  { value: 'novita', label: t.catalog.sortNew },
-                  { value: 'nome', label: t.catalog.sortName },
-                  { value: 'nome-desc', label: t.catalog.sortNameDesc },
-                ]}
-              />
-
-              <div className="flex flex-col gap-2 pt-1">
-                <button type="submit" className="bottone bottone-primario w-full !py-2.5 !text-[0.6875rem]">
-                  {t.catalog.filterTitle}
-                </button>
-                {activeCount > 0 || filters.q ? (
-                  <Link
-                    href={link(locale, '/catalogo')}
-                    className="inline-flex items-center justify-center gap-1 text-[0.6875rem] uppercase tracking-[0.14em] text-testo-muto hover:text-bosco"
-                  >
-                    <X size={12} aria-hidden="true" /> {t.catalog.clearAll}
-                  </Link>
-                ) : null}
-              </div>
-            </form>
+            <div className="mt-5">{form('desk')}</div>
           </details>
         </aside>
 
         <section aria-live="polite">
+          <div className="mb-4 lg:hidden">
+            <FilterDrawer
+              activeCount={activeCount}
+              labels={{
+                open: t.catalog.filters,
+                title: t.catalog.filters,
+                close: t.common.close,
+                active: locale === 'it' ? 'attivi' : 'active',
+              }}
+            >
+              {form('mob')}
+            </FilterDrawer>
+          </div>
+
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-bosco/10 pb-4">
             <p className="text-[0.75rem] uppercase tracking-[0.16em] text-testo-muto">
               {total} {t.catalog.resultsCount.replace('{n} ', '')}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               {[
-                { key: 'categoria', value: filters.categoria, label: categories.find((c) => c.slug === filters.categoria)?.[locale === 'it' ? 'nameIt' : 'nameEn'] },
-                { key: 'collezione', value: filters.collezione, label: collections.find((c) => c.slug === filters.collezione)?.[locale === 'it' ? 'nameIt' : 'nameEn'] },
+                {
+                  key: 'categoria',
+                  value: filters.categoria,
+                  label: categories.find((c) => c.slug === filters.categoria)?.[locale === 'it' ? 'nameIt' : 'nameEn'],
+                },
+                {
+                  key: 'collezione',
+                  value: filters.collezione,
+                  label: collections.find((c) => c.slug === filters.collezione)?.[locale === 'it' ? 'nameIt' : 'nameEn'],
+                },
                 { key: 'colore', value: filters.colore },
                 { key: 'materiale', value: filters.materiale },
                 { key: 'profumazione', value: filters.profumazione },

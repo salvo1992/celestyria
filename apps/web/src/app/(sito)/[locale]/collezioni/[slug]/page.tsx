@@ -7,10 +7,19 @@ import { getDictionary } from '@celestyria/i18n';
 import { ProductCard } from '@/components/catalog/ProductCard';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { ConceptBadge } from '@/components/ui/ConceptBadge';
-import { getCollectionBySlug, getProductsForCollection } from '@/lib/content';
+import { getCollectionBySlug, getCollections, getProductsForCollection } from '@/lib/content';
 import { absoluteUrl, link, resolveLocale } from '@/lib/site';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  try {
+    const collections = await getCollections();
+    return collections.map((collection) => ({ slug: collection.slug }));
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({
   params,

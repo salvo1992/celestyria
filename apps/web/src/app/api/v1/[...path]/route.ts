@@ -14,6 +14,7 @@ import * as products from '@/server/api/products';
 import * as quotes from '@/server/api/quotes';
 import * as quotesPdf from '@/server/api/quotes-pdf';
 import * as uploads from '@/server/api/uploads';
+import * as wishlist from '@/server/api/wishlist';
 
 /**
  * Single entry point for the public API.
@@ -47,6 +48,7 @@ const routes: Route[] = [
   { match: (p) => (p.length === 1 && p[0] === 'quotes' ? {} : null), module: quotes },
   { match: (p) => (p.length === 1 && p[0] === 'bookings' ? {} : null), module: bookings },
   { match: (p) => (p.length === 1 && p[0] === 'informations' ? {} : null), module: informations },
+  { match: (p) => (p.length === 1 && p[0] === 'wishlist' ? {} : null), module: wishlist },
   { match: (p) => (p.length === 1 && p[0] === 'uploads' ? {} : null), module: uploads },
   { match: (p) => (p.length === 2 && p[0] === 'auth' && p[1] === 'login' ? {} : null), module: authLogin },
   { match: (p) => (p.length === 2 && p[0] === 'auth' && p[1] === 'logout' ? {} : null), module: authLogout },

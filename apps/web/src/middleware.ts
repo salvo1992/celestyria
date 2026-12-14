@@ -6,7 +6,7 @@ import { NextResponse, type NextRequest } from 'next/server';
  * the App Router resolves a single [locale] tree.
  */
 
-const PUBLIC_FILE = /\.(?:svg|png|jpg|jpeg|webp|avif|ico|txt|xml|webmanifest|js|css|woff2?|stl|glb|pdf)$/i;
+const PUBLIC_FILE = /\.(?:svg|png|jpg|jpeg|webp|avif|ico|txt|xml|json|webmanifest|js|css|woff2?|stl|glb|pdf)$/i;
 
 export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;

@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { getDictionary } from '@celestyria/i18n';
 import { OccasionPage } from '@/components/occasions/OccasionPage';
+import { OccasionRequestForm } from '@/components/occasions/OccasionRequestForm';
 import { absoluteUrl, resolveLocale } from '@/lib/site';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: raw } = await params;
@@ -18,5 +19,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
-  return <OccasionPage locale={resolveLocale(raw)} occasion="matrimoni" image="/media/matrimonio-tavola.jpg" filter={{ occasione: 'Matrimonio' }} />;
+  const locale = resolveLocale(raw);
+  return <OccasionPage
+ locale={locale} occasion="matrimoni" image="/media/matrimonio-tavola.jpg" filter={{ occasione: 'Matrimonio' }}
+    >
+      <OccasionRequestForm locale={locale} mode="wedding" eventType="Matrimonio" />
+    </OccasionPage>;
 }

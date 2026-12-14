@@ -69,6 +69,8 @@ export function footerNav(t: Dictionary): FooterNav {
       { href: '/catalogo', label: t.nav.catalog },
       { href: '/crea-la-tua-candela', label: t.nav.create },
       { href: '/richiedi-preventivo', label: t.cta.quote },
+      { href: '/quiz', label: t.nav.quiz },
+      { href: '/fragranze', label: t.nav.fragrances },
       { href: '/preferiti', label: t.nav.favorites },
     ],
     info: [

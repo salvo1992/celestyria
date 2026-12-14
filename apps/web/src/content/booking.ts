@@ -40,6 +40,8 @@ export function bookingCopy(locale: Locale) {
         optionsHint: 'Le opzioni che scegli qui arrivano già compilate nella richiesta.',
         fragrance: 'Profumazione',
         noPreference: 'Nessuna preferenza',
+        decorativeNote: 'Solo decorativo · non va acceso',
+        burnableNote: 'Adatta all’accensione',
       }
     : {
         kicker: 'Booking',
@@ -77,6 +79,8 @@ export function bookingCopy(locale: Locale) {
         optionsHint: 'The options you choose here arrive already filled in the request.',
         fragrance: 'Fragrance',
         noPreference: 'No preference',
+        decorativeNote: 'Decorative only · do not burn',
+        burnableNote: 'Suitable for burning',
       };
 }
 

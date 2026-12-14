@@ -21,11 +21,13 @@ export async function OccasionPage({
   occasion,
   image,
   filter,
+  children,
 }: {
   locale: Locale;
   occasion: OccasionKey;
   image?: string;
   filter?: { occasione?: string; categoria?: string; stile?: string };
+  children?: React.ReactNode;
 }) {
   const t = getDictionary(locale);
   const copy = t.occasions[occasion];
@@ -108,6 +110,8 @@ export async function OccasionPage({
             </p>
           </aside>
         </div>
+
+        {children ? <div className="mt-14">{children}</div> : null}
 
         {items.length > 0 ? (
           <div className="mt-16">
