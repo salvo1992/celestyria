@@ -103,3 +103,23 @@ Difetti della §5 corretti in questa fase:
 Restano aperti: rifinitura estetica completa (cap. 18), esecuzione dei test
 browser, misure Lighthouse/CLS/INP, invio reale di email, storage allegati, dati
 del titolare.
+
+## 8. Aggiornamento Power Up 2.3 (14 dicembre 2026)
+
+| Difetto | Stato | Prova |
+| --- | --- | --- |
+| Header sovrapposto a 1024/1440 px | **CORRETTO** — menu da 1280 px, logo non comprimibile, header 1408 px | screenshot 1280/1440/1920; E2E senza overflow |
+| Overflow 20 px a 320 px | **CORRETTO** — lockup logo ridotto | E2E 320 PASS |
+| Custode coperta da banner cookie e barra mobile | **CORRETTO** — z-index, safe area, solo icona, nascosta col banner | E2E custode PASS |
+| Hero con logo scuro | **CORRETTO** — variante chiara del logo approvato | screenshot |
+| Breadcrumb/testi poco leggibili nelle hero | **CORRETTO** — velo più forte e breadcrumb chiaro | screenshot matrimoni/configuratore |
+| Schede prodotto disomogenee | **CORRETTO** — cornice 4:5, badge unici, hover | screenshot catalogo |
+| Quiz con fasce di prezzo non pubblicate | **CORRETTO** — budget non valutato | HTML produzione, E2E |
+| Frase tecnica sulle spezie nella scheda decorativa | **CORRETTO** — testo sostitutivo | HTML produzione, 0 occorrenze |
+| Configuratore descritto solo come «dieci passaggi» | **CORRETTO** — nomina 3 e 10 | HTML produzione |
+| Upload che falliva solo alla fine | **CORRETTO** — capability e nota preventiva | API, E2E, HTML |
+| Accessibilità 95/96 | **CORRETTO** — 100 su tutte le pagine Lighthouse | report Lighthouse |
+| Screenshot, E2E, Lighthouse | **ESEGUITI** — 54+54 test, 133 PNG, 6 pagine | artefatti CI |
+
+Restano aperti: LCP mobile sopra 2,5 s, fotografie reali, storage/email,
+dati del titolare, limite Vercel intermittente.

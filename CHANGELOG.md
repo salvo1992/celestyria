@@ -3,6 +3,50 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 Versionamento: [SemVer](https://semver.org/lang/it/).
 
+## [1.4.0] — 2026-12-14
+
+### Added
+
+- Illustrazione originale della Custode delle Meraviglie, con pannello
+  revisionato e pulsante icona su telefono.
+- `GET /api/v1/capabilities`: i moduli conoscono in anticipo la disponibilità
+  di upload ed email.
+- Workflow GitHub Actions separati per screenshot e Lighthouse; report HTML
+  Playwright e trace caricati come artefatti.
+- Screenshot di 133 pagine/viste a 10 larghezze, con report console.
+- Report `POWERUP_2.3_REPORT.md`, `VISUAL_QA_REPORT.md`,
+  `DEPLOYMENT_STABILITY_REPORT.md` ed evidenze in `docs/evidence/powerup-2.3/`.
+
+### Changed
+
+- Header: menu completo da 1280 px con etichetta breve «Eventi», logo non
+  comprimibile, drawer sotto 1280 px; nessuna sovrapposizione.
+- Homepage: percorsi principali subito sotto la hero; hero con logo chiaro,
+  filo d'oro, rail editoriale e biglietto concept in alto.
+- Schede prodotto con cornice 4:5 uniforme, un solo gruppo di badge e velo hover.
+- PageHero con velo più forte e breadcrumb chiaro; Custode sopra le barre mobili.
+- Configuratore: introduzione che nomina modalità rapida e avanzata; tab
+  compatte su mobile.
+- Quiz: il budget non assegna più punti né dichiara compatibilità di prezzo.
+- Testi tecnici delle creazioni decorative sostituiti da una descrizione
+  esplicita; seed di Luce d'Autunno aggiornato.
+- Token di design estesi (raggi, ombre, spaziatura, transizioni, bordi).
+
+### Fixed
+
+- Overflow orizzontale dell'header a 1024 px e del lockup del logo a 320 px.
+- Pulsante della Custode coperto da barra azioni e banner cookie.
+- Logo scuro su fotografia scura nella hero.
+- Contrasto di breadcrumb e testi nelle hero fotografiche.
+- Gerarchia dei titoli del catalogo e drawer chiuso con elementi focusabili
+  (`aria-hidden-focus`): accessibilità Lighthouse 100.
+
+### Note
+
+- Limite funzioni Vercel ancora intermittente: dettagli e prove in
+  `DEPLOYMENT_STABILITY_REPORT.md`.
+- Dettaglio completo: `POWERUP_2.3_REPORT.md`.
+
 ## [1.3.0] — 2026-12-14
 
 ### Added

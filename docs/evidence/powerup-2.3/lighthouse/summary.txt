@@ -1,0 +1,6 @@
+candela-mobile.json {"performance":84,"accessibility":100,"bestPractices":100,"seo":100,"lcp":"4.5 s","cls":"0","tbt":"40 ms"}
+catalogo-mobile.json {"performance":94,"accessibility":100,"bestPractices":100,"seo":100,"lcp":"3.1 s","cls":"0","tbt":"40 ms"}
+en-desktop.json {"performance":100,"accessibility":100,"bestPractices":100,"seo":100,"lcp":"0.8 s","cls":"0","tbt":"0 ms"}
+home-desktop.json {"performance":99,"accessibility":100,"bestPractices":100,"seo":100,"lcp":"1.0 s","cls":"0","tbt":"10 ms"}
+home-mobile.json {"performance":89,"accessibility":100,"bestPractices":100,"seo":100,"lcp":"3.7 s","cls":"0","tbt":"90 ms"}
+quiz-mobile.json {"performance":97,"accessibility":100,"bestPractices":100,"seo":100,"lcp":"2.7 s","cls":"0.038","tbt":"10 ms"}

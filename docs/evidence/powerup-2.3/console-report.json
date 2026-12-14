@@ -1,0 +1,300 @@
+{
+  "problems": [
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/?_rsc=HM5xKqj6juWuO1hn",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/collezioni?_rsc=HM5xKqj6juWuO1hn",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/quiz?_rsc=HM5xKqj6juWuO1hn",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/fragranze?_rsc=HM5xKqj6juWuO1hn",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Flaurea-alloro.jpg&w=256&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fpasqua-uovo.jpg&w=256&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/bomboniere?_rsc=HM5xKqj6juWuO1hn",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/static/chunks/app/(sito)/%5Blocale%5D/quiz/page-9af4908c90d0a469.js",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/laboratorio-3d?_rsc=HM5xKqj6juWuO1hn",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fpasqua-uovo.jpg&w=256&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fpasqua-uovo.jpg&w=256&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Ftulipani-fiore.jpg&w=360&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fbouquet-glicine.jpg&w=360&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fromantica-cuore.jpg&w=360&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fcandela-coppia-semplice.jpg&w=360&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fcandela-margherite.jpg&w=360&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fcandela-tulipani.jpg&w=360&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fcandela-glicine-vetro.jpg&w=360&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fcandela-scultura-oro.jpg&w=360&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/contatti?_rsc=Ojn2xsPLKuGxpKTp",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Ftulipani-fiore.jpg&w=360&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fbouquet-glicine.jpg&w=360&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fromantica-cuore.jpg&w=360&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Ftulipani-fiore.jpg&w=360&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fbouquet-glicine.jpg&w=360&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fromantica-cuore.jpg&w=360&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Flaurea-alloro.jpg&w=512&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fpasqua-uovo.jpg&w=512&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fhalloween-zucca.jpg&w=512&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Ftulipani-fiore.jpg&w=512&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fbouquet-glicine.jpg&w=512&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fromantica-cuore.jpg&w=512&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fhalloween-zucca.jpg&w=512&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fpasqua-uovo.jpg&w=512&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Flaurea-alloro.jpg&w=512&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fcandela-coppia-semplice.jpg&w=512&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fcandela-margherite.jpg&w=512&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fcandela-tulipani.jpg&w=512&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fcandela-glicine-vetro.jpg&w=512&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fcandela-scultura-oro.jpg&w=512&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/?_rsc=Ojn2xsPLKuGxpKTp",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/collezioni?_rsc=Ojn2xsPLKuGxpKTp",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/catalogo?_rsc=Ojn2xsPLKuGxpKTp",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/laboratorio-3d?_rsc=Ojn2xsPLKuGxpKTp",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/contatti?_rsc=Ojn2xsPLKuGxpKTp",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fromantica-cuore.jpg&w=256&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fhalloween-zucca.jpg&w=256&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fpasqua-uovo.jpg&w=256&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Flaurea-alloro.jpg&w=256&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fcandela-coppia-semplice.jpg&w=256&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fcandela-margherite.jpg&w=256&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fcandela-tulipani.jpg&w=256&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fcandela-glicine-vetro.jpg&w=256&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fcandela-scultura-oro.jpg&w=256&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fpasqua-uovo.jpg&w=256&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Ftulipani-fiore.jpg&w=360&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fbouquet-glicine.jpg&w=360&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fromantica-cuore.jpg&w=360&q=75",
+      "text": "net::ERR_ABORTED"
+    },
+    {
+      "type": "request",
+      "url": "http://127.0.0.1:3004/_next/image?url=%2Fmedia%2Fromantica-cuore.jpg&w=360&q=75",
+      "text": "net::ERR_ABORTED"
+    }
+  ],
+  "failures": []
+}

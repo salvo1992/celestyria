@@ -106,3 +106,28 @@ Il primo deploy automatico di questa fase (`8975156`) è fallito con
 committato. Il fix è `5c6c61e`; da lì il deployment automatico funziona.
 
 Nessuna richiesta di prova è stata scritta nel database di produzione.
+
+## 6. Aggiornamento Power Up 2.3 (14 dicembre 2026)
+
+Test eseguiti su runner GitHub con PostgreSQL 16, build di produzione e
+Chromium/WebKit installati.
+
+| Controllo | Esito |
+| --- | --- |
+| Playwright Chromium | **54/54 PASS** (run 49418057881) |
+| Playwright WebKit | **54/54 PASS** |
+| Overflow orizzontale 320–1920 | PASS |
+| Screenshot | 133 PNG, 0 errori |
+| Errori console o di pagina | 0; 59 richieste annullate da navigazione/immagini pigre |
+| Lighthouse accessibilità | 100 su home, catalogo, scheda, quiz, home EN |
+| Lighthouse performance | 89 mobile home, 99 desktop, 94 catalogo, 84 scheda, 97 quiz, 100 EN desktop |
+| `tsc --noEmit` | PASS |
+| `next build` | PASS — 38 SSG, 4 funzioni, 158 percorsi |
+| `vitest run` | 28/28 PASS |
+| `/api/v1/capabilities` in produzione | 200, uploads/email false |
+| Testo «Le spezie non vanno a contatto con la fiamma» in produzione | 0 occorrenze |
+| Testo «Non accendere» nella scheda decorativa | presente |
+
+Nessuna richiesta dimostrativa è stata inviata al database Neon di produzione.
+Resta non verificato l'invio completo dei moduli dal browser (configuratore,
+Wedding Studio, Gift Experience) contro un database di staging.

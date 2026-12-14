@@ -6,6 +6,27 @@ Legenda: **PASS** = fatto e verificato · **FAIL** = fatto ma non funziona ·
 **BLOCKED** = non eseguibile in questo ambiente (credenziali o strumenti
 mancanti) · **TODO** = non ancora iniziato.
 
+## Power Up 2.3 — esperienza pubblica, QA visiva e stabilità (14 dicembre 2026)
+
+- Report: `POWERUP_2.3_REPORT.md`, `VISUAL_QA_REPORT.md`,
+  `DEPLOYMENT_STABILITY_REPORT.md`.
+- Checkpoint: tag `powerup2.3-pre-change`.
+- Test browser reali su GitHub Actions: **54/54 Chromium e 54/54 WebKit**
+  (run 49418057881), overflow 320–1920 incluso.
+- Screenshot: **133 PNG** a 10 larghezze, 0 errori, nessun errore console.
+- Lighthouse: accessibilità **100** su tutte le pagine misurate; performance
+  89–100; LCP mobile 2,7–4,5 s (problema residuo).
+- Header, hero, schede prodotto, PageHero, configuratore e Custode rifiniti;
+  illustrazione originale della Custode aggiunta.
+- Quiz: nessuna compatibilità di prezzo dichiarata senza prezzi pubblicati.
+- Upload: disabilitato **prima** della scelta del file tramite
+  `/api/v1/capabilities`; email ancora spente e dichiarate.
+- Vercel: 4 funzioni serverless + middleware; limite Hobby intermittente,
+  analizzato con i log di build READY/ERROR. **Non risolto** senza piano Pro o
+  intervento Vercel.
+- Pubblicazione della release verificata: rimedio `forceNew` una volta, dopo tre
+  deploy automatici falliti. Dettagli nel report di stabilità.
+
 ## Power Up 2.2 — esperienza pubblica e stabilità (14 dicembre 2026)
 
 - Report di fase: `POWERUP_2.2_REPORT.md`.
