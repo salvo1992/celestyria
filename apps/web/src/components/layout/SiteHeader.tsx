@@ -122,10 +122,10 @@ export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderL
             : 'border-b border-transparent bg-avorio/70 backdrop-blur-sm'
         }`}
       >
-        <div className="contenitore flex items-center justify-between gap-6 py-3 lg:py-4">
-          <LogoCompact locale={locale} className="lg:min-w-[200px]" />
+        <div className="contenitore flex items-center justify-between gap-3 py-3 sm:gap-6 lg:py-4">
+          <LogoCompact locale={locale} className="min-w-0" />
 
-          <nav aria-label="Navigazione principale" className="hidden items-center gap-5 xl:gap-7 lg:flex">
+          <nav aria-label="Navigazione principale" className="hidden items-center gap-5 xl:flex xl:gap-7">
             {desktopStart(labels).map((item) => (
               <Link
                 key={item.href}
@@ -221,7 +221,7 @@ export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderL
               aria-label={labels.menu}
               aria-expanded={menuOpen}
               aria-controls={panelId}
-              className="flex h-10 w-10 items-center justify-center rounded-full text-bosco transition-colors hover:bg-lilla-chiaro/50 lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-bosco transition-colors hover:bg-lilla-chiaro/50 xl:hidden"
             >
               <Menu size={20} aria-hidden="true" />
             </button>
@@ -232,7 +232,7 @@ export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderL
       {/* Mobile drawer */}
       <div
         id={panelId}
-        className={`fixed inset-0 z-[80] lg:hidden ${menuOpen ? '' : 'pointer-events-none'}`}
+        className={`fixed inset-0 z-[80] xl:hidden ${menuOpen ? '' : 'pointer-events-none'}`}
         aria-hidden={!menuOpen}
       >
         <div

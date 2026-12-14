@@ -50,7 +50,7 @@ export function LogoCompact({
   return (
     <Link
       href={link(locale, '/')}
-      className={`group inline-flex items-center gap-3 ${className}`}
+      className={`group inline-flex min-w-0 items-center gap-2.5 sm:gap-3 ${className}`}
       aria-label="CELESTYRIA — home"
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- approved mark file */}
@@ -59,17 +59,17 @@ export function LogoCompact({
         alt=""
         width={46}
         height={46}
-        className="h-11 w-11 shrink-0 transition-transform duration-500 ease-entrata group-hover:scale-[1.04]"
+        className="h-9 w-9 shrink-0 transition-transform duration-500 ease-entrata group-hover:scale-[1.04] sm:h-11 sm:w-11"
         aria-hidden="true"
       />
       <span className="flex flex-col leading-none">
         <span
-          className={`font-titoli text-[1.2rem] tracking-[0.24em] ${tone === 'oro' ? 'text-avorio' : 'text-bosco'}`}
+          className={`font-titoli text-[1.02rem] tracking-[0.16em] sm:text-[1.2rem] sm:tracking-[0.24em] ${tone === 'oro' ? 'text-avorio' : 'text-bosco'}`}
         >
           CELESTYRIA
         </span>
         <span
-          className={`mt-1 text-[0.53rem] font-semibold uppercase tracking-[0.34em] ${
+          className={`mt-1 hidden text-[0.53rem] font-semibold uppercase tracking-[0.34em] xs:block ${
             tone === 'oro' ? 'text-oro' : 'text-oro-scuro'
           }`}
         >

@@ -55,6 +55,14 @@ export function CookieBanner({ labels, policyHref }: { labels: CookieLabels; pol
     };
   }, []);
 
+  useEffect(() => {
+    if (visible) document.documentElement.dataset.cookieBanner = 'open';
+    else delete document.documentElement.dataset.cookieBanner;
+    return () => {
+      delete document.documentElement.dataset.cookieBanner;
+    };
+  }, [visible]);
+
   const persist = async (consent: Consent) => {
     try {
       window.localStorage.setItem(CONSENT_KEY, JSON.stringify(consent));
