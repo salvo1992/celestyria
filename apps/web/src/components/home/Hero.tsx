@@ -123,7 +123,7 @@ export function Hero({
         <span className="block h-10 w-px bg-gradient-to-b from-oro/70 to-transparent" aria-hidden="true" />
       </div>
 
-      <p className="absolute bottom-5 right-4 rounded-full bg-notte/45 px-3 py-1 text-[0.5rem] font-semibold uppercase tracking-[0.16em] text-avorio/65 backdrop-blur-sm sm:right-6">
+      <p className="absolute right-4 top-4 rounded-full bg-notte/45 px-3 py-1 text-[0.5rem] font-semibold uppercase tracking-[0.16em] text-avorio/70 backdrop-blur-sm sm:right-6 sm:top-6">
         {locale === 'it' ? 'Concept illustrativo' : 'Illustrative concept'}
       </p>
     </section>

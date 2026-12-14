@@ -140,10 +140,11 @@ export function Custode({ locale, label }: { locale: Locale; label: string }) {
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-controls={panelId}
-        className="custode-toggle fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-[75] flex items-center gap-2 rounded-full border border-oro/50 bg-notte px-4 py-3 text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-avorio shadow-alta transition-transform hover:-translate-y-0.5 sm:bottom-6"
+        aria-label={label}
+        className="custode-toggle fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-[75] flex items-center gap-2 rounded-full border border-oro/50 bg-notte px-3 py-3 text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-avorio shadow-alta transition-transform hover:-translate-y-0.5 sm:bottom-6 sm:px-4"
       >
-        <Sparkles size={15} className="text-oro" aria-hidden="true" />
-        {label}
+        <Sparkles size={16} className="text-oro" aria-hidden="true" />
+        <span className="hidden sm:inline">{label}</span>
       </button>
 
       {open ? (

@@ -323,11 +323,14 @@ export default async function CataloguePage({
               </Link>
             </div>
           ) : (
-            <div className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
-              {items.map((product, index) => (
-                <ProductCard key={product.id} product={product} locale={locale} priority={index < 3} />
-              ))}
-            </div>
+            <>
+              <h2 className="sr-only">{locale === 'it' ? 'Creazioni' : 'Creations'}</h2>
+              <div className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
+                {items.map((product, index) => (
+                  <ProductCard key={product.id} product={product} locale={locale} priority={index < 3} />
+                ))}
+              </div>
+            </>
           )}
 
           <p className="mt-10 text-[0.75rem] text-testo-muto">{t.catalog.conceptNotice}</p>

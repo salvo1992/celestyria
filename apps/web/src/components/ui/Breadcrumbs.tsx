@@ -5,21 +5,27 @@ import { absoluteUrl } from '@/lib/site';
 export function Breadcrumbs({
   items,
   locale,
+  tone = 'scuro',
 }: {
   items: Array<{ label: string; href?: string }>;
   locale: 'it' | 'en';
+  tone?: 'scuro' | 'chiaro';
 }) {
+  const chiaro = tone === 'chiaro';
   return (
-    <nav aria-label="Breadcrumb" className="text-[0.6875rem] uppercase tracking-[0.14em] text-testo-muto">
+    <nav
+      aria-label="Breadcrumb"
+      className={`text-[0.6875rem] uppercase tracking-[0.14em] ${chiaro ? 'text-avorio/70' : 'text-testo-muto'}`}
+    >
       <ol className="flex flex-wrap items-center gap-2">
         {items.map((item, index) => (
           <li key={`${item.label}-${index}`} className="flex items-center gap-2">
             {item.href ? (
-              <Link href={item.href} className="transition-colors hover:text-bosco">
+              <Link href={item.href} className={`transition-colors ${chiaro ? 'hover:text-avorio' : 'hover:text-bosco'}`}>
                 {item.label}
               </Link>
             ) : (
-              <span aria-current="page" className="text-bosco">
+              <span aria-current="page" className={chiaro ? 'text-avorio' : 'text-bosco'}>
                 {item.label}
               </span>
             )}

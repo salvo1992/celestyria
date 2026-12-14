@@ -36,14 +36,19 @@ export function PageHero({
             className="object-cover"
             aria-hidden={alt ? undefined : true}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-notte/92 via-notte/75 to-notte/35" aria-hidden="true" />
+          <div className="absolute inset-0 bg-gradient-to-r from-notte/95 via-notte/82 to-notte/55" aria-hidden="true" />
+          <div className="absolute inset-0 bg-gradient-to-t from-notte/85 via-transparent to-notte/30" aria-hidden="true" />
         </>
       ) : (
         <div className="absolute inset-0 bg-gradient-to-br from-notte to-bosco" aria-hidden="true" />
       )}
       <div className="contenitore relative py-12 lg:py-16">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Breadcrumbs locale={locale} items={[{ label: 'Home', href: link(locale, '/') }, { label: breadcrumbLabel }]} />
+          <Breadcrumbs
+            tone="chiaro"
+            locale={locale}
+            items={[{ label: 'Home', href: link(locale, '/') }, { label: breadcrumbLabel }]}
+          />
           {image && showConcept ? <ConceptBadge locale={locale} /> : null}
         </div>
         <p className="mt-6 text-[0.625rem] font-semibold uppercase tracking-[0.32em] text-oro">{kicker}</p>

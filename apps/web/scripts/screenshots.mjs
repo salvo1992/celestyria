@@ -99,7 +99,7 @@ async function shot(name, path, width, height, fullPage = false) {
   try {
     await page.setViewportSize({ width, height });
     await page.goto(`${base}${path}`, { waitUntil: 'domcontentloaded', timeout: 20000 });
-    await page.waitForTimeout(fullPage ? 900 : 350);
+    await page.waitForTimeout(fullPage ? 900 : 800);
     if (fullPage) {
       // Load lazy images below the fold before the full-page capture.
       await page.evaluate(async () => {
