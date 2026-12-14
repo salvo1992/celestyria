@@ -3,6 +3,32 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 Versionamento: [SemVer](https://semver.org/lang/it/).
 
+## [1.1.0] — 2026-12-14
+
+### Added
+
+- Percorso «Richiedi prenotazione»: pagina IT/EN, form con creazione, variante,
+  colore, dimensione, quantità, confezione, data, recapiti e note; codice
+  univoco `CS-YYMM-XXXX`; nessun ordine e nessun pagamento.
+- Richiesta informazioni contestuale nella scheda candela: la richiesta porta
+  con sé nome, ID e slug della creazione, senza riscritture del cliente.
+- API `POST /api/v1/bookings` e `POST /api/v1/informations` con Origin check,
+  rate limit, idempotenza e honeypot.
+- Barra azioni mobile nella scheda prodotto, con safe area iOS.
+- `AUDIT_PRE_POWERUP.md`: audit completo, matrice dei 35 capitoli e piano.
+
+### Changed
+- Menu principale: Collezioni, Catalogo, Bomboniere ed eventi, Laboratorio 3D,
+  Atelier, Contatti, più la CTA «Crea la tua candela».
+- Scheda prodotto: la CTA di personalizzazione compare solo se il prodotto è
+  personalizzabile; i dati tecnici vuoti non sono più mostrati.
+- Header: rimossa la nota tecnica «Atelier espositivo · Nessun acquisto online
+  in questa versione».
+
+### Fixed
+- La dicitura di sicurezza distingue le creazioni decorative anche quando il
+  flag `burnable` è falso.
+
 ## [1.0.0] — 2026-12-13
 
 ### Added

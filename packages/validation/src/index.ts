@@ -160,6 +160,46 @@ export const quoteSchema = z.object({
   vatNote: z.string().trim().max(200).optional().or(z.literal('')),
 });
 
+const productRequestBase = {
+  productSlug: z.string().trim().min(1, 'Scegli una creazione.').max(120),
+  productName: z.string().trim().max(160).optional().or(z.literal('')),
+  variant: z.string().trim().max(120).optional().or(z.literal('')),
+  color: z.string().trim().max(80).optional().or(z.literal('')),
+  size: z.string().trim().max(80).optional().or(z.literal('')),
+  customerName: z.string().trim().min(2, 'Inserisci il nome.').max(80),
+  customerEmail: emailSchema,
+  customerPhone: z.string().trim().max(40).optional().or(z.literal('')),
+  privacy: z.literal(true, { errorMap: () => ({ message: 'Accetta la privacy policy.' }) }),
+  locale: z.enum(['it', 'en']).optional().default('it'),
+  submissionKey: z.string().uuid(),
+};
+
+/** Booking request: availability only, never an order. */
+export const bookingRequestSchema = z.object({
+  ...productRequestBase,
+  productId: z.string().uuid().optional().or(z.literal('')),
+  quantity: z.number().int().min(1, 'Minimo 1.').max(500, 'Per grandi quantità scrivici.'),
+  packaging: z.string().trim().max(160).optional().or(z.literal('')),
+  desiredDate: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Indica una data valida.'),
+  notes: z.string().trim().max(2000).optional().or(z.literal('')),
+});
+
+export type BookingRequestInput = z.infer<typeof bookingRequestSchema>;
+
+/** Short information request tied to a product page. */
+export const informationRequestSchema = z.object({
+  ...productRequestBase,
+  productId: z.string().uuid().optional().or(z.literal('')),
+  message: z.string().trim().min(10, 'Scrivi almeno 10 caratteri.').max(2000),
+  /** Honeypot: must stay empty. */
+  website: z.string().max(0).optional().or(z.literal('')),
+});
+
+export type InformationRequestInput = z.infer<typeof informationRequestSchema>;
+
 export const productFilterSchema = z.object({
   q: z.string().trim().max(120).optional(),
   categoria: z.string().trim().max(80).optional(),

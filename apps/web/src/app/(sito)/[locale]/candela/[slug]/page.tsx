@@ -8,6 +8,7 @@ import type { Locale } from '@celestyria/shared-types';
 import { ProductGallery } from '@/components/catalog/ProductGallery';
 import { ProductCard } from '@/components/catalog/ProductCard';
 import { FavoriteButton } from '@/components/catalog/FavoriteButton';
+import { ProductQuestionForm } from '@/components/forms/ProductQuestionForm';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { ConceptBadge } from '@/components/ui/ConceptBadge';
 import { ShareButton } from '@/components/catalog/ShareButton';
@@ -71,6 +72,8 @@ export default async function ProductPage({
     isConcept: image.isConcept,
   }));
 
+  const bookingLabel = locale === 'it' ? 'Richiedi prenotazione' : 'Request a booking';
+
   const priceLabel =
     product.priceMode === 'nascosto'
       ? t.common.priceOnRequest
@@ -129,12 +132,20 @@ export default async function ProductPage({
             </div>
           </div>
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            {product.customizable ? (
+              <Link
+                href={link(locale, `/crea-la-tua-candela?ispirazione=${product.slug}`)}
+                className="bottone bottone-primario flex-1"
+              >
+                {t.cta.personalize}
+              </Link>
+            ) : null}
             <Link
-              href={link(locale, `/crea-la-tua-candela?ispirazione=${product.slug}`)}
-              className="bottone bottone-primario flex-1"
+              href={link(locale, `/richiedi-prenotazione?candela=${product.slug}`)}
+              className="bottone bottone-contorno flex-1"
             >
-              {t.cta.personalize}
+              {bookingLabel}
             </Link>
             <Link href={link(locale, `/richiedi-preventivo?candela=${product.slug}`)} className="bottone bottone-contorno flex-1">
               {t.cta.quote}
@@ -159,18 +170,26 @@ export default async function ProductPage({
             <Accordion title={t.product.technical}>
               <p>{technical || '—'}</p>
               <dl className="mt-4 grid gap-2 text-[0.8125rem] sm:grid-cols-2">
-                <Row label={t.product.materials} value={product.materials.join(', ')} />
-                <Row label={t.product.fragrance} value={product.fragrance.join(', ')} />
-                <Row label={t.product.occasions} value={product.occasions.join(', ')} />
-                <Row label={t.product.styles} value={product.styles.join(', ')} />
-                <Row label={t.product.weight} value={product.weightLabel || '—'} />
+                {product.materials.length > 0 ? (
+                  <Row label={t.product.materials} value={product.materials.join(', ')} />
+                ) : null}
+                {product.fragrance.length > 0 ? (
+                  <Row label={t.product.fragrance} value={product.fragrance.join(', ')} />
+                ) : null}
+                {product.occasions.length > 0 ? (
+                  <Row label={t.product.occasions} value={product.occasions.join(', ')} />
+                ) : null}
+                {product.styles.length > 0 ? (
+                  <Row label={t.product.styles} value={product.styles.join(', ')} />
+                ) : null}
+                {product.weightLabel ? <Row label={t.product.weight} value={product.weightLabel} /> : null}
                 <Row label={t.product.availability} value={t.product.availabilityNote} />
               </dl>
             </Accordion>
             <Accordion title={t.product.safety}>
               <p>{t.product.safetyText}</p>
               <p className="mt-3">
-                {product.decorativeOnly && !product.burnable
+                {product.decorativeOnly || !product.burnable
                   ? locale === 'it'
                     ? 'Questa creazione è destinata alla sola decorazione: non va accesa.'
                     : 'This creation is for decoration only: do not burn it.'
@@ -199,18 +218,41 @@ export default async function ProductPage({
       ) : null}
 
       <section className="contenitore mt-20">
-        <div className="flex flex-col items-start justify-between gap-4 rounded-sm border border-bosco/10 bg-lilla-chiaro/40 p-6 sm:flex-row sm:items-center sm:p-8">
-          <p className="font-titoli text-[1.35rem] text-bosco">{t.product.askAbout}</p>
-          <div className="flex flex-wrap gap-3">
-            <Link href={link(locale, '/contatti')} className="bottone bottone-primario">
-              {t.cta.info}
-            </Link>
-            <Link href={link(locale, '/richiedi-preventivo')} className="bottone bottone-contorno">
-              {t.cta.quote}
-            </Link>
+        <div className="rounded-sm border border-bosco/10 bg-lilla-chiaro/40 p-6 sm:p-8">
+          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+            <p className="font-titoli text-[1.35rem] text-bosco">{t.product.askAbout}</p>
+            <div className="flex flex-wrap gap-3">
+              <ProductQuestionForm
+                locale={locale}
+                productId={product.id}
+                productSlug={product.slug}
+                productName={name}
+              />
+              <Link href={link(locale, '/richiedi-preventivo')} className="bottone bottone-primario">
+                {t.cta.quote}
+              </Link>
+            </div>
           </div>
         </div>
       </section>
+
+      {/* Thumb-friendly bar on small screens. */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-bosco/10 bg-avorio/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:hidden">
+        <div className="flex gap-2">
+          <Link
+            href={link(locale, `/richiedi-prenotazione?candela=${product.slug}`)}
+            className="bottone bottone-primario flex-1 !text-[0.6875rem]"
+          >
+            {bookingLabel}
+          </Link>
+          <Link
+            href={link(locale, `/richiedi-preventivo?candela=${product.slug}`)}
+            className="bottone bottone-contorno flex-1 !text-[0.6875rem]"
+          >
+            {t.cta.quote}
+          </Link>
+        </div>
+      </div>
 
       <script
         type="application/ld+json"

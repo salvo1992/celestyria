@@ -144,6 +144,8 @@ export default async function LocaleLayout({
             faq: t.nav.faq,
             contact: t.nav.contact,
             occasions: t.nav.occasions,
+            atelier: t.nav.atelier,
+            events: t.nav.events,
             occasionLinks: [
               { href: '/bomboniere', label: t.nav.occasionsLinks.bomboniere },
               { href: '/matrimoni', label: t.nav.occasionsLinks.matrimoni },
@@ -157,10 +159,12 @@ export default async function LocaleLayout({
             otherLocaleName: t.meta.otherLocaleName,
             searchPlaceholder: t.catalog.searchPlaceholder,
             searchSubmit: t.common.search,
-            noteRelease:
+            brandLine:
+              locale === 'it' ? 'Candele artigianali fatte a mano' : 'Handmade artisan candles',
+            searchHint:
               locale === 'it'
-                ? 'Atelier espositivo · Nessun acquisto online in questa versione'
-                : 'Showcase atelier · No online purchase in this release',
+                ? 'Cerca per nome, collezione o occasione.'
+                : 'Search by name, collection or occasion.',
           }}
         />
         <main id="contenuto" tabIndex={-1}>

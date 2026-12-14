@@ -71,6 +71,8 @@ export const it = {
     create: 'Crea la tua candela',
     lab: 'Laboratorio 3D',
     occasions: 'Occasioni',
+    events: 'Bomboniere ed eventi',
+    atelier: 'Atelier',
     gallery: 'Galleria',
     about: 'Chi siamo',
     how: 'Come lavoriamo',

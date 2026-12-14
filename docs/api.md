@@ -13,6 +13,8 @@ Le richieste che modificano dati richiedono un `Origin` consentito (vedi
 | `GET` | `/health` | stato applicazione e database (`200` / `503`) |
 | `GET` | `/products` | catalogo con filtri e paginazione; `?ids=` per i preferiti |
 | `POST` | `/quotes` | invio richiesta di preventivo (Zod, rate limit, idempotenza) |
+| `POST` | `/bookings` | richiesta di prenotazione: disponibilità, mai un ordine |
+| `POST` | `/informations` | domanda su una creazione, con ID e slug del prodotto |
 | `GET` | `/quotes/:id/pdf` | scheda progetto o preventivo in PDF (solo proprietario o staff) |
 | `POST` | `/contact` | messaggio dal modulo contatti |
 | `POST` | `/newsletter` | iscrizione con consenso |

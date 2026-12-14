@@ -22,32 +22,38 @@ export interface HeaderLabels {
   faq: string;
   contact: string;
   occasions: string;
+  events: string;
+  atelier: string;
   occasionLinks: Array<{ href: string; label: string }>;
   language: string;
   otherLocale: string;
   otherLocaleName: string;
   searchPlaceholder: string;
   searchSubmit: string;
-  noteRelease: string;
+  searchHint: string;
+  brandLine: string;
 }
 
-const navItems = (labels: HeaderLabels) => [
+// Main menu: the seven paths a client needs, in commercial order.
+const desktopStart = (labels: HeaderLabels) => [
   { href: '/collezioni', label: labels.collections },
   { href: '/catalogo', label: labels.catalog },
-  { href: '/crea-la-tua-candela', label: labels.create },
+];
+
+const desktopEnd = (labels: HeaderLabels) => [
   { href: '/laboratorio-3d', label: labels.lab },
-  { href: '/galleria', label: labels.gallery },
-  { href: '/chi-siamo', label: labels.about },
-  { href: '/blog', label: labels.blog },
+  { href: '/chi-siamo', label: labels.atelier },
   { href: '/contatti', label: labels.contact },
 ];
 
-// Compact desktop menu: the long CTA stays in its own button.
-const desktopNav = (labels: HeaderLabels) => [
+const mobileItems = (labels: HeaderLabels) => [
   { href: '/collezioni', label: labels.collections },
   { href: '/catalogo', label: labels.catalog },
+  { href: '/crea-la-tua-candela', label: labels.create },
+  { href: '/bomboniere', label: labels.events },
   { href: '/laboratorio-3d', label: labels.lab },
-  { href: '/galleria', label: labels.gallery },
+  { href: '/chi-siamo', label: labels.atelier },
+  { href: '/contatti', label: labels.contact },
 ];
 
 export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderLabels }) {
@@ -55,7 +61,7 @@ export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderL
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [occasionsOpen, setOccasionsOpen] = useState(false);
+  const [eventsOpen, setEventsOpen] = useState(false);
   const panelId = useId();
   const searchInput = useRef<HTMLInputElement>(null);
 
@@ -85,7 +91,7 @@ export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderL
       if (event.key === 'Escape') {
         setMenuOpen(false);
         setSearchOpen(false);
-        setOccasionsOpen(false);
+        setEventsOpen(false);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -96,7 +102,7 @@ export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderL
     <>
       <div className="hidden border-b border-bosco/10 bg-bosco text-avorio lg:block">
         <div className="contenitore flex items-center justify-between py-2 text-[0.625rem] uppercase tracking-[0.22em] text-avorio/80">
-          <p>{labels.noteRelease}</p>
+          <p>{labels.brandLine}</p>
           <p className="flex items-center gap-4">
             <span className="text-oro">Dove la fantasia prende forma.</span>
           </p>
@@ -111,10 +117,10 @@ export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderL
         }`}
       >
         <div className="contenitore flex items-center justify-between gap-6 py-3 lg:py-4">
-          <LogoCompact locale={locale} className="lg:min-w-[220px]" />
+          <LogoCompact locale={locale} className="lg:min-w-[200px]" />
 
-          <nav aria-label="Navigazione principale" className="hidden items-center gap-6 xl:gap-7 lg:flex">
-            {desktopNav(labels).map((item) => (
+          <nav aria-label="Navigazione principale" className="hidden items-center gap-5 xl:gap-7 lg:flex">
+            {desktopStart(labels).map((item) => (
               <Link
                 key={item.href}
                 href={prefix(item.href)}
@@ -127,21 +133,28 @@ export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderL
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setOccasionsOpen((value) => !value)}
-                aria-expanded={occasionsOpen}
+                onClick={() => setEventsOpen((value) => !value)}
+                aria-expanded={eventsOpen}
                 className="flex items-center gap-1 whitespace-nowrap text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-bosco/85 transition-colors hover:text-bosco"
               >
-                {labels.occasions}
+                {labels.events}
                 <ChevronDown size={13} aria-hidden="true" />
               </button>
-              {occasionsOpen ? (
-                <div className="absolute left-0 top-full z-50 mt-4 w-56 border border-bosco/10 bg-carta p-2 shadow-media">
+              {eventsOpen ? (
+                <div className="absolute left-0 top-full z-50 mt-4 w-60 border border-bosco/10 bg-carta p-2 shadow-media">
+                  <Link
+                    href={prefix('/bomboniere')}
+                    className="block px-3 py-2 text-[0.8125rem] font-semibold text-bosco transition-colors hover:bg-lilla-chiaro/40"
+                    onClick={() => setEventsOpen(false)}
+                  >
+                    {labels.events}
+                  </Link>
                   {labels.occasionLinks.map((item) => (
                     <Link
                       key={item.href}
                       href={prefix(item.href)}
                       className="block px-3 py-2 text-[0.8125rem] text-testo-soft transition-colors hover:bg-lilla-chiaro/40 hover:text-bosco"
-                      onClick={() => setOccasionsOpen(false)}
+                      onClick={() => setEventsOpen(false)}
                     >
                       {item.label}
                     </Link>
@@ -149,12 +162,16 @@ export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderL
                 </div>
               ) : null}
             </div>
-            <Link
-              href={prefix('/chi-siamo')}
-              className="whitespace-nowrap text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-bosco/85 transition-colors hover:text-bosco"
-            >
-              {labels.about}
-            </Link>
+            {desktopEnd(labels).map((item) => (
+              <Link
+                key={item.href}
+                href={prefix(item.href)}
+                className="group relative whitespace-nowrap text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-bosco/85 transition-colors hover:text-bosco"
+              >
+                {item.label}
+                <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-oro transition-all duration-300 group-hover:w-full" />
+              </Link>
+            ))}
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-3">
@@ -189,7 +206,7 @@ export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderL
             </Link>
             <Link
               href={prefix('/crea-la-tua-candela')}
-              className="bottone bottone-primario hidden !px-5 !py-2.5 !text-[0.6875rem] lg:inline-flex"
+              className="bottone bottone-primario hidden !px-5 !py-2.5 !text-[0.6875rem] xl:inline-flex"
             >
               {labels.create}
             </Link>
@@ -240,7 +257,7 @@ export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderL
           </div>
           <nav aria-label={labels.menu} className="flex-1 overflow-y-auto px-6 py-6">
             <ul className="space-y-1">
-              {navItems(labels).map((item) => (
+              {mobileItems(labels).map((item) => (
                 <li key={item.href}>
                   <Link
                     href={prefix(item.href)}
@@ -270,6 +287,13 @@ export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderL
             </ul>
             <div className="mt-8 space-y-2">
               <Link
+                href={prefix('/galleria')}
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-2 text-[0.8125rem] uppercase tracking-[0.12em] text-testo-soft"
+              >
+                {labels.gallery}
+              </Link>
+              <Link
                 href={prefix('/preferiti')}
                 onClick={() => setMenuOpen(false)}
                 className="flex items-center gap-2 text-[0.8125rem] uppercase tracking-[0.12em] text-testo-soft"
@@ -285,13 +309,20 @@ export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderL
               </Link>
             </div>
           </nav>
-          <div className="border-t border-bosco/10 p-6">
+          <div className="border-t border-bosco/10 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
             <Link
               href={prefix('/crea-la-tua-candela')}
               onClick={() => setMenuOpen(false)}
               className="bottone bottone-primario w-full"
             >
               {labels.create}
+            </Link>
+            <Link
+              href={prefix('/richiedi-prenotazione')}
+              onClick={() => setMenuOpen(false)}
+              className="bottone bottone-contorno mt-3 w-full"
+            >
+              {locale === 'it' ? 'Richiedi prenotazione' : 'Request a booking'}
             </Link>
             <Link
               href={prefix(locale === 'it' ? '/en' : '/')}
@@ -336,7 +367,7 @@ export function SiteHeader({ locale, labels }: { locale: Locale; labels: HeaderL
                 {labels.searchSubmit}
               </button>
             </form>
-            <p className="mt-5 text-[0.75rem] leading-relaxed text-testo-muto">{labels.noteRelease}</p>
+            <p className="mt-5 text-[0.75rem] leading-relaxed text-testo-muto">{labels.searchHint}</p>
           </div>
         </div>
       ) : null}

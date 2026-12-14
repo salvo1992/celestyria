@@ -3,10 +3,12 @@ import * as authLogin from '@/server/api/auth-login';
 import * as authLogout from '@/server/api/auth-logout';
 import * as authRegister from '@/server/api/auth-register';
 import * as authSession from '@/server/api/auth-session';
+import * as bookings from '@/server/api/bookings';
 import * as consent from '@/server/api/consent';
 import * as contact from '@/server/api/contact';
 import * as favorites from '@/server/api/favorites';
 import * as health from '@/server/api/health';
+import * as informations from '@/server/api/informations';
 import * as newsletter from '@/server/api/newsletter';
 import * as products from '@/server/api/products';
 import * as quotes from '@/server/api/quotes';
@@ -43,6 +45,8 @@ const routes: Route[] = [
   { match: (p) => (p.length === 1 && p[0] === 'favorites' ? {} : null), module: favorites },
   { match: (p) => (p.length === 1 && p[0] === 'newsletter' ? {} : null), module: newsletter },
   { match: (p) => (p.length === 1 && p[0] === 'quotes' ? {} : null), module: quotes },
+  { match: (p) => (p.length === 1 && p[0] === 'bookings' ? {} : null), module: bookings },
+  { match: (p) => (p.length === 1 && p[0] === 'informations' ? {} : null), module: informations },
   { match: (p) => (p.length === 1 && p[0] === 'uploads' ? {} : null), module: uploads },
   { match: (p) => (p.length === 2 && p[0] === 'auth' && p[1] === 'login' ? {} : null), module: authLogin },
   { match: (p) => (p.length === 2 && p[0] === 'auth' && p[1] === 'logout' ? {} : null), module: authLogout },

@@ -26,6 +26,7 @@ const staticPaths = [
   '/faq',
   '/contatti',
   '/richiedi-preventivo',
+  '/richiedi-prenotazione',
   '/privacy-policy',
   '/cookie-policy',
   '/termini-e-condizioni',

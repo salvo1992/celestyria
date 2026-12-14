@@ -73,6 +73,8 @@ export const en: Dictionary = {
     create: 'Design your candle',
     lab: '3D lab',
     occasions: 'Occasions',
+    events: 'Favours and events',
+    atelier: 'Atelier',
     gallery: 'Gallery',
     about: 'About',
     how: 'How we work',
