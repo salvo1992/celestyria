@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Sparkles, X } from 'lucide-react';
 import type { Locale } from '@celestyria/shared-types';
 
@@ -158,11 +159,20 @@ export function Custode({ locale, label }: { locale: Locale; label: string }) {
             className="flex max-h-[86vh] w-full max-w-lg flex-col rounded-t-lg bg-avorio shadow-alta sm:max-h-[80vh] sm:rounded-sm"
           >
             <div className="flex items-start justify-between gap-3 border-b border-bosco/10 px-5 py-4">
-              <div>
+              <div className="flex items-center gap-3">
+                <Image
+                  src="/media/custode-celestria.jpg"
+                  alt={locale === 'it' ? 'Illustrazione della Custode delle Meraviglie' : 'Illustration of the Custodian of Wonders'}
+                  width={52}
+                  height={52}
+                  className="h-[52px] w-[52px] shrink-0 rounded-full border border-oro/50 object-cover"
+                />
+                <div>
                 <p className="font-calligrafico text-[1.5rem] leading-none text-oro-scuro">La Custode</p>
                 <p className="mt-1 text-[0.625rem] uppercase tracking-[0.14em] text-testo-muto">
                   {locale === 'it' ? 'Guida automatica · non è un’intelligenza artificiale' : 'Automatic guide · not an AI'}
                 </p>
+                </div>
               </div>
               <button
                 type="button"

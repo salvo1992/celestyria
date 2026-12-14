@@ -159,6 +159,17 @@ try {
   failures.push({ file: 'configuratore-avanzato', text: String(error).slice(0, 300) });
 }
 
+// The Custodian panel, opened once, to review the character and the topics.
+try {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${base}/`, { waitUntil: 'domcontentloaded', timeout: 20000 });
+  await page.getByRole('button', { name: /la custode|the custodian/i }).click();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'screenshots/custode-1440.png', animations: 'disabled' });
+} catch (error) {
+  failures.push({ file: 'custode-1440', text: String(error).slice(0, 300) });
+}
+
 writeFileSync('screenshots/console-report.json', JSON.stringify({ problems, failures }, null, 2));
 await browser.close();
 console.log(
