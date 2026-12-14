@@ -19,6 +19,9 @@ export async function generateStaticParams() {
   }
 }
 
+// No dynamic fallback: only the two locales are generated.
+export const dynamicParams = false;
+
 export async function generateMetadata({
   params,
 }: {

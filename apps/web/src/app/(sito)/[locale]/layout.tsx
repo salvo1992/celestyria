@@ -44,6 +44,9 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
+// Unknown params answer 404 instead of creating an extra render function.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
