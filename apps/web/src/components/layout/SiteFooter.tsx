@@ -90,7 +90,7 @@ export function SiteFooter({ locale, prefix }: { locale: Locale; prefix: (path: 
             <p className="flex items-center gap-2 lg:justify-end text-avorio/45">
               {/* eslint-disable-next-line @next/next/no-img-element -- mark file for The Viking of the Web */}
               <img
-                src="/brand/viking-mark.svg"
+                src="/brand/viking-mark.png"
                 alt=""
                 aria-hidden="true"
                 width={16}
