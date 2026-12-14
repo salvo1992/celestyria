@@ -2,7 +2,7 @@
 
 Final Public Experience & Production Stability · 14 dicembre 2026
 Produzione: https://celestyria-teal.vercel.app
-Release distribuita: `celestyria-6ce3176-20261214210942` (deploy `dpl_F5RWjoN1DKieG8DEv2Wq2WddkL8r`, READY, automatico)
+Release distribuita: `celestyria-da095d6-20261214211441` (deploy `dpl_5pj5cMdhzSVDfsr7LHGAPQo5g8jM`, READY, automatico)
 
 ## 1. Checkpoint
 
@@ -64,12 +64,23 @@ Riduzione: da 45 rotte a richiesta a 4.
 | `483a8d1` | push su `main` | ERROR — *«No more than 12 Serverless Functions … Hobby plan»* |
 | `483a8d1` | `forceNew=1` | **READY** (`dpl_DwYUUSXpRHohCiGB3pk8nKiayX4J`) |
 | `6a0268b` (solo documenti) | push su `main` | ERROR — stesso limite funzioni |
-| `6ce3176` (pagine statiche) | push su `main` | **READY** (`dpl_F5RWjoN1DKieG8DEv2Wq2WddkL8r`), senza `forceNew` |
+| `6ce3176` (pagine statiche) | push su `main` | **READY** (`dpl_F5RWjoN1DKieG8DEv2Wq2WddkL8r`) |
+| `5dd51c2` (solo documenti) | push su `main` | ERROR — stesso limite funzioni |
+| `da095d6` (+ `dynamicParams = false`) | push su `main` | **READY** (`dpl_5pj5cMdhzSVDfsr7LHGAPQo5g8jM`) |
 
-**Conclusione.** Due build automatiche consecutive sono passate senza
-`forceNew` dopo il passaggio all'output statico. Il conteggio reale è 4 funzioni
-più il middleware, sotto il limite di 12. Resta una prova non disponibile: un
-build con cache completamente vuota non è stato eseguibile da qui.
+**Conclusione onesta: il limite è intermittente, non eliminato.** Sei build
+automatiche in questa fase: quattro READY, due ERROR con lo stesso messaggio,
+anche su commit che cambiano solo documenti. Le rotte a richiesta sono scese da
+45 a 4 (+ middleware) e i segmenti generati ora rifiutano i parametri sconosciuti
+(`dynamicParams = false`), ma su piano Hobby il conteggio delle funzioni
+«aggiunte» a un deployment dipende anche dalla cache di build di Vercel. Non
+posso garantire che ogni push produca un READY.
+
+**Rimedio operativo.** Quando un build automatico fallisce per questo motivo,
+`POST /v13/deployments?forceNew=1` con il `deploymentId` fallito ricostruisce lo
+stesso commit e porta al READY (verificato due volte). È un rimedio, non una
+correzione: la correzione definitiva è il piano Pro, non autorizzato in questa
+fase.
 
 **Compromesso dichiarato.** Senza pagine ISR, una modifica pubblicata dal CMS
 compare sul sito **al deployment successivo**, non entro pochi minuti. Il
